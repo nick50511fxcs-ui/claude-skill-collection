@@ -1,0 +1,4 @@
+upstream: https://github.com/emilkowalski/skills (skills/animate)
+commit: cdc447ac47ade70daa931b5134a56f9ba0b26e95
+license: MIT (Emil Kowalski)
+modified: none. Only 4 of the upstream's 21 skills are vendored (emil-design-eng, animate, break-ui, mobile-native); mentions of the other sibling skills (e.g. review-animations, choreograph, pick-ui-library) point to skills that are not installed here.
