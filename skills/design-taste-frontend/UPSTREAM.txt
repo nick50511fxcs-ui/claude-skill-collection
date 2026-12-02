@@ -2,3 +2,4 @@ upstream: https://github.com/Leonxlnx/taste-skill (skills/taste-skill)
 commit: ce26fc25c0e5e8cab638f883de62d9a86ee5e45b
 license: MIT (Leonxlnx)
 note: folder is named after the frontmatter name `design-taste-frontend`; upstream folder is `taste-skill`.
+modified: removed section "12. THE BLOCK LIBRARY" (a schema for block files that do not exist upstream) and the sentence in section 10 pointing to it. Section numbers are unchanged. Re-apply when updating from upstream.
