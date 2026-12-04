@@ -58,8 +58,31 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:6px 8px;b
 textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,monospace;padding:8px;border:1px solid var(--line);border-radius:8px}
 #modal{position:fixed;inset:0;background:rgba(20,18,15,.5);display:none;place-items:center;padding:16px;z-index:20}
 #modal.show{display:grid}#modal>div{background:#fff;border-radius:14px;padding:22px;max-width:460px;width:100%;max-height:85vh;overflow:auto}
+ #fx{position:fixed;inset:0;z-index:40;display:none;place-items:center;padding:20px;background:rgba(8,8,8,.92);color:#f2f2f2;cursor:pointer;text-align:center}
+#fx.show{display:grid}.fxin{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:560px}
+.fxk{letter-spacing:.4em;color:#bbb;font-size:13px}.fxc{color:#888;margin-top:6px}#fx em{font-style:normal;font-weight:700}#fx small{color:#bbb}
+.fxn{font:clamp(34px,7vw,64px)/1.1 "Do Hyeon",sans-serif;font-weight:400}#fx .r5{color:#ff4d55;text-shadow:0 0 18px rgba(255,60,70,.55)}#fx .r6{color:#3ddc84;text-shadow:0 0 18px rgba(61,220,132,.6)}
+.fxl{display:block;height:1px;width:min(420px,80vw);background:currentColor;opacity:.5}
+#fx.on .fxk{animation:fxa .6s ease-out both}#fx.on .fxl{animation:fxw .9s cubic-bezier(.2,.8,.2,1) both}
+#fx.on .fxn{animation:fxn 1.4s cubic-bezier(.2,.8,.2,1) .25s both}#fx.on .fxin>span,#fx.on .fxin>em,#fx.on .fxin>small:not(.fxk){animation:fxa .8s ease-out 1.1s both}
+#fx.on{animation:fxbg .5s ease-out both}#fx.on.g6 .fxn{animation:fxn 1.4s cubic-bezier(.2,.8,.2,1) .25s both,fxp 2.4s ease-in-out 1.7s infinite}
+@keyframes fxa{from{opacity:0;transform:translateY(8px)}}@keyframes fxw{from{transform:scaleX(0)}}@keyframes fxbg{from{background:rgba(255,255,255,.95)}}
+@keyframes fxn{from{opacity:0;letter-spacing:.6em;filter:blur(6px)}}@keyframes fxp{50%{opacity:.75}}
 @keyframes flash{from{background:#fff1c9}to{background:transparent}}@keyframes pulse{50%{opacity:.35}}
-@media(prefers-reduced-motion:reduce){aside li.hot,.dot{animation:none}}
+@media(prefers-reduced-motion:reduce){aside li.hot,.dot,#fx.on,#fx.on *{animation:none!important}}
+/* 흑백·텍스트 위주 (기본). 장비 등급 글자색만 남김. 설정에서 컬러로 바꿀 수 있음 */
+body:not(.color){--sub:#666;--line:#e2e2e2;--side:#111;--sideink:#eee;--card:#fafafa}
+body:not(.color) .nb.on{background:#fff}body:not(.color) .nb:hover:not(.on){background:#2a2a2a}body:not(.color) .dot{background:#fff}
+body:not(.color) .brand svg{filter:grayscale(1)}body:not(.color) aside{background:#fafafa}
+body:not(.color) .stage{background:#fff;color:var(--ink);border:1px solid var(--ink);border-radius:6px;min-height:0}
+body:not(.color) .stage small{color:var(--sub)}body:not(.color) .stage .bar{background:#e6e6e6;height:6px}body:not(.color) .stage .bar.t{height:3px}
+body:not(.color) .bar.hp i{background:#1a1a1a}body:not(.color) .bar.xp i{background:#777}body:not(.color) .stage .bar.t i{background:#aaa}body:not(.color) .stage .bar.sk i{background:#555}
+body:not(.color) .stage .fighter .nm{font-size:24px}body:not(.color) .boss .nm{color:var(--ink);text-decoration:underline}
+body:not(.color) .chip{background:#fff;color:var(--ink);border:1px solid #bbb}body:not(.color) .chip.s{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+body:not(.color) .chip.el{background:#fff;color:var(--ink);border:2px solid var(--ink)}body:not(.color) .chip.b{background:#fff;color:var(--ink);border:1px dashed var(--ink)}
+body:not(.color) .hit{color:var(--ink)}body:not(.color) .af.o,body:not(.color) .af.d,body:not(.color) .af.u{background:#f0f0f0}
+body:not(.color) .skl{border-left-color:#1a1a1a;background:#f3f3f3}body:not(.color) .up{color:var(--ink)}body:not(.color) .dn{color:#888}
+body:not(.color) aside li.hot{animation-name:flashm}@keyframes flashm{from{background:#e8e8e8}to{background:transparent}}
 @media(max-width:1000px){.app{grid-template-columns:190px minmax(0,1fr)}aside{grid-column:1/-1;height:auto;max-height:340px;position:static;border-left:0;border-top:1px solid var(--line)}}
 @media(max-width:640px){.app{grid-template-columns:minmax(0,1fr)}nav{height:auto;display:flex;gap:4px;overflow-x:auto;padding:8px;z-index:5}.brand{display:none}.nb{flex:none;width:auto;gap:6px}
  h1{font-size:30px}.stage{grid-template-columns:minmax(0,1fr);min-height:0}.vs{display:none}}
@@ -68,6 +91,7 @@ textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,monospace;padding
 <main id="main"><h1>무한의 탑</h1><p>불러오는 중…</p></main>
 <aside><h3 style="margin:0">기록</h3><ol id="log"></ol></aside></div>
 <div id="modal" role="dialog" aria-modal="true"><div id="mbody"></div></div>
+<div id="fx" role="alert" aria-live="assertive"></div>
 <script>
 {
 const R=[['노말','r0'],['레어','r1'],['에픽','r2'],['유니크','r3'],['전설','r4'],['신화','r5'],['불멸','r6']];
@@ -189,7 +213,7 @@ function mon(f){const b=isBoss(f),z=zoneOf(f),m=gm(f),sp=b?z[2]:pick(z[1]),el=!b
   const hm=(b?10:1)*(el?2.5:1),am=(b?1.5:1)*(el?1.3:1),rw=b?10:el?3:1;
   return{n:(el?'정예 ':'')+sp[0],b,el,tr,hp:Math.round(40*m*hm),atk:8*m*am,def:3*m*(b?1.3:1)*(tr.includes('armor')?2.5:1),int:b?2400:2000,xp:Math.round(6*1.15**(f-1)*rw),gold:Math.round(3*1.13**(f-1)*rw)}}
 const fmt=n=>Math.floor(n).toLocaleString('ko-KR'),f1=n=>(+n).toFixed(1).replace(/\.0$/,''),f2=n=>(+n).toFixed(2).replace(/\.?0+$/,'');
-const fresh=()=>({lv:1,xp:0,hp:100,gold:0,stones:0,pot:5,potAt:40,uid:1,inv:[],bag:30,eq:{},floor:1,cleared:0,fp:0,fighting:false,autoUp:true,auto:-1,autoMode:'sell',kills:0,retry:0,last:Date.now(),log:[]});
+const fresh=()=>({lv:1,xp:0,hp:100,gold:0,stones:0,pot:5,potAt:40,uid:1,inv:[],bag:30,eq:{},floor:1,cleared:0,fp:0,fighting:false,autoUp:true,auto:-1,autoMode:'sell',color:false,kills:0,retry:0,last:Date.now(),log:[]});
 const okItem=i=>i&&SLM[i.s]&&(i.s!=='weapon'||WTM[i.w]&&(i.r<5?!i.u:MYM[i.u]&&MYM[i.u][1]===i.w))&&R[i.r]&&Number.isInteger(i.r)&&i.il>=1&&i.il<=MAXF&&i.en>=0&&i.en<=10&&isFinite(i.mv)&&Array.isArray(i.af)&&i.af.every(a=>AFM[a[0]]&&isFinite(a[1]));
 function mig(i){if(i&&typeof i==='object'&&i.s==='weapon'){if(!WTM[i.w])i.w=pick(WT)[0];if(i.r>=5){if(!(MYM[i.u]&&MYM[i.u][1]===i.w))i.u=pick(MY.filter(x=>x[1]===i.w))[0]}else delete i.u}return i}
 function clean(s){const f=fresh();if(!s||typeof s!=='object')return f;
@@ -197,7 +221,7 @@ function clean(s){const f=fresh();if(!s||typeof s!=='object')return f;
   f.lv=Math.max(1,Math.floor(f.lv));f.cleared=Math.min(MAXF,Math.max(0,Math.floor(f.cleared)));f.floor=Math.min(f.cleared+1,MAXF,Math.max(1,Math.floor(f.floor)));
   f.bag=Math.max(30,Math.floor(f.bag));f.auto=Math.min(3,Math.max(-1,Math.floor(f.auto)));
   f.inv=(Array.isArray(s.inv)?s.inv:[]).map(mig).filter(okItem);for(const k in s.eq||{})if(SLM[k]&&okItem(mig(s.eq[k]))&&s.eq[k].s===k)f.eq[k]=s.eq[k];
-  f.fighting=!!s.fighting;f.autoUp=s.autoUp!==false;f.autoMode=s.autoMode==='dis'?'dis':'sell';
+  f.fighting=!!s.fighting;f.autoUp=s.autoUp!==false;f.autoMode=s.autoMode==='dis'?'dis':'sell';f.color=s.color===true;
   f.uid=Math.max(f.uid,...f.inv.map(i=>i.id+1),...Object.values(f.eq).map(i=>i.id+1));
   f.log=(Array.isArray(s.log)?s.log:[]).filter(l=>Array.isArray(l)&&typeof l[0]==='string').slice(0,80);return f}
 let st=fresh();try{st=clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
@@ -226,10 +250,15 @@ function reroll(it,keep){const kept=keep>=0?it.af[keep]:null,s=SLM[it.s];
   const na=AF.filter(a=>s[5].includes(a[5])&&(!kept||a[0]!==kept[0])).sort(()=>Math.random()-.5).slice(0,it.af.length-(kept?1:0)).map(a=>[a[0],rollAf(a,it.r,it.il)]);
   if(kept)na.splice(keep,0,kept);it.af=na}
 function addLog(h,r=0){st.log.unshift([h,r]);st.log.length=Math.min(st.log.length,80);hot++;ev=true}
-function addItem(it,sum){let how=null;if(it.r<=st.auto)how=st.autoMode;else if(st.inv.length>=st.bag)how='sell';
+let fxT=0;
+function fx(it){const e=document.getElementById('fx'),sk=itemSk(it);clearTimeout(fxT);
+  e.innerHTML=`<div class="fxin"><small class="fxk">${R[it.r][0]} 등급 획득</small><i class="fxl"></i><b class="fxn ${R[it.r][1]}">${iname(it)}</b>
+   <span>${it.u?MYM[it.u][2]:''}</span>${sk?`<em>${it.u?'고유 스킬':'스킬'} · ${sk.n}</em><small>${skDesc(sk,skM(it))}</small>`:''}<i class="fxl"></i><small class="fxc">눌러서 닫기</small></div>`;
+  e.className='show g'+it.r;e.offsetWidth;e.classList.add('on');fxT=setTimeout(()=>e.className='',6000)}
+function addItem(it,sum){let how=null;if(it.r<=st.auto)how=st.autoMode;else if(st.inv.length>=st.bag&&it.r<5)how='sell';
   if(how==='sell')st.gold+=price(it);else if(how==='dis')st.stones+=dust(it);else st.inv.push(it);
-  if(sum){if(!how)sum.items.push(it);else sum.auto++}
-  else if(!how||it.r>=2)addLog(`${how?'(자동 '+(how==='sell'?'판매':'분해')+') ':'획득: '}${ih(it)}`,it.r)}
+  if(sum){if(!how)sum.items.push(it);else{sum.auto++;if(it.r>=5)sum.myth.push(it)}}
+  else{if(it.r>=5)fx(it);if(!how||it.r>=2)addLog(`${how?'(자동 '+(how==='sell'?'판매':'분해')+') ':'획득: '}${ih(it)}`,it.r)}}
 function gainXp(x,sum){st.xp+=x;while(st.xp>=need(st.lv)){st.xp-=need(st.lv);st.lv++;dirty();st.hp=stats().hp;sum?sum.lv=st.lv:addLog(`<b>레벨 업! Lv ${st.lv}</b>`)}}
 const has=t=>cb.m&&cb.m.tr.includes(t);
 const bfv=k=>cb.bf[k]?cb.bf[k].v:0,atkN=S=>S.atk*(1+bfv('atk')/100),skCd=(sk,S)=>sk.cd/(1+S.spd/100);
@@ -276,12 +305,12 @@ function kill(S,sum){const m=cb.m,f=st.floor;cb.m=null;cb.wait=700;st.kills++;
   gainXp(xp,sum);
   if(m.b||Math.random()<(m.el?.6:.2)*(1+S.mf/100))addItem(makeItem(f,m.b?1:0,S.mf+(m.el?50:0)),sum);
   if(m.b&&Math.random()<.3)addItem(makeItem(f,1,S.mf),sum);
-  if(f===st.cleared+1&&f<=MAXF){st.fp++;if(st.fp>=(isBoss(f)?1:NEED)){st.cleared=f;st.fp=0;
+  if(sum){}else if(f===st.cleared+1&&f<=MAXF){st.fp++;if(st.fp>=(isBoss(f)?1:NEED)){st.cleared=f;st.fp=0;
     sum?sum.cl=f:addLog(f===MAXF?'<b class="r6">100층 정복! 빛을 삼킨 자를 쓰러뜨렸어요.</b>':`<b>${f}층 돌파!</b>${isBoss(f+1)?' 다음 층은 보스 층이에요.':''}`,f===MAXF?6:0);
     if(st.autoUp&&f<MAXF)st.floor=f+1}}
   else if(st.autoUp&&f<Math.min(st.cleared+1,MAXF)&&++st.retry>=NEED){st.retry=0;st.floor=Math.min(st.cleared+1,MAXF);sum?0:addLog(`힘을 모았어요. ${st.floor}층에 다시 도전해요.`)}
   ev=true}
-function die(sum){cb.m=null;cb.pd=false;st.hp=0;cb.dead=5000;cb.ps={};cb.sk=0;cb.bf={};const f=st.floor;if(st.floor>1)st.floor--;
+function die(sum){cb.m=null;cb.pd=false;st.hp=0;cb.dead=5000;cb.ps={};cb.sk=0;cb.bf={};const f=st.floor;if(st.floor>1&&!sum)st.floor--;
   sum?sum.d++:addLog(`<span class="r5">${f}층에서 쓰러졌어요.</span> 5초 뒤 ${st.floor}층에서 다시 싸워요.`);ev=true}
 function resolve(S,sum){if(cb.pd){die(sum);return true}
   if(cb.mhp<=0){if(has('revive')&&!cb.rev){cb.rev=1;cb.mhp=Math.round(cb.m.hp*.4);cb.ms={};cb.hit='되살아났다!';if(!sum)addLog(`${cb.m.n}이(가) 불멸의 의지로 되살아났어요!`);ev=true;return false}
@@ -301,13 +330,14 @@ function update(dt,sum){const S=stats();if(st.hp>S.hp)st.hp=S.hp;cb.pcd-=dt;cb.u
   while(cb.pt>=S.int){cb.pt-=S.int;pAtk(S,false,sum);if(resolve(S,sum))return;if(Math.random()*100<S.multi){pAtk(S,false,sum);cb.hit='연속 '+cb.hit;if(resolve(S,sum))return}}
   while(cb.mt>=cb.mi){cb.mt-=cb.mi;mAtk(S,sum);if(resolve(S,sum))return;if(has('multi')&&Math.random()<.25){mAtk(S,sum);if(resolve(S,sum))return}}
   if(st.hp/S.hp*100<st.potAt&&st.pot>0&&cb.pcd<=0){st.pot--;healP(S.hp*.4,S);cb.pcd=4000;sum?sum.pot++:0;ev=true}}
-function offline(dt){const cut=dt>CAP;dt=Math.min(dt,CAP);const sum={k:0,gold:0,xp:0,st:0,items:[],auto:0,d:0,pot:0,lv:0,cl:0,ud:0,rv:0,sk:0},lv0=st.lv;
+function offline(dt){const cut=dt>CAP;dt=Math.min(dt,CAP);const sum={k:0,gold:0,xp:0,st:0,items:[],auto:0,d:0,pot:0,lv:0,cl:0,ud:0,rv:0,sk:0,myth:[]},lv0=st.lv;
   for(let t=0;t<dt;t+=200)update(200,sum);
   const items=sum.items.sort((a,b)=>b.r-a.r).slice(0,12).map(i=>`<li>${ih(i)}</li>`).join('');
   document.getElementById('mbody').innerHTML=`<h2 style="margin-top:0">자리 비운 동안</h2><p>${Math.floor(dt/3600000)}시간 ${Math.floor(dt%3600000/60000)}분 동안 몬스터 <b>${fmt(sum.k)}</b>마리를 잡았어요.${cut?' <small>(최대 12시간까지만 인정돼요)</small>':''}</p>
-   <p>XP +${fmt(sum.xp)}${st.lv>lv0?` · <b>Lv ${lv0} → ${st.lv}</b>`:''}<br>은화 +${fmt(sum.gold)} · 강화석 +${fmt(sum.st)} · 물약 ${sum.pot}개 사용${sum.sk?` · 무기 스킬 ${fmt(sum.sk)}번`:''}${sum.cl?`<br><b>${sum.cl}층까지 돌파!</b>`:''}${sum.ud||sum.rv?`<br>불사 ${sum.ud}번 · 부활 ${sum.rv}번 발동`:''}${sum.d?`<br><span class="r5">${sum.d}번 쓰러졌어요.</span>`:''}</p>
+   <p><b>${st.floor}층</b>에서 사냥했어요.<br>XP +${fmt(sum.xp)}${st.lv>lv0?` · <b>Lv ${lv0} → ${st.lv}</b>`:''}<br>은화 +${fmt(sum.gold)} · 강화석 +${fmt(sum.st)} · 물약 ${sum.pot}개 사용${sum.sk?` · 무기 스킬 ${fmt(sum.sk)}번`:''}<br><small>자리를 비운 동안에는 위층으로 올라가지 않고 ${st.floor}층에서만 사냥해요.</small>${sum.ud||sum.rv?`<br>불사 ${sum.ud}번 · 부활 ${sum.rv}번 발동`:''}${sum.d?`<br><span class="r5">${sum.d}번 쓰러졌어요.</span>`:''}</p>
    <p>가방에 들어온 장비 ${sum.items.length}개${sum.auto?` · 자동 처리 ${sum.auto}개`:''}</p><ul>${items}</ul><button class="btn" data-close>확인</button>`;
-  document.getElementById('modal').classList.add('show');addLog(`자리 비운 동안 ${fmt(sum.k)}마리 처치`)}
+  document.getElementById('modal').classList.add('show');addLog(`자리 비운 동안 ${st.floor}층에서 ${fmt(sum.k)}마리 처치`);
+  const best=sum.items.concat(sum.myth).sort((a,b)=>b.r-a.r)[0];if(best&&best.r>=5)fx(best)}
 function tick(){const now=Date.now();let dt=Math.max(0,now-st.last);st.last=now;
   if(dt>OFF&&st.fighting){offline(dt);save()}else while(dt>0){const s=Math.min(dt,250);update(s);dt-=s}
   if(ev){ev=false;render(false)}else upd()}
@@ -326,7 +356,7 @@ function dungeonView(){
   return`<div id="dpart">${dPart()}</div>
   <div class="ctl" style="margin-top:12px"><label><input type="checkbox" data-autoup ${st.autoUp?'checked':''}> 자동 도전 (돌파하면 위층으로, 아래층에서 10마리 잡으면 최고층에 다시 도전)</label>
    <label>물약 자동 사용: HP <select data-potat>${[0,20,30,40,50,60,70].map(v=>`<option value="${v}" ${v===st.potAt?'selected':''}>${v?v+'% 미만':'사용 안 함'}</option>`).join('')}</select></label></div>
-  <p class="sub">몬스터를 잡으면 20% 확률로 장비가 나와요(정예 60%, 보스는 확정·레어 이상). 몬스터 기믹 이름에 마우스를 올리면 효과가 보여요. 쓰러지면 한 층 아래로 내려가요. 장비를 바꿔 끼우고 다시 도전하세요.</p>`}
+  <p class="sub">몬스터를 잡으면 20% 확률로 장비가 나와요(정예 60%, 보스는 확정·레어 이상). 몬스터 기믹 이름에 마우스를 올리면 효과가 보여요. 쓰러지면 한 층 아래로 내려가요. 장비를 바꿔 끼우고 다시 도전하세요.<br>창을 닫거나 자리를 비운 동안에는 위층으로 올라가지 않고 지금 층에서만 사냥해요(쓰러져도 층 유지).</p>`}
 function dPart(){const f=st.floor,z=zoneOf(f),S=stats(),front=st.cleared+1,m=cb.m;
   const prog=f===front?`돌파 진행 <b>${st.fp} / ${isBoss(f)?1:NEED}</b>${isBoss(f)?' · 보스를 쓰러뜨리면 다음 지역이 열려요':''}`:'이미 돌파한 층 · 반복 사냥 중';
   return`<div class="head"><h1>${f}층${isBoss(f)?' · 보스':''}</h1><span>${z[0]}</span><small>최고 돌파 ${st.cleared}층</small></div><p style="margin:6px 0 0">${prog}</p>
@@ -350,16 +380,18 @@ function charView(){const S=stats();const card=(n,v,t='')=>`<div class="card" ti
    return`<div class="row"><span class="nm"><small>${n}</small><br>${ih(it)}${iline(it)}</span>
    ${c?`<button class="btn s" data-enh="${k}" ${st.stones<c.s||st.gold<c.g?'disabled':''}>강화 +${it.en+1} · ${c.p}% <small style="color:inherit">(강화석 ${c.s}, 은화 ${fmt(c.g)})</small></button>`:'<small>최대 강화</small>'}
    <button class="btn s g" data-uneq="${k}">해제</button>
-   ${it.af.length?(()=>{const lk=lockSel[k]??-1,g=rrCost(it,lk>=0);return`<span class="ctl"><label><small>고정</small> <select data-lock="${k}"><option value="-1">없음</option>${it.af.map(([a],i)=>`<option value="${i}" ${i===lk?'selected':''}>${AFM[a][1]}</option>`).join('')}</select></label>
-   <button class="btn s" data-rr="${k}" ${st.gold<g?'disabled':''}>옵션 재설정 · 은화 ${fmt(g)}</button></span>`})():''}</div>`}).join('')}
-  <p class="sub">강화 1단계마다 주 능력치 +10%. 실패하면 재료만 사라지고 단계는 유지돼요.<br>옵션 재설정: 은화를 내고 추가 옵션을 새로 뽑아요(개수는 그대로). 옵션 하나를 고정하면 그 옵션은 남기고 나머지만 다시 뽑지만 비용이 3배예요.</p>`}
+   ${rrUI(it)}</div>`}).join('')}
+  <p class="sub">강화 1단계마다 주 능력치 +10%. 실패하면 재료만 사라지고 단계는 유지돼요.<br>옵션 재설정: 은화를 내고 추가 옵션을 새로 뽑아요(개수는 그대로). 옵션 하나를 고정하면 그 옵션은 남기고 나머지만 다시 뽑지만 비용이 3배예요. 가방에 있는 장비도 재설정할 수 있어요.</p>`}
+function rrUI(it){if(!it.af.length)return'';const lk=lockSel[it.id]??-1,g=rrCost(it,lk>=0);
+  return`<span class="ctl"><label><small>고정</small> <select data-lock="${it.id}"><option value="-1">없음</option>${it.af.map(([a],i)=>`<option value="${i}" ${i===lk?'selected':''}>${AFM[a][1]}</option>`).join('')}</select></label>
+   <button class="btn s" data-rr="${it.id}" ${st.gold<g?'disabled':''}>옵션 재설정 · 은화 ${fmt(g)}</button></span>`}
 function bagView(){let list=st.inv.slice().sort((a,b)=>b.r-a.r||b.il-a.il);if(slotF!=='all')list=list.filter(i=>i.s===slotF);
   return`<div class="head"><h1>가방</h1><span>${st.inv.length} / ${st.bag}칸</span></div>
   <div class="ctl" style="margin:10px 0"><label>부위 <select data-slotf><option value="all">전체</option>${SL.map(s=>`<option value="${s[0]}" ${slotF===s[0]?'selected':''}>${s[1]}</option>`).join('')}</select></label>
    <button class="btn s g" data-bulk="0">노말 모두 판매</button><button class="btn s g" data-bulk="1">레어 이하 모두 판매</button></div>
   ${list.length?list.map(it=>{const cur=st.eq[it.s],d=mainVal(it)-(cur?mainVal(cur):0);
    return`<div class="row"><span class="nm">${ih(it)} <small>${SLM[it.s][1]}</small>${iline(it)}<small style="display:block;margin-top:4px">장착 중 대비 ${STN[SLM[it.s][3]]} <span class="${d>=0?'up':'dn'}">${d>=0?'▲':'▼'} ${fmt(Math.abs(d))}</span></small></span>
-   <button class="btn s" data-eq="${it.id}">장착</button><button class="btn s g" data-sell="${it.id}">판매 ${fmt(price(it))}</button><button class="btn s g" data-dis="${it.id}">분해 +${dust(it)}</button></div>`}).join('')
+   <button class="btn s" data-eq="${it.id}">장착</button><button class="btn s g" data-sell="${it.id}">판매 ${fmt(price(it))}</button><button class="btn s g" data-dis="${it.id}">분해 +${dust(it)}</button>${rrUI(it)}</div>`}).join('')
    :'<p class="sub">가방이 비었어요. 던전에서 몬스터를 잡으면 장비가 들어와요.</p>'}`}
 const potCost=()=>20+st.lv*4,bagCost=()=>Math.round(500*1.5**((st.bag-30)/5));
 function shopView(){const p=potCost(),b=bagCost();return`<h1>상점</h1><p class="sub">은화는 몬스터 처치와 장비 판매로 모아요.</p><div class="grid">
@@ -390,30 +422,33 @@ function codexView(){const m1=f=>{const b=isBoss(f),m=gm(f);return{hp:40*m*(b?10
 function settingsView(){return`<h1>저장 · 설정</h1><h2>자동 처리</h2><p>낮은 등급 장비는 가방에 넣지 않고 바로 처리해요. 가방이 가득 차면 새 장비는 자동으로 판매돼요.</p>
   <div class="ctl"><label>대상 <select data-auto>${[[-1,'끄기'],[0,'노말'],[1,'레어 이하'],[2,'에픽 이하']].map(([v,n])=>`<option value="${v}" ${st.auto===v?'selected':''}>${n}</option>`).join('')}</select></label>
   <label>방식 <select data-amode><option value="sell" ${st.autoMode==='sell'?'selected':''}>판매</option><option value="dis" ${st.autoMode==='dis'?'selected':''}>분해</option></select></label></div>
+  <h2>화면</h2><div class="ctl"><label>색 <select data-color><option value="0" ${st.color?'':'selected'}>흑백 · 텍스트 위주 (기본)</option><option value="1" ${st.color?'selected':''}>컬러 (지역색 무대)</option></select></label></div>
+  <p class="sub">흑백 모드에서도 장비 등급 글자색은 그대로 보여요.</p>
   <h2>저장</h2><p>10초마다 이 브라우저에 자동 저장돼요. 백업하거나 다른 기기로 옮길 때는 저장 코드를 쓰세요.</p>
   <textarea id="exp" readonly></textarea><p><button class="btn" data-copy>저장 코드 복사</button> <span id="cmsg" class="sub"></span></p>
   <textarea id="imp" placeholder="저장 코드를 붙여 넣으세요"></textarea><p><button class="btn g" data-imp>불러오기</button> <span id="imsg" class="sub"></span></p>
   <h2>처음부터 다시</h2><button class="btn g" data-reset>${resetArm?'정말요? 한 번 더 누르면 초기화돼요':'진행 초기화'}</button>`}
 const VIEWS={dungeon:dungeonView,char:charView,bag:bagView,shop:shopView,codex:codexView,settings:settingsView};
-function render(full=true){renderNav();const m=document.getElementById('main');
+function render(full=true){document.body.classList.toggle('color',st.color);renderNav();const m=document.getElementById('main');
   if(full||!m.querySelector('.top')){m.innerHTML=topBar()+VIEWS[view]();if(view==='settings')document.getElementById('exp').value=btoa(unescape(encodeURIComponent(JSON.stringify(st))))}
   else{m.querySelector('.top').outerHTML=topBar();const dp=document.getElementById('dpart');if(dp)dp.innerHTML=dPart()}
   if(hot){const n=hot;hot=0;document.getElementById('log').innerHTML=st.log.map(([h,r],i)=>`<li class="${i<n&&r>=4?'hot':''}">${h}</li>`).join('')}upd()}
 const take=id=>{const i=st.inv.findIndex(x=>x.id===+id);return i<0?null:st.inv.splice(i,1)[0]};
 document.addEventListener('change',e=>{const d=e.target.dataset,v=e.target.value;
-  if('autoup' in d)st.autoUp=e.target.checked;else if('potat' in d)st.potAt=+v;else if('slotf' in d)slotF=v;else if('auto' in d)st.auto=+v;else if('amode' in d)st.autoMode=v;else if('lock' in d){lockSel[d.lock]=+v;render();return}else return;save();render()});
+  if('autoup' in d)st.autoUp=e.target.checked;else if('potat' in d)st.potAt=+v;else if('slotf' in d)slotF=v;else if('auto' in d)st.auto=+v;else if('amode' in d)st.autoMode=v;else if('color' in d)st.color=v==='1';else if('lock' in d){lockSel[d.lock]=+v;render();return}else return;save();render()});
+document.getElementById('fx').addEventListener('click',()=>{clearTimeout(fxT);document.getElementById('fx').className=''});
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(d.v){view=d.v;resetArm=false;render();window.scrollTo(0,0);return}
   if('fight' in d){st.fighting=!st.fighting;if(!st.fighting){cb.m=null;addLog('전투를 멈췄어요.')}else{cb.wait=400;addLog(`${st.floor}층 사냥을 시작했어요.`)}}
   else if(d.floor){st.floor=Math.max(1,Math.min(+d.floor,st.cleared+1,MAXF));cb.m=null;cb.wait=400}
-  else if(d.eq){const it=take(d.eq);if(it){const old=st.eq[it.s];st.eq[it.s]=it;delete lockSel[it.s];if(old)st.inv.push(old);dirty();addLog(`장착: ${ih(it)}`,0)}}
+  else if(d.eq){const it=take(d.eq);if(it){const old=st.eq[it.s];st.eq[it.s]=it;if(old)st.inv.push(old);dirty();addLog(`장착: ${ih(it)}`,0)}}
   else if(d.uneq){if(st.inv.length>=st.bag){addLog('<span class="r5">가방이 가득 차서 해제할 수 없어요.</span>')}else{st.inv.push(st.eq[d.uneq]);delete st.eq[d.uneq];dirty()}}
   else if(d.sell){const it=take(d.sell);if(it)st.gold+=price(it)}
   else if(d.dis){const it=take(d.dis);if(it)st.stones+=dust(it)}
   else if(d.bulk){const keep=[];let g=0,n=0;for(const it of st.inv)if(it.r<=+d.bulk){g+=price(it);n++}else keep.push(it);st.inv=keep;st.gold+=g;if(n)addLog(`장비 ${n}개 판매 · 은화 +${fmt(g)}`)}
   else if(d.enh){const it=st.eq[d.enh],s=(it.en+1)*2,g=Math.round(20*(it.en+1)*gi(it.il));if(it.en<10&&st.stones>=s&&st.gold>=g){st.stones-=s;st.gold-=g;
     if(Math.random()*100<ENR[it.en]){it.en++;dirty();addLog(`강화 성공! ${ih(it)}`,it.en>=7?4:0)}else addLog(`<span class="r5">강화 실패…</span> ${ih(it)}`)}}
-  else if(d.rr){const it=st.eq[d.rr],lk=lockSel[d.rr]??-1,g=rrCost(it,lk>=0);if(it&&st.gold>=g){st.gold-=g;reroll(it,lk);if(lk>=0)lockSel[d.rr]=lk;dirty();addLog(`옵션 재설정: ${ih(it)} <small>· 은화 −${fmt(g)}</small>`)}}
+  else if(d.rr){const it=Object.values(st.eq).concat(st.inv).find(x=>x.id===+d.rr),lk=lockSel[d.rr]??-1,g=rrCost(it,lk>=0);if(it&&st.gold>=g){st.gold-=g;reroll(it,lk);if(lk>=0)lockSel[d.rr]=lk;dirty();addLog(`옵션 재설정: ${ih(it)} <small>· 은화 −${fmt(g)}</small>`)}}
   else if(d.pot){const n=+d.pot;if(st.gold>=potCost()*n){st.gold-=potCost()*n;st.pot+=n}}
   else if('bagup' in d){const c=bagCost();if(st.gold>=c){st.gold-=c;st.bag+=5}}
   else if('copy' in d){const s=document.getElementById('exp').value;navigator.clipboard.writeText(s).then(()=>T('cmsg','복사했어요.'),()=>{document.getElementById('exp').select();T('cmsg','자동 복사가 막혔어요. 선택된 코드를 직접 복사해 주세요.')});return}
