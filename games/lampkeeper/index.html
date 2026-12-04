@@ -80,7 +80,19 @@ textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,monospace;padding
 .sh{display:flex;align-items:center;gap:8px;margin:26px 0 4px;padding-bottom:6px;border-bottom:2px solid var(--ink)}.sh small{font-family:"Noto Sans KR",sans-serif;font-size:13px;color:var(--sub)}
 @media(max-width:640px){.slot{min-height:96px;font-size:12px}.slot .ic{width:28px;height:28px}}
 .ttl{font:700 .55em/1 "Noto Sans KR",sans-serif;letter-spacing:.02em;vertical-align:.25em;padding:2px 6px;border:1px solid currentColor;border-radius:4px;margin-right:2px;white-space:nowrap}
-.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:12px}
+.gt{font-size:11px;font-weight:700;letter-spacing:.06em}.acard .gt{color:inherit}
+.acard.g1{border-color:#1f6feb}.acard.g2{border-color:#8a3ffc;border-width:2px}.acard.g3{border-color:#d39e00;border-width:2px;background:#fffdf5}
+.acard.g4{border-color:#f07800;border-width:2px;background:#fff9f2;box-shadow:0 0 0 3px rgba(240,120,0,.12)}
+.acard.g5{border-color:#e01b24;border-width:2px;background:#fff6f6;animation:gp5 2.4s ease-in-out infinite}
+.acard.g6{border:2px solid #12a150;background:linear-gradient(135deg,#f3fff8,#fff 45%,#f3fff8);animation:gp6 3s ease-in-out infinite}
+.gx4{text-shadow:0 0 6px rgba(240,120,0,.35)}.gx5{text-shadow:0 0 8px rgba(224,27,36,.45)}
+.gx6{background:linear-gradient(90deg,#0d7a3b,#3ddc84,#c8ffe0,#3ddc84,#0d7a3b);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:gsh 3s linear infinite;text-shadow:none}
+.ttl.gx6{border-color:#12a150}.ttl.gx5{animation:gp5 2.4s ease-in-out infinite}
+@keyframes gp5{50%{box-shadow:0 0 0 4px rgba(224,27,36,.18),0 0 14px rgba(224,27,36,.25)}}@keyframes gp6{50%{box-shadow:0 0 0 4px rgba(18,161,80,.18),0 0 18px rgba(18,161,80,.35)}}
+@keyframes gsh{to{background-position:-200% 0}}
+.tst .gx6{background:linear-gradient(90deg,#3ddc84,#e6fff1,#3ddc84);background-size:200% 100%;-webkit-background-clip:text;background-clip:text}.tst .r0{color:#fff}.tst .r1{color:#6aa8ff}.tst .r2{color:#c29bff}.tst .r5{color:#ff5a61}
+body.color .stage .ttl.r0{color:#fff}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:12px;align-items:start}
 .acard{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--ink);border-radius:8px;background:#fff}.acard>span:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}
 .acard small{color:var(--sub)}.acard .ab{color:var(--ink);font-weight:500}.acard .btn{margin-top:6px;align-self:flex-start}
 .acard.lock{border:1px dashed #bbb;color:#aaa}.acard.lock b{color:#aaa}.tcard.on{outline:3px solid var(--ink);outline-offset:-1px}
@@ -90,7 +102,7 @@ textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,monospace;padding
 .tst{display:flex;gap:10px;align-items:center;padding:10px 14px;background:#111;color:#fff;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.25);animation:tin .35s cubic-bezier(.2,.8,.2,1)}#toast{flex-direction:column-reverse}
 .tst small{display:block;color:#bbb;font-size:12px}.tst b{display:block}@keyframes tin{from{opacity:0;transform:translateY(8px)}}
 @keyframes flash{from{background:#fff1c9}to{background:transparent}}@keyframes pulse{50%{opacity:.35}}
-@media(prefers-reduced-motion:reduce){aside li.hot,.dot,#fx.on,#fx.on *,.tst{animation:none!important}}
+@media(prefers-reduced-motion:reduce){aside li.hot,.dot,#fx.on,#fx.on *,.tst,.acard,.gx6,.ttl{animation:none!important}}
 /* 흑백·텍스트 위주 (기본). 장비 등급 글자색만 남김. 설정에서 컬러로 바꿀 수 있음 */
 body:not(.color){--sub:#666;--line:#e2e2e2;--side:#111;--sideink:#eee;--card:#fafafa}
 body:not(.color) .nb.on{background:#fff}body:not(.color) .nb:hover:not(.on){background:#2a2a2a}body:not(.color) .dot{background:#fff}
@@ -335,10 +347,16 @@ const SPA=[['f_nowpn','secret','맨손의 기적','무기 없이 보스 처치',
  ['bag100','coin','넉넉한 가방','가방 100칸',()=>st.bag>=100,['gf',5]],
  ['up10','rebirth','기억의 수집가','환생 강화 10번',()=>Object.values(st.up).reduce((a,b)=>a+b,0)>=10,['atkp',3]],
  ['wt6eq','weapon','무기를 가리지 않는다','무기군 6종을 장착해 봄',()=>rv('wt')>=6,['spd',1]]];
-const ACH=[];for(const[c,k,d,t] of AT)t.forEach(([n,nm,bk,bv],i)=>ACH.push({id:k+i,ic:c,n:nm,d:d.replace('{n}',k==='gold'||k==='mh'?kn(n):fmt(n)),ok:()=>rv(k)>=n,b:[[bk,bv]]}));
-for(const[id,c,nm,d,ok,b] of SPA)ACH.push({id,ic:c,n:nm,d,ok,b:[b]});
+// 업적 등급: 단계 위치로 정하고(첫 단계 노말 → 마지막 단계 신화), 아주 어려운 것은 불멸
+const AG6=['k5','cr4','sk4','top9','lv6','my3','gold3','mh3','off3','rb4','d4'],SPG={f_nowpn:3,f_lowhp:3,f_nopot:2,eq7:1,ep7:2,leg7:4,god3:5,w10:3,all10:5,ttl:0,ttl10:2,ttl30:4,bag100:2,up10:3,wt6eq:2};
+const ACH=[];for(const[c,k,d,t] of AT)t.forEach(([n,nm,bk,bv],i)=>{const id=k+i;ACH.push({id,ic:c,n:nm,d:d.replace('{n}',k==='gold'||k==='mh'?kn(n):fmt(n)),ok:()=>rv(k)>=n,b:[[bk,bv]],
+  g:AG6.includes(id)?6:t.length<2?0:Math.round(i/(t.length-1)*(t.length>=5?5:4))})});
+for(const[id,c,nm,d,ok,b] of SPA)ACH.push({id,ic:c,n:nm,d,ok,b:[b],g:SPG[id]||0});
 const ACM=Object.fromEntries(ACH.map(a=>[a.id,a]));
 // 칭호: [id, 수식어(이름 앞에 붙음), 아이콘, 조건 문구, 조건 [기록, 목표] 또는 함수, 보너스]
+const TG={z1:1,z2:1,z3:2,z4:2,z5:3,z6:3,z7:3,z8:4,z9:4,z10:5,k1:0,k2:1,k3:2,k4:4,k5:6,b1:1,b2:3,b3:5,e1:3,e2:4,c1:3,c2:5,s1:3,s2:5,w1:4,d1:2,d2:4,r1:4,u1:3,g1:3,
+ i4:3,i5:4,i6:5,m1:5,m2:6,n1:3,n2:3,n3:4,o1:3,y1:2,y2:5,y3:3,y4:3,p1:2,t1:3,l1:3,l2:5,h1:3,h2:6,rb1:4,rb2:5,rb3:6,x1:3,x2:4,x3:1,x4:4,x5:5,x6:4,x7:6};
+const tq=t=>`<span class="${R[t.g][1]} gx${t.g}">"${t.n}"</span>`,ttag=t=>`<span class="ttl ${R[t.g][1]} gx${t.g}">${t.n}</span>`,gtag=g=>`<small class="gt ${R[g][1]}">${R[g][0]}</small>`;
 const TTL=[['z1','슬라임 왕을 무찌른','boss','10층 돌파',['top',10],[['hpp',15]]],
  ['z2','고블린 족장을 꺾은','boss','20층 돌파',['top',20],[['atkp',15]]],
  ['z3','리치를 잠재운','boss','30층 돌파',['top',30],[['defp',20],['statres',10]]],
@@ -398,7 +416,7 @@ const TTL=[['z1','슬라임 왕을 무찌른','boss','10층 돌파',['top',10],[
  ['x5','신들의 무구를 든','myth','신화 이상 장비 3개 동시 장착',()=>eqA().filter(i=>i.r>=5).length>=3,[['atkp',25],['skd',25]]],
  ['x6','이름 많은','title','칭호 20개 획득',()=>st.tit.length>=20,[['xpb',30],['gf',30],['mf',15]]],
  ['x7','업적에 미친','secret','업적 100개 달성',()=>st.ach.length>=100,[['atkp',25],['hpp',25],['defp',25]]]]
- .map(([id,n,ic,d,c,b])=>({id,n,ic,d,ok:typeof c==='function'?c:()=>rv(c[0])>=c[1],b}));
+ .map(([id,n,ic,d,c,b])=>({id,n,ic,d,ok:typeof c==='function'?c:()=>rv(c[0])>=c[1],b,g:TG[id]||0}));
 const TTM=Object.fromEntries(TTL.map(t=>[t.id,t]));
 // 환생: 한 번 할 때마다 탑에 규칙이 하나씩 쌓임
 const RU=[['재생의 탑','모든 몬스터가 재생 기믹을 가짐'],['단단한 탑','몬스터 방어력 ×1.5'],['정예의 탑','정예 출현 확률 2배'],['날카로운 탑','몬스터 공격력 ×1.25'],
@@ -452,8 +470,8 @@ function addLog(h,r=0){st.log.unshift([h,r]);st.log.length=Math.min(st.log.lengt
 function toast(icon,head,body){const box=document.getElementById('toast');if(!box)return;const e=document.createElement('div');e.className='tst';
   e.innerHTML=`<span class="abadge">${ica(icon)}</span><span><small>${head}</small><b>${body}</b></span>`;box.prepend(e);while(box.children.length>4)box.lastChild.remove();setTimeout(()=>e.remove(),4500)}
 function chk(sum){let ch=false;
-  for(const a of ACH)if(!AS.has(a.id)&&a.ok()){AS.add(a.id);st.ach.push(a.id);ch=true;if(sum)sum.ach.push(a.n);else{toast(a.ic,'업적 달성 · '+bns(a.b),a.n);addLog(`업적 달성: <b>${a.n}</b> <small>· ${bns(a.b)}</small>`)}}
-  for(const t of TTL)if(!TS.has(t.id)&&t.ok()){TS.add(t.id);st.tit.push(t.id);ch=true;if(sum)sum.tt.push(t.n);else{toast('title','새 칭호 · 칭호 탭에서 장착',t.n+' 나');addLog(`새 칭호: <b>${t.n} 나</b>`,3)}}
+  for(const a of ACH)if(!AS.has(a.id)&&a.ok()){AS.add(a.id);st.ach.push(a.id);ch=true;if(sum)sum.ach.push(a.n);else{toast(a.ic,'업적 달성 · '+R[a.g][0]+' · '+bns(a.b),`<span class="${R[a.g][1]} gx${a.g}">${a.n}</span>`);addLog(`업적 달성: <b class="${R[a.g][1]}">${a.n}</b> <small>· ${bns(a.b)}</small>`,a.g)}}
+  for(const t of TTL)if(!TS.has(t.id)&&t.ok()){TS.add(t.id);st.tit.push(t.id);ch=true;if(sum)sum.tt.push(tq(t));else{toast('title','새 칭호 · '+R[t.g][0]+' · 칭호 탭에서 장착',tq(t));addLog(`새 칭호: <b>${tq(t)}</b>`,t.g)}}
   if(ch)dirty();return ch}
 function rebirth(){if(st.cleared<MAXF)return;const g=essGain(),h=st.up.her||0,keep={};
   if(h>=1&&st.eq.weapon)keep.weapon=st.eq.weapon;if(h>=2)for(const k of['helm','armor'])if(st.eq[k])keep[k]=st.eq[k];if(h>=3)Object.assign(keep,st.eq);
@@ -545,7 +563,7 @@ function offline(dt){const cut=dt>CAP;dt=Math.min(dt,CAP);const sum={k:0,gold:0,
   const items=sum.items.sort((a,b)=>b.r-a.r).slice(0,12).map(i=>`<li>${ih(i)}</li>`).join('');
   document.getElementById('mbody').innerHTML=`<h2 style="margin-top:0">자리 비운 동안</h2><p>${Math.floor(dt/3600000)}시간 ${Math.floor(dt%3600000/60000)}분 동안 몬스터 <b>${fmt(sum.k)}</b>마리를 잡았어요.${cut?' <small>(최대 12시간까지만 인정돼요)</small>':''}</p>
    <p><b>${st.floor}층</b>에서 사냥했어요.<br>XP +${fmt(sum.xp)}${st.lv>lv0?` · <b>Lv ${lv0} → ${st.lv}</b>`:''}<br>은화 +${fmt(sum.gold)} · 강화석 +${fmt(sum.st)} · 물약 ${sum.pot}개 사용${sum.sk?` · 무기 스킬 ${fmt(sum.sk)}번`:''}<br><small>자리를 비운 동안에는 위층으로 올라가지 않고 ${st.floor}층에서만 사냥해요.</small>${sum.ud||sum.rv?`<br>불사 ${sum.ud}번 · 부활 ${sum.rv}번 발동`:''}${sum.d?`<br><span class="r5">${sum.d}번 쓰러졌어요.</span>`:''}</p>
-   ${sum.ach.length||sum.tt.length?`<p><b>업적 ${sum.ach.length}개 달성</b>${sum.ach.length?' · '+sum.ach.slice(0,6).join(', ')+(sum.ach.length>6?' 외':''):''}${sum.tt.length?`<br><b>새 칭호</b> · ${sum.tt.map(t=>t+' 나').join(', ')}`:''}</p>`:''}
+   ${sum.ach.length||sum.tt.length?`<p><b>업적 ${sum.ach.length}개 달성</b>${sum.ach.length?' · '+sum.ach.slice(0,6).join(', ')+(sum.ach.length>6?' 외':''):''}${sum.tt.length?`<br><b>새 칭호</b> · ${sum.tt.join(', ')}`:''}</p>`:''}
    <p>가방에 들어온 장비 ${sum.items.length}개${sum.auto?` · 자동 처리 ${sum.auto}개`:''}</p><ul>${items}</ul><button class="btn" data-close>확인</button>`;
   document.getElementById('modal').classList.add('show');addLog(`자리 비운 동안 ${st.floor}층에서 ${fmt(sum.k)}마리 처치`);
   const best=sum.items.concat(sum.myth).sort((a,b)=>b.r-a.r)[0];if(best&&best.r>=5)fx(best)}
@@ -571,7 +589,7 @@ function dungeonView(){
 function dPart(){const f=st.floor,z=zoneOf(f),S=stats(),front=st.cleared+1,m=cb.m;
   const prog=f===front?`돌파 진행 <b>${st.fp} / ${isBoss(f)?1:NEED}</b>${isBoss(f)?' · 보스를 쓰러뜨리면 다음 지역이 열려요':''}`:'이미 돌파한 층 · 반복 사냥 중';
   return`<div class="head"><h1>${f}층${isBoss(f)?' · 보스':''}</h1><span>${z[0]}</span><small>최고 돌파 ${st.cleared}층</small></div><p style="margin:6px 0 0">${prog}</p>
-  <div class="stage" style="--zc:${z[3]}"><div class="fighter"><span class="nm">${st.title?`<span class="ttl">${TTM[st.title].n}</span> `:''}나</span><small>Lv ${st.lv} · 공격 ${fmt(S.atk)} · 방어 ${fmt(S.def)}</small>
+  <div class="stage" style="--zc:${z[3]}"><div class="fighter"><span class="nm">${st.title?ttag(TTM[st.title])+' ':''}나</span><small>Lv ${st.lv} · 공격 ${fmt(S.atk)} · 방어 ${fmt(S.def)}</small>
    <div class="bar hp"><i id="php"></i></div><small id="phpt"></small><div class="bar t"><i id="pat"></i></div>${(()=>{const w=st.eq.weapon,sk=itemSk(w);return sk?`<small>${w.u?'고유 스킬':'스킬'} · <b title="${skDesc(sk,skM(w))}">${sk.n}</b></small><div class="bar t sk"><i id="psk"></i></div>`:'<small>무기를 끼면 무기 스킬이 자동으로 나가요</small>'})()}<div class="chips" id="pst"></div><span class="hit" id="got"></span></div>
    <span class="vs">VS</span>
    <div class="fighter${m&&m.b?' boss':''}">${cb.dead?'<span class="nm">쓰러짐…</span><small>잠시 뒤 다시 일어나요</small>':m?`<span class="nm">${m.n}</span><small>${m.b?'보스 · ':''}공격 ${fmt(m.atk)} · 방어 ${fmt(m.def)}</small>
@@ -587,7 +605,7 @@ function charView(){const S=stats();const card=(n,v,t='')=>`<div class="card" ti
   const cell=k=>{if(!k)return'<span class="sp"></span>';const it=st.eq[k],n=SLM[k][1];
     return it?`<a class="slot" href="#eq-${k}" title="${n}">${ic(k)}<span class="sl">${n}</span><span class="in ${R[it.r][1]}">${iname(it)}</span><small>${STN[SLM[k][3]]} ${fmt(mainVal(it))}</small></a>`
      :`<a class="slot empty" href="#eq-${k}" title="${n}">${ic(k)}<span class="sl">${n}</span><small>비어 있음</small></a>`};
-  return`<div class="head"><h1>${st.title?`<span class="ttl">${TTM[st.title].n}</span> `:''}나</h1><span>Lv ${st.lv} · 처치 ${fmt(st.kills)}${st.rb?' · 환생 '+st.rb+'회':''}</span></div>
+  return`<div class="head"><h1>${st.title?ttag(TTM[st.title])+' ':''}나</h1><span>Lv ${st.lv} · 처치 ${fmt(st.kills)}${st.rb?' · 환생 '+st.rb+'회':''}</span></div>
   <h2>장착 장비</h2><div class="doll">${['ring','helm','amulet','weapon','armor','gloves',null,'boots',null].map(cell).join('')}</div>
   <p class="sub">칸을 누르면 아래 상세(강화·옵션 재설정)로 이동해요.</p><h2>기본</h2><div class="grid" ${gs}>${rows.map(([a,b])=>card(a,b)).join('')}</div><h2>공격 옵션</h2><div class="grid" ${gs}>${grp('o')}</div>
   <h2>방어 옵션</h2><div class="grid" ${gs}>${grp('d')}</div><h2>기타</h2><div class="grid" ${gs}>${grp('u')}</div>
@@ -652,13 +670,13 @@ function achView(){const tot={};for(const id of st.ach)for(const[k,v] of ACM[id]
   return`<div class="head"><h1>업적</h1><span>${st.ach.length} / ${ACH.length} 달성</span></div><div class="bar xp" style="margin:8px 0 14px"><i style="width:${st.ach.length/ACH.length*100}%"></i></div>
   <p>업적을 달성하면 보너스가 <b>영구히</b> 쌓여요. 환생해도 사라지지 않아요. 아직 달성하지 못한 업적은 조건이 가려져 있어요.</p>
   <p class="sub">지금까지 받은 보너스: ${Object.keys(tot).length?bns(Object.entries(tot)):'없음'}</p>
-  <div class="agrid">${ACH.map(a=>AS.has(a.id)?`<div class="acard"><span class="abadge">${ica(a.ic)}</span><span><b>${a.n}</b><small>${a.d}</small><small class="ab">${bns(a.b)}</small></span></div>`
+  <div class="agrid">${ACH.map(a=>AS.has(a.id)?`<div class="acard g${a.g}"><span class="abadge ${R[a.g][1]}">${ica(a.ic)}</span><span>${gtag(a.g)}<b class="${R[a.g][1]} gx${a.g}">${a.n}</b><small>${a.d}</small><small class="ab">${bns(a.b)}</small></span></div>`
    :`<div class="acard lock"><span class="abadge">${ica('lock')}</span><span><b>???</b><small>조건 비공개</small></span></div>`).join('')}</div>`}
 function titleView(){const t=st.title&&TTM[st.title];
   return`<div class="head"><h1>칭호</h1><span>${st.tit.length} / ${TTL.length} 획득</span></div>
-  <p>칭호는 한 번 얻으면 <b>영구히</b> 남고, 환생해도 유지돼요. 효과가 큰 대신 <b>하나만</b> 장착할 수 있어요. 장착한 칭호는 「나」 앞에 붙어요.</p>
-  <div class="card" style="margin:12px 0"><small>지금 이름</small><b style="font:26px 'Do Hyeon',sans-serif">${t?`<span class="ttl">${t.n}</span> `:''}나</b><small>${t?bns(t.b):'장착한 칭호 없음'}</small></div>
-  <div class="agrid">${TTL.map(x=>TS.has(x.id)?`<div class="acard tcard${st.title===x.id?' on':''}"><span class="abadge">${ica(x.ic)}</span><span><b>${x.n} 나</b><small>${x.d}</small><small class="ab">${bns(x.b)}</small>
+  <p>칭호와 업적에도 장비처럼 등급(노말~불멸)이 있어요. 등급이 높을수록 글자색과 효과가 화려해져요.<br>칭호는 한 번 얻으면 <b>영구히</b> 남고, 환생해도 유지돼요. 효과가 큰 대신 <b>하나만</b> 장착할 수 있어요. 장착한 칭호는 「나」 앞에 붙어요.</p>
+  <div class="card" style="margin:12px 0"><small>지금 이름</small><b style="font:26px 'Do Hyeon',sans-serif">${t?ttag(t)+' ':''}나</b><small>${t?R[t.g][0]+' · '+bns(t.b):'장착한 칭호 없음'}</small></div>
+  <div class="agrid">${TTL.map(x=>TS.has(x.id)?`<div class="acard tcard g${x.g}${st.title===x.id?' on':''}"><span class="abadge ${R[x.g][1]}">${ica(x.ic)}</span><span>${gtag(x.g)}<b>${tq(x)}</b><small>${x.d}</small><small class="ab">${bns(x.b)}</small>
     <button class="btn s${st.title===x.id?' g':''}" data-ttl="${st.title===x.id?'':x.id}">${st.title===x.id?'해제':'장착'}</button></span></div>`
    :`<div class="acard lock"><span class="abadge">${ica('lock')}</span><span><b>???</b><small>조건 비공개</small></span></div>`).join('')}</div>`}
 let rbArm=false;
@@ -686,7 +704,7 @@ document.addEventListener('change',e=>{const d=e.target.dataset,v=e.target.value
 document.getElementById('fx').addEventListener('click',()=>{clearTimeout(fxT);document.getElementById('fx').className=''});
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(d.sf){slotF=d.sf;render();return}
-  if('ttl' in d){st.title=TS.has(d.ttl)?d.ttl:'';dirty();if(st.title)addLog(`칭호 장착: <b>${TTM[st.title].n} 나</b>`);chk();save();render();return}
+  if('ttl' in d){st.title=TS.has(d.ttl)?d.ttl:'';dirty();if(st.title)addLog(`칭호 장착: <b>${tq(TTM[st.title])}</b>`);chk();save();render();return}
   if(d.up){const u=UPM[d.up],lv=st.up[d.up]||0,c=upCost(d.up);if(u&&lv<u[4]&&st.ess>=c){st.ess-=c;st.up[d.up]=lv+1;dirty();addLog(`환생 강화: ${u[1]} ${lv+1}단계`)}chk();save();render();return}
   if('rebirth' in d){if(!rbArm){rbArm=true}else{rbArm=false;rebirth();view='dungeon'}save();render();return}
   if(d.v){view=d.v;resetArm=false;rbArm=false;render();window.scrollTo(0,0);return}
