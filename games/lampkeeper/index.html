@@ -658,7 +658,21 @@ let cb={m:null,mhp:0,sh:0,rev:0,pt:0,mt:0,mi:2000,wait:500,dead:0,pcd:0,ucd:0,rc
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const dirty=()=>{SC=null};
 const mainVal=it=>it.mv*(1+.1*it.en)*(it.w?WTM[it.w][3]:1);
-const iname=it=>`${it.u||PRE[Math.min(9,Math.floor((it.il-1)/10))]+' '+(it.w?WTM[it.w][1]:SLM[it.s][2])}${it.en?' +'+it.en:''}`;
+// 방어구·장신구 이름: 노말·레어 = 지역 접두어 + 부위 이름, 에픽~전설 = 가장 잘 뜬 옵션의 수식어 + 접두어 + 더 좋은 부위 이름,
+// 신화 이상 = 신화·전설 속 방어구·장신구 이름. 고르는 기준은 장비 id라서 저장된 장비 이름이 바뀌지 않음
+const GN={helm:[['두건','가죽 모자','투구'],['강철 투구','뿔 투구','기사 투구'],['용 비늘 투구','왕관','성기사 투구'],['하데스의 투구','에기스햘뮈르','봉시자금관']],
+ armor:[['누더기 옷','가죽 갑옷','천 갑옷'],['사슬 갑옷','비늘 갑옷','판금 갑옷'],['용린 갑옷','성채 갑주','전쟁 예복'],['네메아 사자 가죽','아킬레우스의 갑옷','황금 양털','쇄자황금갑','카바차']],
+ gloves:[['천 장갑','가죽 장갑','손싸개'],['사슬 장갑','강철 손갑','궁수 장갑'],['용 발톱 장갑','마법사 장갑','전쟁 손갑'],['야른그레이프르','그렌델의 장갑']],
+ boots:[['짚신','가죽 장화','천 신발'],['강철 각반','여행자 장화','사슬 장화'],['바람 장화','그림자 신발','용 가죽 장화'],['탈라리아','일곱 리그 장화','비다르의 신발']],
+ ring:[['구리 반지','뼈 반지','은반지'],['금반지','인장 반지','보석 반지'],['룬 반지','별의 반지','왕의 인장'],['드라우프니르','안드바라나우트','기게스의 반지','솔로몬의 반지']],
+ amulet:[['나무 부적','뼈 목걸이','은 목걸이'],['호박 목걸이','수정 펜던트','보석 목걸이'],['룬 목걸이','별빛 펜던트','성물 목걸이'],['브리싱가멘','하르모니아의 목걸이','야사카니노 마가타마']]};
+const EPI={crit:'날카로운',cdmg:'잔혹한',multi:'쉼 없는',atkp:'사나운',spd:'재빠른',pen:'꿰뚫는',ls:'피에 굶주린',exec:'숨통 끊는',bossd:'거인 잡는',bleed:'피 흘리는',poison:'독 묻은',burn:'불타는',stun:'묵직한',freeze:'얼어붙은',
+ hpp:'강인한',defp:'굳건한',dr:'질긴',dodge:'날렵한',block:'단단한',counter:'되받아치는',thorns:'가시 돋친',critres:'침착한',statres:'정화된',regen:'되살아나는',undying:'죽지 않는',revive:'다시 일어서는',gf:'탐욕스러운',mf:'운 좋은',xpb:'지혜로운'};
+const ghash=n=>Math.imul(n+1,2654435761)>>>0;
+function gname(it){const L=GN[it.s];if(!L)return SLM[it.s][2];const t=it.r>=5?3:it.r>=4?2:it.r>=2?1:0,b=L[t][ghash(it.id)%L[t].length],pre=PRE[Math.min(9,Math.floor((it.il-1)/10))];
+  if(t===3)return b;if(t===0)return pre+' '+b;
+  const a=it.af.reduce((m,x)=>{const d=AFM[x[0]],q=x[1]/(d[3]*afScale(it.r,it.il));return q>m[1]?[x[0],q]:m},['',-1])[0];return(EPI[a]?EPI[a]+' ':'')+pre+' '+b}
+const iname=it=>`${it.u||(it.w?PRE[Math.min(9,Math.floor((it.il-1)/10))]+' '+WTM[it.w][1]:gname(it))}${it.en?' +'+it.en:''}`;
 // 부위 아이콘 (흑백 선 그림, 24×24)
 const ICP={weapon:'<path d="M19.5 4.5 9 15"/><path d="M14.5 4H20v5.5"/><path d="m6 12 6 6"/><path d="m7.5 16.5-3.5 3.5"/>',
  helm:'<path d="M5 19v-6a7 7 0 0 1 14 0v6z"/><path d="M5 13h14"/><path d="M12 13v6"/><path d="M12 4V2"/>',
@@ -761,7 +775,7 @@ function mAtk(S,sum){const m=cb.m,P=cb.ps;
 function kill(S,sum){const m=cb.m,f=st.floor,R0=st.rec;cb.m=null;cb.wait=700;st.kills++;R0.k++;if(m.el)R0.ek++;
   if(m.b){R0.bk++;if(!st.eq.weapon)R0.f.nowpn=true;if(st.hp<S.hp*.05)R0.f.lowhp=true;if(!cb.potUsed)R0.f.nopot=true}
   const gold=Math.round(m.gold*(1+S.gf/100)*(rlOn('gld')&&Math.random()<.15*rlm('gld')?5:1)),xp=Math.round(m.xp*(1+S.xpb/100)*(sum?1+.1*bLv('train'):1)),stn=m.b?5:m.el?2:Math.random()<.08?1:0;st.gold+=gold;R0.gold+=gold;st.stones+=stn;
-  if(sum){sum.k++;sum.gold+=gold;sum.xp+=xp;sum.st+=stn}else addLog(`${m.b?'<b>보스</b> ':m.el?'<b>정예</b> ':''}${m.n.replace('정예 ','')} 처치 <small>· XP +${fmt(xp)} · 은화 +${fmt(gold)}${stn?' · 강화석 +'+stn:''}</small>`);
+  if(sum){sum.k++;sum.fk++;sum.gold+=gold;sum.xp+=xp;sum.st+=stn}else addLog(`${m.b?'<b>보스</b> ':m.el?'<b>정예</b> ':''}${m.n.replace('정예 ','')} 처치 <small>· XP +${fmt(xp)} · 은화 +${fmt(gold)}${stn?' · 강화석 +'+stn:''}</small>`);
   if((m.b||m.el)&&Math.random()<(m.b?.4:.08)*(1+S.coinp/100)){const n=m.b&&Math.random()<.25?2:1;st.coin+=n;R0.coin+=n;if(sum)sum.coin=(sum.coin||0)+n;else{addLog(`<b>소환 주화 +${n}</b> <small>· 펫 탭에서 뽑기</small>`,3);toast('coin','소환 주화 획득','+'+n+' (보유 '+st.coin+')')}}
   gainXp(xp,sum);masGain(m,sum);relicDrop(m,sum);if(rlOn('soul'))healP(S.hp*.08*rlm('soul'),S);
   if(m.b||Math.random()<(m.el?.6:.2)*(1+S.mf/100))addItem(makeItem(f,m.b?1:0,S.mf+(m.el?50:0)),sum);
@@ -772,6 +786,8 @@ function kill(S,sum){const m=cb.m,f=st.floor,R0=st.rec;cb.m=null;cb.wait=700;st.
   else if(st.autoUp&&f<Math.min(st.cleared+1,MAXF)&&++st.retry>=NEED){st.retry=0;st.floor=Math.min(st.cleared+1,MAXF);sum?0:addLog(`힘을 모음. ${st.floor}층 재도전.`)}
   chk(sum);ev=true}
 function die(sum){st.rec.d++;chk(sum);cb.m=null;cb.pd=false;st.hp=0;cb.dead=5000;cb.ps={};cb.sk=0;cb.bf={};const f=st.floor;if(st.floor>1&&!sum)st.floor--;
+  // 방치 중 자주 쓰러지면(처치 10마리당 1번 넘게) 한 층 내려가서 사냥 — 위로는 올라가지 않음
+  if(sum&&++sum.fd>=3&&sum.fk<sum.fd*10&&st.floor>1){if(!sum.dn)sum.dn=st.floor;st.floor--;sum.fd=sum.fk=0}
   sum?sum.d++:addLog(`<span class="r5">${f}층에서 쓰러짐.</span> 5초 뒤 ${st.floor}층에서 재전투.`);ev=true}
 function resolve(S,sum){if(cb.pd){die(sum);return true}
   if(cb.mhp<=0){if(has('revive')&&!cb.rev){cb.rev=1;cb.mhp=Math.round(cb.m.hp*.4);cb.ms={};cb.hit='되살아났다!';if(!sum)addLog(`${cb.m.n}이(가) 불멸의 의지로 부활!`);ev=true;return false}
@@ -795,11 +811,11 @@ function update(dt,sum){const S=stats();if(st.hp>S.hp)st.hp=S.hp;cb.phcd=(cb.phc
   while(cb.mt>=cb.mi){cb.mt-=cb.mi;mAtk(S,sum);if(resolve(S,sum))return;if(has('multi')&&Math.random()<.25){mAtk(S,sum);if(resolve(S,sum))return}}
   if(st.hp/S.hp*100<st.potAt&&st.pot>0&&cb.pcd<=0){st.pot--;st.rec.pot++;cb.potUsed=1;healP(S.hp*.4,S);cb.pcd=4000;sum?sum.pot++:0;ev=true}}
 function offline(dt){const bf=isBoss(st.floor)?st.floor:0;if(bf){st.floor=bf-1;cb.m=null}   // 보스 층에서는 방치 사냥 불가 → 한 층 아래에서 사냥
-  const cut=dt>capT();dt=Math.min(dt,capT());const sum={k:0,gold:0,xp:0,st:0,items:[],auto:0,d:0,pot:0,lv:0,cl:0,ud:0,rv:0,sk:0,myth:[],ach:[],tt:[]},lv0=st.lv;st.rec.off+=dt/3600000;
+  const cut=dt>capT();dt=Math.min(dt,capT());const sum={k:0,fk:0,fd:0,dn:0,gold:0,xp:0,st:0,items:[],auto:0,d:0,pot:0,lv:0,cl:0,ud:0,rv:0,sk:0,myth:[],ach:[],tt:[]},lv0=st.lv;st.rec.off+=dt/3600000;
   for(let t=0;t<dt;t+=200)update(200,sum);chk(sum);
   const items=sum.items.sort((a,b)=>b.r-a.r).slice(0,12).map(i=>`<li>${ih(i)}</li>`).join('');
   document.getElementById('mbody').innerHTML=`<h2 style="margin-top:0">자리 비운 동안</h2><p>${Math.floor(dt/3600000)}시간 ${Math.floor(dt%3600000/60000)}분 동안 몬스터 <b>${fmt(sum.k)}</b>마리 처치.${cut?` <small>(최대 ${capT()/3600000}시간까지만 인정)</small>`:''}</p>
-   <p><b>${st.floor}층</b>에서 사냥.<br>XP +${fmt(sum.xp)}${st.lv>lv0?` · <b>Lv ${lv0} → ${st.lv}</b>`:''}<br>은화 +${fmt(sum.gold)} · 강화석 +${fmt(sum.st)} · 물약 ${sum.pot}개 사용${sum.coin?` · <b>소환 주화 +${sum.coin}</b>`:''}${sum.sk?` · 무기 스킬 ${fmt(sum.sk)}번`:''}<br><small>자리를 비운 동안에는 위층으로 올라가지 않고 ${st.floor}층에서만 사냥.</small>${bf?`<br><b class="r5">${bf}층은 보스 층이라 방치 사냥 불가 → ${st.floor}층에서 사냥.</b>`:''}${sum.ud||sum.rv?`<br>불사 ${sum.ud}번 · 부활 ${sum.rv}번 발동`:''}${sum.d?`<br><span class="r5">${sum.d}번 쓰러짐.</span>`:''}</p>
+   <p><b>${st.floor}층</b>에서 사냥.<br>XP +${fmt(sum.xp)}${st.lv>lv0?` · <b>Lv ${lv0} → ${st.lv}</b>`:''}<br>은화 +${fmt(sum.gold)} · 강화석 +${fmt(sum.st)} · 물약 ${sum.pot}개 사용${sum.coin?` · <b>소환 주화 +${sum.coin}</b>`:''}${sum.sk?` · 무기 스킬 ${fmt(sum.sk)}번`:''}<br><small>자리를 비운 동안에는 위층으로 올라가지 않고 ${st.floor}층에서만 사냥.</small>${bf?`<br><b class="r5">${bf}층은 보스 층이라 방치 사냥 불가 → ${bf-1}층에서 사냥.</b>`:''}${sum.ud||sum.rv?`<br>불사 ${sum.ud}번 · 부활 ${sum.rv}번 발동`:''}${sum.d?`<br><span class="r5">${sum.d}번 쓰러짐.</span>`:''}${sum.dn?`<br><b class="r5">${sum.dn}층에서 자주 쓰러짐 → ${st.floor}층으로 내려가 사냥.</b>`:''}</p>
    ${sum.ach.length||sum.tt.length?`<p><b>업적 ${sum.ach.length}개 달성</b>${sum.ach.length?' · '+sum.ach.slice(0,6).join(', ')+(sum.ach.length>6?' 외':''):''}${sum.tt.length?`<br><b>새 칭호</b> · ${sum.tt.join(', ')}`:''}</p>`:''}
    ${sum.rel?`<p><b>유물</b> · ${sum.rel.join(', ')}</p>`:''}${bLv('train')?`<p class="sub">훈련장 덕분에 경험치 +${bLv('train')*10}%</p>`:''}
    <p>가방에 들어온 장비 ${sum.items.length}개${sum.auto?` · 자동 처리 ${sum.auto}개`:''}</p><ul>${items}</ul><button class="btn" data-close>확인</button>`;
@@ -862,21 +878,23 @@ function rrUI(it){if(!it.af.length)return'';const lk=lockSel[it.id]??-1,g=rrCost
   return`<span class="ctl"><label><small>고정</small> <select data-lock="${it.id}"><option value="-1">없음</option>${it.af.map(([a],i)=>`<option value="${i}" ${i===lk?'selected':''}>${AFM[a][1]}</option>`).join('')}</select></label>
    <button class="btn s" data-rr="${it.id}" ${st.gold<g?'disabled':''}>옵션 재설정 · 은화 ${fmt(g)}</button></span>`}
 // ===== 장비 비교: 바꿔 낀 뒤의 능력치를 다시 계산해 공격(초당 피해)·생존(버티는 시간)으로 비교 =====
-// 기준 몬스터 = 지금 층의 일반 몬스터. 종합 = 공격^0.6 × 생존^0.4
-function power(S,wp){const g=gm(Math.max(1,st.floor))*(1+.15*st.rb),ma=8*g,md=3*g*(1-Math.min(100,S.pen)/100);
+// 일반 = 지금 층의 일반 몬스터, 보스 = 다음 보스 층의 보스(공격 ×1.5 · 방어 ×1.3 · 공격 간격 2.4초 · 상태이상 50% 무시, 보스 피해 옵션 전부 반영)
+// 종합 = 공격^0.6 × 생존^0.4. 일반·보스 종합을 보스 비중(cmpW)으로 섞음: 다음 도전이 보스 층이면 70%, 아니면 20%
+function power(S,wp,bs){const f=bs?Math.min(MAXF,Math.ceil(Math.max(1,cmpF())/10)*10):Math.max(1,st.floor),g=gm(f)*(1+.15*st.rb),ma=8*g*(bs?1.5:1),md=3*g*(bs?1.3:1)*(1-Math.min(100,S.pen)/100),sr=bs?.5:1;
   const hit=a=>a*a/(a+md),cf=1+Math.min(100,S.crit)/100*(S.cdmg/100-1);
   let o=hit(S.atk)*cf*(1+S.multi/100)*1000/S.int;const sk=itemSk(wp);
-  if(sk)o+=hit(S.atk)*(sk.cr?S.cdmg/100:cf)*sk.p*sk.h*skM(wp)/100*(1+S.skd/100)*(1+S.sk2/100)/(skCd(sk,S)/1000);
-  o*=(1+.3*S.exec/100)*(1+(S.bleed+S.poison+S.burn)/100*.25)*(1+(S.stun+S.freeze)/100*.3)*(1+.15*S.bossd/100);
-  const tk=ma*ma/(ma+S.def)*(1-Math.min(80,S.dr)/100)*(1-Math.min(75,S.dodge)/100)*(1-S.block/100*.75)/2,hl=S.hp*S.regen/100+o*S.ls/100;
+  if(sk)o+=hit(S.atk)*(sk.cr?S.cdmg/100:cf)*sk.p*sk.h*skM(wp)/100*(1+S.skd/100)*(1+S.sk2/100)*(bs?sk.bo||1:1)/(skCd(sk,S)/1000);
+  o*=(1+.3*S.exec/100)*(1+(S.bleed+S.poison+S.burn)/100*.25*sr)*(1+(S.stun+S.freeze)/100*.3*sr)*(bs?1+S.bossd/100:1);
+  const tk=ma*ma/(ma+S.def)*(1-Math.min(80,S.dr)/100)*(1-Math.min(75,S.dodge)/100)*(1-S.block/100*.75)/(bs?2.4:2),hl=S.hp*S.regen/100+o*S.ls/100;
   const d=S.hp/Math.max(tk-hl,tk*.1)*(1+(S.revive+S.undying)/100*.5)*(1+(S.critres+S.statres)/100*.1)*(1+S.counter/100*.1)*(1+S.thorns/100*.05);
   return{o,d,u:{gf:S.gf,mf:S.mf,xpb:S.xpb}}}
-function cmpItem(it){const k=it.s,old=st.eq[k],P0=power(stats(),st.eq.weapon);st.eq[k]=it;SC=null;const P1=power(stats(),st.eq.weapon);
-  if(old)st.eq[k]=old;else delete st.eq[k];SC=null;const o=P1.o/P0.o,d=P1.d/P0.d;
-  return{t:o**.6*d**.4-1,o:o-1,d:d-1,u:Object.keys(P0.u).map(x=>[x,P1.u[x]-P0.u[x]]).filter(([,v])=>Math.abs(v)>=.05)}}
+const cmpF=()=>st.autoUp?Math.min(st.cleared+1,MAXF):st.floor,cmpW=()=>isBoss(cmpF())?.7:.2;
+function cmpItem(it){const k=it.s,old=st.eq[k],S0=stats(),P0=power(S0,st.eq.weapon),B0=power(S0,st.eq.weapon,1);st.eq[k]=it;SC=null;const S1=stats(),P1=power(S1,st.eq.weapon),B1=power(S1,st.eq.weapon,1);
+  if(old)st.eq[k]=old;else delete st.eq[k];SC=null;const o=P1.o/P0.o,d=P1.d/P0.d,b=(B1.o/B0.o)**.6*(B1.d/B0.d)**.4,w=cmpW();
+  return{t:(o**.6*d**.4)**(1-w)*b**w-1,o:o-1,d:d-1,b:b-1,u:Object.keys(P0.u).map(x=>[x,P1.u[x]-P0.u[x]]).filter(([,v])=>Math.abs(v)>=.05)}}
 const pc=v=>(v>=0?'+':'−')+f1(Math.abs(v*100))+'%';
 function cmpLine(c,cur){const up=c.t>=.01,dn=c.t<=-.01;
-  return`<small class="cmp" title="지금 층 몬스터 기준 · 공격 = 초당 피해(치명타·공격 속도·연속 공격·무기 스킬·관통·상태이상 등 포함) · 생존 = 버티는 시간(HP·방어·피해 감소·회피·막기·재생·흡혈·부활 등 포함)">${cur?'장착 중 대비':'빈 슬롯 대비'} <b class="${up?'up':dn?'dn':''}">${up?'▲ 더 좋음':dn?'▼ 더 나쁨':'≈ 비슷함'} ${up||dn?pc(c.t):''}</b> · 공격 <span class="${c.o>=.005?'up':c.o<=-.005?'dn':''}">${pc(c.o)}</span> · 생존 <span class="${c.d>=.005?'up':c.d<=-.005?'dn':''}">${pc(c.d)}</span>${c.u.map(([k,v])=>` · ${AFM[k][1]} <span class="${v>0?'up':'dn'}">${v>0?'+':'−'}${f1(Math.abs(v))}%p</span>`).join('')}</small>`}
+  return`<small class="cmp" title="일반 = 지금 층 일반 몬스터 기준 · 보스전 = 다음 보스 기준(보스 피해 옵션 포함) · 종합은 보스전 비중 ${Math.round(cmpW()*100)}% · 공격 = 초당 피해(치명타·공격 속도·연속 공격·무기 스킬·관통·상태이상 등 포함) · 생존 = 버티는 시간(HP·방어·피해 감소·회피·막기·재생·흡혈·부활 등 포함)">${cur?'장착 중 대비':'빈 슬롯 대비'} <b class="${up?'up':dn?'dn':''}">${up?'▲ 더 좋음':dn?'▼ 더 나쁨':'≈ 비슷함'} ${up||dn?pc(c.t):''}</b> · 공격 <span class="${c.o>=.005?'up':c.o<=-.005?'dn':''}">${pc(c.o)}</span> · 생존 <span class="${c.d>=.005?'up':c.d<=-.005?'dn':''}">${pc(c.d)}</span> · 보스전 <span class="${c.b>=.005?'up':c.b<=-.005?'dn':''}">${pc(c.b)}</span>${c.u.map(([k,v])=>` · ${AFM[k][1]} <span class="${v>0?'up':'dn'}">${v>0?'+':'−'}${f1(Math.abs(v))}%p</span>`).join('')}</small>`}
 function bagView(){const cnt=k=>st.inv.filter(i=>i.s===k).length,V=new Map(st.inv.map(i=>[i.id,cmpItem(i)])),ups=k=>st.inv.filter(i=>(k==='all'||i.s===k)&&V.get(i.id).t>=.01).length;
   const tab=(k,label,n)=>`<button class="tab${slotF===k?' on':''}" data-sf="${k}">${k==='all'?'':ic(k)}${label} <small>${n}</small>${ups(k)?`<small class="up">▲${ups(k)}</small>`:''}</button>`;
   const groups=SL.filter(s=>slotF==='all'||s[0]===slotF).map(([k,n])=>{const list=st.inv.filter(i=>i.s===k).sort((a,b)=>V.get(b.id).t-V.get(a.id).t),cur=st.eq[k];
@@ -1021,6 +1039,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button')||e.targ
   chk();save();render()});
 if(!st.log.length)addLog('탑의 1층 진입. 전투를 시작해 장비를 모으고 위층으로.');else hot=st.log.length;
 {const s0={ach:[],tt:[],un:[]};chk(s0);if(s0.un.length)addLog(`<b class="r4">열린 콘텐츠</b> · ${s0.un.join(', ')}`,4);if(s0.ach.length||s0.tt.length)addLog(`지금까지의 기록으로 업적 ${s0.ach.length}개 · 칭호 ${s0.tt.length}개 획득`)}
+// 시험 스크립트(tools/sim-test.js)용 읽기 창구
+window.__T={get st(){return st},stats,power,cmpW,cmpItem,gi,terList,isU,BF,bLv,bCost,tLv,tCost,BMX,PETS,rrCost,potCost,makeItem,iname};
 render();tick();setInterval(tick,100);setInterval(save,10000);addEventListener('visibilitychange',save);addEventListener('pagehide',save);
 }
 </script></body></html>

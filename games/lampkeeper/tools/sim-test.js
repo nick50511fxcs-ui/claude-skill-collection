@@ -14,14 +14,33 @@ for(const h of [2,4,8,12,12,12]){
   console.log('---',h,'h 방치:',(await p.$eval('#mbody',e=>e.innerText)).replace(/\n+/g,' | ').slice(0,300));
   await p.click('[data-close]');if(await p.$('#fx.show'))await p.click('#fx');
   await online(p,60);console.log('  접속 1시간 뒤 최고 돌파',await p.evaluate(K=>JSON.parse(localStorage.getItem(K)||'{}').cleared,K));
-  for(let i=0;i<10;i++){await p.click('[data-v="bag"]');const rows=await p.$$('.row');let idx=-1;
-    for(let j=0;j<rows.length;j++){if(await rows[j].$('.up')){idx=j;break}} if(idx<0)break; await (await rows[idx].$('[data-eq]')).click();}
-  await p.click('[data-v="bag"]');await p.click('[data-bulk="1"]');
+  // 봇: 게임 안의 버튼 처리기를 그대로 눌러 플레이(가짜 버튼을 만들어 클릭). 결과 요약을 돌려받아 출력함
+  const act=await p.evaluate(()=>{const {st,stats,power,cmpW,cmpItem,gi,terList,isU,BF,bLv,bCost,tLv,tCost,BMX,PETS,rrCost,potCost}=window.__T;const C=(k,v='')=>{const b=document.createElement('button');b.dataset[k]=v;document.body.appendChild(b);b.click();b.remove()};
+    const A={eq:0,rr:0,rrG:0,base:0,ter:0,bm:0,pull:0,tc:0};
+    const score=()=>{const S=stats(),P=power(S,st.eq.weapon),B=power(S,st.eq.weapon,1),w=cmpW();return(P.o**.6*P.d**.4)**(1-w)*(B.o**.6*B.d**.4)**w};
+    // 1) 비교에서 「더 좋음」이 가장 큰 장비부터 장착
+    for(let n=0;n<20;n++){let best=null,bt=.01;for(const it of st.inv){const t=cmpItem(it).t;if(t>=bt){bt=t;best=it}}if(!best)break;C('eq',best.id);A.eq++}
+    // 2) 레어 이하 일괄 판매, 가능한 만큼 강화
+    C('bulk','1');for(let n=0;n<300;n++){const k=Object.keys(st.eq).find(k=>st.eq[k].en<10&&st.stones>=(st.eq[k].en+1)*2&&st.gold>=Math.round(20*(st.eq[k].en+1)*gi(st.eq[k].il)));if(!k)break;C('enh',k)}
+    // 3) 영지 수확, 거점·영지 키우기(은화의 40%까지, 싼 것부터)
+    if(terList().length){C('tc');A.tc=1}
+    if(isU('base')){const cap=st.gold*.4;let spent=0;for(let n=0;n<40;n++){const o=[...BF.map(b=>['bu',b[0],bLv(b[0])<BMX?bCost(b[0]):1/0]),...terList().map(f=>['tu',f,tLv(f)<BMX?tCost(f):1/0])].sort((a,b)=>a[2]-b[2])[0];
+      if(!o||o[2]===1/0||spent+o[2]>cap||st.gold<o[2])break;spent+=o[2];C(o[0],o[1]);o[0]==='bu'?A.base++:A.ter++}}
+    // 4) 암시장: 더 좋은 장비는 사서 장착, 강화석·물약·펫·유물 상자도 살 수 있으면 삼
+    if(isU('bm')&&st.bm)st.bm.o.forEach((o,i)=>{if(o.sold||(o.c==='c'?st.coin:st.gold)<o.p)return;if(o.k==='eq'){if(cmpItem(o.it).t<.01||o.c==='g'&&o.p>st.gold*.5)return;C('bm',i);A.bm++;C('eq',o.it.id);A.eq++}
+      else if(o.c==='c'||o.p<st.gold*.2){C('bm',i);A.bm++}});
+    // 5) 주화로 펫 뽑기 → 가장 높은 등급 펫 동행
+    while(st.coin>=10){C('pull','10');A.pull+=10}while(st.coin>=1&&!isU('bm')){C('pull','1');A.pull++}C('gclose');
+    const bp=PETS.filter(x=>st.pets[x.id]).sort((a,b)=>b.g-a.g||st.pets[b.id]-st.pets[a.id])[0];if(bp&&st.pet!==bp.id)C('pet',bp.id);
+    // 6) 옵션 재설정: 남은 은화의 30%까지, 장착 장비마다 최대 12번. 종합 점수가 3% 넘게 오르면 그 결과로 멈춤
+    const rb=st.gold*.3;let used=0;for(const k of ['weapon','gloves','ring','armor','helm','amulet','boots']){const it=st.eq[k];if(!it||!it.af.length)continue;const s0=score();
+      for(let n=0;n<12;n++){const g=rrCost(it,false);if(used+g>rb||st.gold<g)break;used+=g;C('rr',it.id);A.rr++;if(score()>=s0*1.03)break}}A.rrG=Math.round(used);
+    // 7) 물약 보충
+    for(let n=0;n<4;n++)if(st.pot<150&&st.gold>=potCost()*50)C('pot','50');
+    return A});
+  console.log('  봇',JSON.stringify(act));
   await p.click('[data-v="char"]');
-  for(let i=0;i<300;i++){const b=await p.$('[data-enh]:not([disabled])');if(!b)break;await b.click();}
-  await p.click('[data-v="shop"]');for(let i=0;i<4;i++){const b=await p.$('[data-pot="50"]:not([disabled])');if(b)await b.click();}
-  await p.click('[data-v="char"]');
-  const st=await p.evaluate(K=>{const o=JSON.parse(localStorage.getItem(K));return {lv:o.lv,cleared:o.cleared,floor:o.floor,gold:o.gold,stones:o.stones,inv:o.inv.length,eq:Object.values(o.eq).map(i=>i.r+':'+i.il+'+'+i.en)}},K);
+  const st=await p.evaluate(K=>{const o=JSON.parse(localStorage.getItem(K));return {lv:o.lv,cleared:o.cleared,floor:o.floor,gold:o.gold,stones:o.stones,coin:o.coin,pot:o.pot,base:o.base,ter:o.ter,rel:Object.keys(o.rel||{}).length,rq:(o.rq||[]).length,pet:o.pet,inv:o.inv.length,eq:Object.values(o.eq).map(i=>i.r+':'+i.il+'+'+i.en)}},K);
   console.log(JSON.stringify(st));
   s=await p.evaluate(K=>localStorage.getItem(K),K);
 }
