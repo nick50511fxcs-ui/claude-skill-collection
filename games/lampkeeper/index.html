@@ -815,7 +815,7 @@ function resolve(S,sum){if(cb.pd){die(sum);return true}
 function update(dt,sum){const S=stats();if(st.hp>S.hp)st.hp=S.hp;cb.phcd=(cb.phcd||0)-dt;cb.pcd-=dt;cb.ucd-=dt;cb.rcd-=dt;
   if(cb.dead>0){cb.dead-=dt;st.hp=Math.min(S.hp,st.hp+S.hp*dt/5000);if(cb.dead<=0){cb.dead=0;st.hp=S.hp;ev=true}return}
   if(!st.fighting){st.hp=Math.min(S.hp,st.hp+S.hp*.05*dt/1000);return}
-  if(!cb.m){cb.wait-=dt;st.hp=Math.min(S.hp,st.hp+S.hp*.03*dt/1000);if(cb.wait<=0)spawn();return}
+  if(!cb.m){const w=Math.min(dt,Math.max(0,cb.wait));cb.wait-=dt;st.hp=Math.min(S.hp,st.hp+S.hp*.03*w/1000);if(cb.wait<=0){const o=-cb.wait;spawn();if(o>0)update(o,sum)}return}   // 남은 시간은 새 몬스터와의 전투에 이어서 씀(계산 단위와 상관없이 같은 결과)
   const m=cb.m,P=cb.ps,M=cb.ms;cb.ft+=dt;
   const pd=tickS(P,dt);if(pd)hurtP(pd,S,sum);if(S.regen)healP(S.hp*S.regen/100*dt/1000,S);
   const md=tickS(M,dt);if(md)hitM(md);if(has('regen'))cb.mhp=Math.min(m.hp,cb.mhp+m.hp*.015*dt/1000);
@@ -832,7 +832,7 @@ function update(dt,sum){const S=stats();if(st.hp>S.hp)st.hp=S.hp;cb.phcd=(cb.phc
   if(st.hp/S.hp*100<st.potAt&&st.pot>0&&cb.pcd<=0){st.pot--;st.rec.pot++;cb.potUsed=1;healP(S.hp*.4,S);cb.pcd=4000;sum?sum.pot++:0;ev=true}}
 function offline(dt){const bf=isBoss(st.floor)?st.floor:0;if(bf){st.floor=bf-1;cb.m=null}   // 보스 층에서는 방치 사냥 불가 → 한 층 아래에서 사냥
   const cut=dt>capT();dt=Math.min(dt,capT());const sum={k:0,fk:0,fd:0,dn:0,gold:0,xp:0,st:0,items:[],auto:0,d:0,pot:0,lv:0,cl:0,ud:0,rv:0,sk:0,myth:[],ach:[],tt:[]},lv0=st.lv;st.rec.off+=dt/3600000;
-  for(let t=0;t<dt;t+=200)update(200,sum);chk(sum);
+  for(let t=0;t<dt;t+=100)update(100,sum);   // 접속 중(0.1초마다 tick)과 같은 계산 단위chk(sum);
   const items=sum.items.sort((a,b)=>b.r-a.r).slice(0,12).map(i=>`<li>${ih(i)}</li>`).join('');
   document.getElementById('mbody').innerHTML=`<h2 style="margin-top:0">자리 비운 동안</h2><p>${Math.floor(dt/3600000)}시간 ${Math.floor(dt%3600000/60000)}분 동안 몬스터 <b>${fmt(sum.k)}</b>마리 처치.${cut?` <small>(최대 ${capT()/3600000}시간까지만 인정)</small>`:''}</p>
    <p><b>${st.floor}층</b>에서 사냥.<br>XP +${fmt(sum.xp)}${st.lv>lv0?` · <b>Lv ${lv0} → ${st.lv}</b>`:''}<br>은화 +${fmt(sum.gold)} · 강화석 +${fmt(sum.st)} · 물약 ${sum.pot}개 사용${sum.coin?` · <b>소환 주화 +${sum.coin}</b>`:''}${sum.sk?` · 무기 스킬 ${fmt(sum.sk)}번`:''}<br><small>자리를 비운 동안에는 위층으로 올라가지 않고 ${st.floor}층에서만 사냥.</small>${bf?`<br><b class="r5">${bf}층은 보스 층이라 방치 사냥 불가 → ${bf-1}층에서 사냥.</b>`:''}${sum.ud||sum.rv?`<br>불사 ${sum.ud}번 · 부활 ${sum.rv}번 발동`:''}${sum.d?`<br><span class="r5">${sum.d}번 쓰러짐.</span>`:''}${sum.dn?`<br><b class="r5">${sum.dn}층에서 자주 쓰러짐 → ${st.floor}층으로 내려가 사냥.</b>`:''}</p>
