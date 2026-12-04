@@ -97,6 +97,7 @@ body.color .stage .ttl.r0{color:#fff}
 @keyframes hpop{from{transform:scale(1.6);opacity:.2}}.stage.shake{animation:shk .32s linear}
 @keyframes shk{20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,-1px)}80%{transform:translate(2px,1px)}}
 .petl{display:flex;align-items:center;gap:4px;margin-top:4px}.petl #phit{margin-left:auto;font-weight:700;color:inherit}.stage .bar.pa i{background:#777}
+.pstar{letter-spacing:1px;white-space:nowrap}
 .pt{width:58px;height:64px;flex:none;object-fit:contain;display:block}.pt.sm{width:27px;height:30px;display:inline-block;vertical-align:middle;margin-right:4px}.pbadge{flex:none;display:block}.pbadge .pt{width:76px;height:84px}
 .gico .pt{width:170px;height:187px;filter:drop-shadow(0 0 18px var(--gc))}.gc .pt{width:76px;height:84px;margin:0 auto}
 .gbox{border:1px solid var(--ink);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:8px;background:#fff}.rates{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px}
@@ -283,7 +284,7 @@ function mon(f){const b=isBoss(f),z=zoneOf(f),m=gm(f)*(1+.15*st.rb),sp=b?z[2]:pi
   const hm=(b?10:1)*(el?2.5:1)*(ruleOn(5)?1.5:1),am=(b?1.5:1)*(el?1.3:1)*(ruleOn(3)?1.25:1),rw=(b?10:el?3:1)*(1+.3*st.rb);
   return{n:(el?'정예 ':'')+sp[0],b,el,tr,hp:Math.round(40*m*hm),atk:8*m*am,def:3*m*(b?1.3:1)*(tr.includes('armor')?2.5:1)*(ruleOn(1)?1.5:1),int:b?2400:2000,xp:Math.round(6*1.15**(f-1)*rw),gold:Math.round(3*1.13**(f-1)*rw)}}
 const fmt=n=>Math.floor(n).toLocaleString('ko-KR'),f1=n=>(+n).toFixed(1).replace(/\.0$/,''),f2=n=>(+n).toFixed(2).replace(/\.?0+$/,'');
-const fresh=()=>({lv:1,xp:0,hp:100,gold:0,stones:0,pot:5,potAt:40,uid:1,inv:[],bag:30,eq:{},floor:1,cleared:0,fp:0,fighting:false,autoUp:true,auto:-1,autoMode:'sell',color:false,rec:RECF(),ach:[],tit:[],title:'',rb:0,ess:0,up:{},coin:0,pets:{},pet:'',mas:{},base:{},labT:0,ter:{},terT:0,terAcc:{g:0,s:0,c:0},rel:{},rq:[],bm:null,unl:[],kills:0,retry:0,last:Date.now(),log:[]});
+const fresh=()=>({lv:1,xp:0,hp:100,gold:0,stones:0,pot:5,potAt:40,uid:1,inv:[],bag:30,eq:{},floor:1,cleared:0,fp:0,fighting:false,autoUp:true,auto:-1,autoMode:'sell',color:false,rec:RECF(),pstar:{},shard:[0,0,0,0,0,0,0],ach:[],tit:[],title:'',rb:0,ess:0,up:{},coin:0,pets:{},pet:'',mas:{},base:{},labT:0,ter:{},terT:0,terAcc:{g:0,s:0,c:0},rel:{},rq:[],bm:null,unl:[],kills:0,retry:0,last:Date.now(),log:[]});
 const okItem=i=>i&&SLM[i.s]&&(i.s!=='weapon'||WTM[i.w]&&(i.r<5?!i.u:MYM[i.u]&&MYM[i.u][1]===i.w))&&R[i.r]&&Number.isInteger(i.r)&&i.il>=1&&i.il<=MAXF&&i.en>=0&&i.en<=EMAX&&isFinite(i.mv)&&Array.isArray(i.af)&&i.af.every(a=>AFM[a[0]]&&isFinite(a[1]));
 function mig(i){if(i&&typeof i==='object'&&i.s==='weapon'){if(!WTM[i.w])i.w=pick(WT)[0];if(i.r>=5){if(!(MYM[i.u]&&MYM[i.u][1]===i.w))i.u=pick(MY.filter(x=>x[1]===i.w))[0]}else delete i.u}return i}
 function clean(s){const f=fresh();if(!s||typeof s!=='object')return f;
@@ -298,7 +299,7 @@ function clean(s){const f=fresh();if(!s||typeof s!=='object')return f;
   for(const k of['nowpn','lowhp','nopot'])if(sr.f&&sr.f[k]===true)f.rec.f[k]=true;
   f.ach=[...new Set(Array.isArray(s.ach)?s.ach:[])].filter(k=>ACM[k]);f.tit=[...new Set(Array.isArray(s.tit)?s.tit:[])].filter(k=>TTM[k]);f.title=f.tit.includes(s.title)?s.title:'';
   f.rb=Math.max(0,Math.floor(+s.rb||0));f.ess=Math.max(0,Math.floor(+s.ess||0));for(const k in s.up||{})if(UPM[k])f.up[k]=Math.min(UPM[k][4],Math.max(0,Math.floor(+s.up[k]||0)));
-  f.coin=Math.max(0,Math.floor(+s.coin||0));for(const k in s.pets||{})if(PTM[k])f.pets[k]=Math.min(PMAX,Math.max(1,Math.floor(+s.pets[k]||1)));f.pet=f.pets[s.pet]?s.pet:'';
+  f.coin=Math.max(0,Math.floor(+s.coin||0));for(const k in s.pstar||{})if(PTM[k])f.pstar[k]=Math.min(PSTAR,Math.max(0,Math.floor(+s.pstar[k]||0)));f.shard=f.shard.map((_,g)=>Math.max(0,Math.floor(+(Array.isArray(s.shard)?s.shard[g]:0)||0)));for(const k in s.pets||{})if(PTM[k])f.pets[k]=Math.min(PMAX,Math.max(1,Math.floor(+s.pets[k]||1)));f.pet=f.pets[s.pet]?s.pet:'';
   f.rec.rb=f.rb;f.rec.top=Math.max(f.rec.top,f.cleared);f.rec.lv=Math.max(f.rec.lv,f.lv);
   for(const k in s.mas||{})if(WTM[k]&&isFinite(+s.mas[k]))f.mas[k]=Math.max(0,Math.floor(+s.mas[k]));
   for(const b of BF)if(s.base&&isFinite(+s.base[b[0]]))f.base[b[0]]=Math.min(BMX,Math.max(0,Math.floor(+s.base[b[0]])));
@@ -340,7 +341,7 @@ const BN=k=>k==='sk2'?'스킬 추가 발동':k==='skcd'?'스킬 재사용 대기
 const bns=b=>b.map(([k,v])=>`${BN(k)} +${k==='regen'?f2(v)+'%/초':f1(v)+'%'}`).join(' · ');
 // 기록(통계) 이름
 const kn=n=>n>=1e8?f1(n/1e8)+'억':n>=1e4?f1(n/1e4)+'만':fmt(n);
-const RECF=()=>({k:0,bk:0,ek:0,cr:0,sk:0,d:0,i1:0,i2:0,i3:0,i4:0,i5:0,i6:0,en:0,ef:0,e10:0,e20:0,pr:0,rr:0,gold:0,pot:0,dg:0,rv:0,ud:0,mh:0,sold:0,dis:0,off:0,lv:1,top:0,rb:0,pull:0,coin:0,rel:0,bm:0,wt:[],my:[],f:{}});
+const RECF=()=>({k:0,bk:0,ek:0,cr:0,sk:0,d:0,i1:0,i2:0,i3:0,i4:0,i5:0,i6:0,en:0,ef:0,e10:0,e20:0,pr:0,aw:0,sx:0,rr:0,gold:0,pot:0,dg:0,rv:0,ud:0,mh:0,sold:0,dis:0,off:0,lv:1,top:0,rb:0,pull:0,coin:0,rel:0,bm:0,wt:[],my:[],f:{}});
 const rv=k=>{const v=st.rec[k];return Array.isArray(v)?v.length:v||0};
 // 업적: [아이콘, 기록, 조건 문구({n}), [[목표, 이름, 보너스 키, 값], ...]]
 const AT=[
@@ -375,7 +376,9 @@ const AT=[
  ['clock','off','자리 비운 시간 {n}시간',[[1,'잠깐 쉬어 가기','xpb',2],[24,'하루 꼬박','xpb',3],[168,'일주일의 방치','xpb',5],[720,'한 달의 동면','xpb',8]]],
  ['rebirth','rb','환생 {n}번',[[1,'다시 태어난 자','atkp',5],[3,'윤회의 여행자','hpp',5],[5,'다섯 번째 생','atkp',5],[10,'열 번의 삶','skd',10],[20,'끝없는 윤회','atkp',10]]],
  ['enh','e20','장비를 +20까지 {n}번 강화',[[1,'한계 돌파','atkp',3],[7,'초월의 대장장이','atkp',5]]],
- ['grade','pr','장비 등급 {n}번 올리기',[[1,'한 단계 위로','mf',1],[10,'승급의 장인','mf',2],[50,'등급을 빚는 자','atkp',3]]]];
+ ['grade','pr','장비 등급 {n}번 올리기',[[1,'한 단계 위로','mf',1],[10,'승급의 장인','mf',2],[50,'등급을 빚는 자','atkp',3]]],
+ ['egg','aw','펫 각성 {n}번',[[1,'깨어난 동료','atkp',2],[20,'별을 깨우는 자','hpp',3],[165,'모든 별을 밝힌 자','atkp',8]]],
+ ['egg','sx','조각 교환 {n}번',[[1,'조각 수집가','mf',2],[30,'교환소 단골','mf',3]]]];
 const eqA=()=>Object.values(st.eq);
 // 특수 업적: [id, 아이콘, 이름, 조건 문구, 조건, 보너스]
 const SPA=[['f_nowpn','secret','맨손의 기적','무기 없이 보스 처치',()=>st.rec.f.nowpn,['atkp',3]],
@@ -507,12 +510,16 @@ const PETS=[['rat','흰 토끼',0,'paw','파밍',[['gf',10]]],['bat','보랏빛 
  .map(([id,n,g,ic,role,b,act])=>({id,n,g,ic,role,b,act}));
 const PTM=Object.fromEntries(PETS.map(p=>[p.id,p])),PMAX=10;
 const PRATE=[40,30,16,9,4,.9,.1];   // 펫 뽑기 등급 확률(%) — 장비보다 높은 등급이 잘 나옴
-const pmul=id=>1+.1*((st.pets[id]||1)-1);   // 중복 획득으로 레벨 1당 +10%
+// 각성(★): Lv 10 이후 조각으로 별을 올림(최대 ★5). 별 1개당 동행 효과 +20%, 보유 효과 +0.5배
+const PSTAR=5,pst=id=>(st.pstar&&st.pstar[id])||0;
+const pmul=id=>1+.1*((st.pets[id]||1)-1)+.2*pst(id);   // 중복 획득으로 레벨 1당 +10%, 각성 별 1개당 +20%
+// 조각: Lv 10 펫이 또 나오면 그 등급 조각 +1. 각성 (별+1)×3개 · 미보유 펫 소환 10개 · Lv +1 2개 · 4개 → 위 등급 1개
+const awC=id=>(pst(id)+1)*3,PXN=10,PXL=2,PCV=4;
 const petDesc=(p,m=1)=>[p.b.length?bns(p.b.map(([k,v])=>[k,+(v*m).toFixed(2)])):'',p.act?(p.act.t==='atk'?`${p.act.cd/1000}초마다 공격력 ${Math.round(p.act.v*m)}%로 공격${p.act.s?' · '+SN[p.act.s]:''}`:`${p.act.cd/1000}초마다 최대 HP ${f1(p.act.v*m)}% 회복`):''].filter(Boolean).join(' · ');
 function rollPet(floor){let x=Math.random()*100,g=0;for(let i=6;i>=0;i--){x-=PRATE[i];if(x<0){g=i;break}}g=Math.max(g,floor||0);return pick(PETS.filter(p=>p.g===g))}
 function pullPets(n){if(st.coin<n)return null;st.coin-=n;const out=[];
   for(let i=0;i<n;i++){const p=rollPet(n>=10&&i===n-1&&!out.some(o=>o.p.g>=3)?3:0),had=st.pets[p.id]||0;let note;
-    if(!had){st.pets[p.id]=1;note='new'}else if(had<PMAX){st.pets[p.id]=had+1;note='lv'}else{const s=20*(p.g+1);st.stones+=s;note='stone'}
+    if(!had){st.pets[p.id]=1;note='new'}else if(had<PMAX){st.pets[p.id]=had+1;note='lv'}else{st.shard[p.g]++;note='shard'}
     out.push({p,note,lv:st.pets[p.id]});st.rec.pull++}
   if(!st.pet)st.pet=out[0].p.id;dirty();return out}
 // ===== 층별 콘텐츠: 무기 숙련(15) · 거점(25) · 유물(45) · 영지(55) · 암시장(70) =====
@@ -587,7 +594,7 @@ function bmBuy(i){const o=st.bm&&st.bm.o[i];if(!o||o.sold)return;if((o.c==='c'?s
 
 // --- 펫 보유 효과: 가진 펫마다 역할에 맞는 작은 영구 보너스(데리고 다니지 않아도 적용)
 const ROLEB={'전투':'atkp','방어':'defp','보조':'hpp','파밍':'gf','성장':'xpb'};
-const pOwn=p=>[ROLEB[p.role],+((p.g+1)*.25*(1+.25*((st.pets[p.id]||1)-1))).toFixed(2)];
+const pOwn=p=>[ROLEB[p.role],+((p.g+1)*.25*(1+.25*((st.pets[p.id]||1)-1)+.5*pst(p.id))).toFixed(2)];
 function petOwnTot(){const t={};for(const p of PETS)if(st.pets[p.id]){const[k,v]=pOwn(p);t[k]=(t[k]||0)+v}return t}
 
 // --- 화면
@@ -976,13 +983,16 @@ function petView(){const own=PETS.filter(p=>st.pets[p.id]).sort((a,b)=>b.g-a.g||
   return`<div class="head"><h1>펫</h1><span>${own.length} / ${PETS.length}종 · 소환 주화 <b>${st.coin}</b></span></div>
   <p>정예 몬스터와 보스를 잡으면 가끔 <b>소환 주화</b> 드롭. 주화로 뽑은 펫은 <b>영구</b> 보유(환생해도 유지). 동행은 한 마리만 가능.<br><b>보유 효과</b>: 가진 펫은 데리고 다니지 않아도 역할에 맞는 작은 보너스 제공(등급·레벨이 높을수록 커짐).${Object.keys(petOwnTot()).length?` 지금 합계 · ${bns(Object.entries(petOwnTot()).map(([k,v])=>[k,+v.toFixed(2)]))}`:''}</p>
   <div class="gbox"><div class="ctl"><button class="btn" data-pull="1" ${st.coin<1?'disabled':''}>1회 뽑기 · 주화 1</button><button class="btn" data-pull="10" ${st.coin<10?'disabled':''}>10회 뽑기 · 주화 10</button></div>
-   <small>10회 뽑기는 유니크 이상 1마리 보장 · 같은 펫이 또 나오면 Lv +1 (최대 ${PMAX}, Lv당 효과 +10%) · Lv ${PMAX}에서 또 나오면 강화석으로 바뀜</small>
+   <small>10회 뽑기는 유니크 이상 1마리 보장 · 같은 펫이 또 나오면 Lv +1 (최대 ${PMAX}, Lv당 효과 +10%) · Lv ${PMAX}에서 또 나오면 그 등급 조각 +1</small>
    <div class="rates">${R.map(([n,c],g)=>`<span class="${c}">${n} ${PRATE[g]}%</span>`).join('')}</div></div>
+  <h2>조각 교환소</h2><p class="sub">조각으로 Lv ${PMAX} 펫 각성(★${PSTAR}까지, 별마다 동행 효과 +20% · 보유 효과 상승), 아직 없는 펫 소환, Lv 올리기. 조각 ${PCV}개를 위 등급 조각 1개로 바꾸기 가능.</p>
+  <div class="scroll"><table><thead><tr><th>등급</th><th class="num">조각</th><th class="num">보유</th><th></th></tr></thead><tbody>${R.map(([n,c],g)=>{const un=PETS.filter(p=>p.g===g&&!st.pets[p.id]).length,tot=PETS.filter(p=>p.g===g).length,h=st.shard[g];
+   return`<tr><td><b class="${c}">${n}</b></td><td class="num">${fmt(h)}</td><td class="num">${tot-un} / ${tot}</td><td><span class="ctl"><button class="btn s" data-pnew="${g}" ${!un||h<PXN?'disabled':''}>${un?`미보유 펫 소환 · 조각 ${PXN}`:'모두 보유'}</button>${g<6?`<button class="btn s g" data-pcv="${g}" ${h<PCV?'disabled':''}>${PCV}개 → <span class="${R[g+1][1]}">${R[g+1][0]}</span> 1개</button>`:''}</span></td></tr>`}).join('')}</tbody></table></div>
   <h2>함께하는 펫</h2>${A?petCard(A,true):'<p class="sub">동행 중인 펫 없음</p>'}
   <h2>보유한 펫</h2>${own.length?`<div class="agrid">${own.map(p=>petCard(p)).join('')}</div>`:'<p class="sub">보유 펫 없음. 소환 주화를 모아 뽑기. 만나지 못한 펫은 표시 안 됨.</p>'}`}
 function petCard(p,big){const lv=st.pets[p.id],on=st.pet===p.id;
-  return`<div class="acard g${p.g}${on&&!big?' on':''}"><span class="pbadge ${R[p.g][1]}">${pic(p.id)}</span><span>${gtag(p.g)}<b class="${R[p.g][1]} gx${p.g}">${p.n}</b><small>${p.role} · Lv ${lv} / ${PMAX}</small>
-   <small class="ab">${petDesc(p,pmul(p.id))}</small><small>보유 효과 · ${bns([pOwn(p)])}</small>${big?'':`<button class="btn s${on?' g':''}" data-pet="${on?'':p.id}">${on?'함께하는 중 · 해제':'데리고 다니기'}</button>`}</span></div>`}
+  return`<div class="acard g${p.g}${on&&!big?' on':''}"><span class="pbadge ${R[p.g][1]}">${pic(p.id)}</span><span>${gtag(p.g)}<b class="${R[p.g][1]} gx${p.g}">${p.n}</b><small>${p.role} · Lv ${lv} / ${PMAX}${lv>=PMAX?` · <span class="pstar">${'★'.repeat(pst(p.id))}${'☆'.repeat(PSTAR-pst(p.id))}</span>`:''}</small>
+   <small class="ab">${petDesc(p,pmul(p.id))}</small><small>보유 효과 · ${bns([pOwn(p)])}</small>${big?'':`<span class="ctl"><button class="btn s${on?' g':''}" data-pet="${on?'':p.id}">${on?'함께하는 중 · 해제':'데리고 다니기'}</button>${lv<PMAX?`<button class="btn s g" data-plv="${p.id}" ${st.shard[p.g]<PXL?'disabled':''}>Lv +1 · 조각 ${PXL}</button>`:pst(p.id)<PSTAR?`<button class="btn s" data-paw="${p.id}" ${st.shard[p.g]<awC(p.id)?'disabled':''}>각성 ★${pst(p.id)+1} · 조각 ${awC(p.id)}</button>`:'<small>최대 각성</small>'}</span>`}</span></div>`}
 let gT=[],gRes=null;
 const gClear=()=>{gT.forEach(clearTimeout);gT=[]};
 function showGacha(out){gClear();gRes=out;const best=out.reduce((a,o)=>o.p.g>a.p.g?o:a,out[0]),e=document.getElementById('gacha');e.className='show';
@@ -993,7 +1003,7 @@ function showGacha(out){gClear();gRes=out;const best=out.reduce((a,o)=>o.p.g>a.p
 function gReveal(o){gClear();const e=document.getElementById('gacha'),p=o.p,g=p.g;
   e.innerHTML=`<div class="gst g${g} rev"><div class="rays on"></div><div class="gflash"></div>${g>=5?'<div class="parts">'+Array.from({length:18},(_,i)=>`<i style="--a:${i*20}deg;--d:${(i%3)*.15}s"></i>`).join('')+'</div>':''}
    <div class="gcard"><small class="gk ${R[g][1]}">${R[g][0]} 펫</small><span class="gico ${R[g][1]}">${pic(p.id)}</span><b class="gname ${R[g][1]} gx${g}">${p.n}</b>
-   <small>${p.role} · ${o.note==='new'?'<b>NEW!</b>':o.note==='lv'?'Lv '+o.lv+'으로 성장':'최대 Lv · 강화석으로 바뀜'}</small><small>${petDesc(p,pmul(p.id))}</small>
+   <small>${p.role} · ${o.note==='new'?'<b>NEW!</b>':o.note==='lv'?'Lv '+o.lv+'으로 성장':'최대 Lv · '+R[p.g][0]+' 조각 +1'}</small><small>${petDesc(p,pmul(p.id))}</small>
    <button class="btn" data-gnext>${gRes.length>1?'전체 결과 보기':'확인'}</button></div></div>`}
 function gGrid(){gClear();const e=document.getElementById('gacha'),out=gRes;
   e.innerHTML=`<div class="gst grid"><h2>${out.length>1?out.length+'회 뽑기 결과':'뽑기 결과'}</h2><div class="ggrid">${out.map((o,i)=>`<div class="gc g${o.p.g}" style="animation-delay:${i*90}ms"><span class="${R[o.p.g][1]}">${pic(o.p.id)}</span>
@@ -1033,6 +1043,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('button')||e.targ
   if(d.pull){const out=pullPets(+d.pull);if(out){addLog(`펫 뽑기 ${out.length}회: ${out.filter(o=>o.p.g>=3).map(o=>`<b class="${R[o.p.g][1]}">${o.p.n}</b>`).join(', ')||'평범한 결과'}`,Math.max(...out.map(o=>o.p.g)));chk();save();render();showGacha(out)}return}
   if('gskip' in d||'gnext' in d){if('gskip' in d&&gRes)gReveal(gRes.reduce((a,o)=>o.p.g>a.p.g?o:a,gRes[0]));else if(gRes&&gRes.length>1)gGrid();else{gClear();document.getElementById('gacha').className=''}return}
   if('gclose' in d){gClear();document.getElementById('gacha').className='';return}
+  if(d.paw){const p=PTM[d.paw],c=p&&awC(p.id);if(p&&st.pets[p.id]>=PMAX&&pst(p.id)<PSTAR&&st.shard[p.g]>=c){st.shard[p.g]-=c;st.pstar[p.id]=pst(p.id)+1;st.rec.aw++;dirty();addLog(`펫 각성: <b class="${R[p.g][1]}">${p.n}</b> ★${st.pstar[p.id]}`,p.g)}chk();save();render();return}
+  if(d.plv){const p=PTM[d.plv];if(p&&st.pets[p.id]&&st.pets[p.id]<PMAX&&st.shard[p.g]>=PXL){st.shard[p.g]-=PXL;st.pets[p.id]++;st.rec.sx++;dirty();addLog(`조각 교환: <b class="${R[p.g][1]}">${p.n}</b> Lv ${st.pets[p.id]}`)}chk();save();render();return}
+  if(d.pcv){const g=+d.pcv;if(g<6&&st.shard[g]>=PCV){st.shard[g]-=PCV;st.shard[g+1]++;st.rec.sx++;addLog(`조각 교환: ${R[g][0]} ${PCV}개 → <b class="${R[g+1][1]}">${R[g+1][0]}</b> 1개`)}chk();save();render();return}
+  if(d.pnew){const g=+d.pnew,un=PETS.filter(p=>p.g===g&&!st.pets[p.id]);if(un.length&&st.shard[g]>=PXN){st.shard[g]-=PXN;const p=pick(un);st.pets[p.id]=1;if(!st.pet)st.pet=p.id;st.rec.sx++;dirty();
+    addLog(`조각 교환: 새 펫 <b class="${R[p.g][1]}">${p.n}</b>`,p.g);chk();save();render();showGacha([{p,note:'new',lv:1}])}else{save();render()}return}
   if('pet' in d){st.pet=st.pets[d.pet]?d.pet:'';cb.pa=0;dirty();if(st.pet)addLog(`펫 <b class="${R[PTM[st.pet].g][1]}">${PTM[st.pet].n}</b> 동행`);save();render();return}
   if('ttl' in d){st.title=TS.has(d.ttl)?d.ttl:'';dirty();if(st.title)addLog(`칭호 장착: <b>${tq(TTM[st.title])}</b>`);chk();save();render();return}
   if(d.up){const u=UPM[d.up],lv=st.up[d.up]||0,c=upCost(d.up);if(u&&lv<u[4]&&st.ess>=c){st.ess-=c;st.up[d.up]=lv+1;dirty();addLog(`환생 강화: ${u[1]} ${lv+1}단계`)}chk();save();render();return}
@@ -1060,7 +1075,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button')||e.targ
 if(!st.log.length)addLog('탑의 1층 진입. 전투를 시작해 장비를 모으고 위층으로.');else hot=st.log.length;
 {const s0={ach:[],tt:[],un:[]};chk(s0);if(s0.un.length)addLog(`<b class="r4">열린 콘텐츠</b> · ${s0.un.join(', ')}`,4);if(s0.ach.length||s0.tt.length)addLog(`지금까지의 기록으로 업적 ${s0.ach.length}개 · 칭호 ${s0.tt.length}개 획득`)}
 // 시험 스크립트(tools/sim-test.js)용 읽기 창구
-window.__T={get st(){return st},stats,power,cmpW,cmpItem,gi,terList,isU,BF,bLv,bCost,tLv,tCost,BMX,PETS,rrCost,potCost,makeItem,iname,enhC,prC};
+window.__T={get st(){return st},stats,power,cmpW,cmpItem,gi,terList,isU,BF,bLv,bCost,tLv,tCost,BMX,PETS,rrCost,potCost,makeItem,iname,enhC,prC,PTM,pst,awC,PMAX,PSTAR};
 render();tick();setInterval(tick,100);setInterval(save,10000);addEventListener('visibilitychange',save);addEventListener('pagehide',save);
 }
 </script></body></html>
