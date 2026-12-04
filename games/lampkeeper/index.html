@@ -50,7 +50,7 @@ aside li.hot{animation:flash 1.6s ease-out}
 .btn.g{background:transparent;color:var(--ink)}.btn:disabled{opacity:.4;cursor:not-allowed}.btn.s{min-height:36px;padding:0 10px;font-size:13px}
 select{min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:#fff;font-size:16px}
 .row{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
-.row .nm{flex:1 1 220px}.row.on{box-shadow:inset 3px 0 0 var(--ink)}.row .bar{margin:5px 0}.card.sold{opacity:.45}.cmp{display:block;margin-top:5px}.cmp b{font-weight:700}.tab small.up{margin-left:4px;font-weight:700}.up{color:#12803f;font-weight:700}.dn{color:#c0262d}
+.row .nm{flex:1 1 220px}.row.on{box-shadow:inset 3px 0 0 var(--ink)}.row .bar{margin:5px 0}.card.sold{opacity:.45}.cmp{display:block;margin-top:5px}.cmp b{font-weight:700}.tab small.up{margin-left:4px;font-weight:700}.up{color:#12803f!important;font-weight:700}.dn{color:#c0262d!important;font-weight:700}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
 .card{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--card);display:flex;flex-direction:column;gap:6px}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}th{font-weight:500;color:var(--sub)}
@@ -146,7 +146,7 @@ body:not(.color) .stage .fighter .nm{font-size:24px}body:not(.color) .boss .nm{c
 body:not(.color) .chip{background:#fff;color:var(--ink);border:1px solid #bbb}body:not(.color) .chip.s{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
 body:not(.color) .chip.el{background:#fff;color:var(--ink);border:2px solid var(--ink)}body:not(.color) .chip.b{background:#fff;color:var(--ink);border:1px dashed var(--ink)}
 body:not(.color) .hit{color:var(--ink)}body:not(.color) .af.o,body:not(.color) .af.d,body:not(.color) .af.u{background:#f0f0f0}
-body:not(.color) .skl{border-left-color:#1a1a1a;background:#f3f3f3}body:not(.color) .up{color:var(--ink)}body:not(.color) .dn{color:#888}
+body:not(.color) .skl{border-left-color:#1a1a1a;background:#f3f3f3}
 body:not(.color) aside li.hot{animation-name:flashm}@keyframes flashm{from{background:#e8e8e8}to{background:transparent}}
 @media(max-width:1000px){.app{grid-template-columns:190px minmax(0,1fr)}aside{grid-column:1/-1;height:auto;max-height:340px;position:static;border-left:0;border-top:1px solid var(--line)}}
 @media(max-width:640px){.app{grid-template-columns:minmax(0,1fr)}nav{height:auto;display:flex;gap:4px;overflow-x:auto;padding:8px;z-index:5}.brand{display:none}.nb{flex:none;width:auto;gap:6px}
@@ -513,8 +513,8 @@ function pullPets(n){if(st.coin<n)return null;st.coin-=n;const out=[];
   if(!st.pet)st.pet=out[0].p.id;dirty();return out}
 // ===== 층별 콘텐츠: 무기 숙련(15) · 거점(25) · 유물(45) · 영지(55) · 암시장(70) =====
 // 모두 영구(환생해도 유지). 열림 기준은 지금까지 오른 최고층(st.rec.top).
-const UNL=[['mast',15,'무기 숙련','weapon','같은 무기군으로 싸울수록 숙련도가 올라요 · 「숙련」 탭'],['base',25,'거점','floor','은화로 시설을 지어 방치 효율을 올려요 · 「거점」 탭'],
- ['relic',45,'유물','myth','보스가 가끔 유물을 떨어뜨려요 · 「유물」 탭'],['terr',55,'영지','floor','보스를 잡은 층이 영지가 되어 자원을 만들어요 · 「거점」 탭'],['bm',70,'암시장','coin','몇 시간마다 품목이 바뀌는 상점 · 「상점」 탭']];
+const UNL=[['mast',15,'무기 숙련','weapon','같은 무기군으로 싸울수록 숙련도 상승 · 「숙련」 탭'],['base',25,'거점','floor','은화로 시설을 지어 방치 효율 상승 · 「거점」 탭'],
+ ['relic',45,'유물','myth','보스가 가끔 유물 드롭 · 「유물」 탭'],['terr',55,'영지','floor','보스를 잡은 층이 영지가 되어 자원 생산 · 「거점」 탭'],['bm',70,'암시장','coin','몇 시간마다 품목이 바뀌는 상점 · 「상점」 탭']];
 const UNM=Object.fromEntries(UNL.map(u=>[u[0],u])),isU=k=>st.rec.top>=UNM[k][1];
 function chkU(sum){for(const[k,f,n,ic,d] of UNL)if(st.rec.top>=f&&!st.unl.includes(k)){st.unl.push(k);if(k==='bm'&&!st.bm)bmRefresh();
   if(sum){if(sum.un)sum.un.push(n)}else{toast(ic,f+'층 콘텐츠 열림',n);addLog(`<b class="r4">새 콘텐츠 · ${n}</b> <small>· ${d}</small>`,4)}}}
@@ -548,7 +548,7 @@ function relicDrop(m,sum,force){if(!force&&(!isU('relic')||!(m.b?Math.random()<.
   else{toast('myth','유물 획득 · '+note,`<span class="${R[g][1]} gx${g}">${r.n}</span>`);addLog(`<b>유물 획득!</b> <b class="${R[g][1]}">${r.n}</b> <small>· ${note} · ${rlDesc(r,rlLv(r.id))}</small>`,Math.max(3,g))}}
 
 // --- 거점: 은화로 짓는 영구 시설
-const BF=[['smith','대장간','판매 은화 · 분해 강화석 +10% / 단계',300],['lab','약제실','30분마다 물약을 단계 수만큼 만들어요 (200개까지)',200],
+const BF=[['smith','대장간','판매 은화 · 분해 강화석 +10% / 단계',300],['lab','약제실','30분마다 물약을 단계 수만큼 생산 (200개까지)',200],
  ['train','훈련장','자리 비운 동안 얻는 경험치 +10% / 단계',400],['vault','보물창고','자리 비움 인정 시간 +1시간 / 단계 (기본 12시간)',500]];
 const BMX=10,bLv=k=>(st.base&&st.base[k])||0,bCost=k=>Math.round(BF.find(b=>b[0]===k)[3]*3*1.13**24*2.3**bLv(k)),capT=()=>CAP+bLv('vault')*3600000;
 // --- 영지: 보스 층(10층마다)이 영지가 되어 시간당 자원 생산(최대 12시간치 보관)
@@ -573,7 +573,7 @@ function bmRefresh(){const o=[];
   if(isU('relic'))misc.push(()=>({k:'rel',c:'c',p:15}));if(st.rb)misc.push(()=>({k:'ess',n:5,c:'c',p:10}));
   for(const f of misc.sort(()=>Math.random()-.5).slice(0,3))o.push(f());st.bm={t:Date.now()+BMT,o}}
 function bmBuy(i){const o=st.bm&&st.bm.o[i];if(!o||o.sold)return;if((o.c==='c'?st.coin:st.gold)<o.p)return;
-  if(o.k==='eq'&&st.inv.length>=st.bag){addLog('<span class="r5">가방이 가득 차서 살 수 없어요.</span>');return}
+  if(o.k==='eq'&&st.inv.length>=st.bag){addLog('<span class="r5">가방 가득 참 · 구매 불가</span>');return}
   if(o.c==='c')st.coin-=o.p;else st.gold-=o.p;o.sold=1;st.rec.bm++;let txt;
   if(o.k==='eq'){st.inv.push(o.it);st.rec['i'+o.it.r]++;if(o.it.u&&!st.rec.my.includes(o.it.u))st.rec.my.push(o.it.u);txt=ih(o.it);if(o.it.r>=5)fx(o.it)}
   else if(o.k==='stn'){st.stones+=o.n;txt='강화석 '+o.n+'개'}else if(o.k==='pot'){st.pot+=o.n;txt='물약 '+o.n+'개'}
@@ -588,32 +588,32 @@ function petOwnTot(){const t={};for(const p of PETS)if(st.pets[p.id]){const[k,v]
 
 // --- 화면
 function masView(){const w=st.eq.weapon&&st.eq.weapon.w,L=w?masLv(st.mas[w]||0):0;
-  return`<div class="head"><h1>무기 숙련</h1><span>${w?`장착 무기군 <b>${WTM[w][1]}</b> · <b class="${mRc(L)}">${mRank(L)}</b>`:'무기를 장착하세요'}</span></div>
-  <p>무기를 끼고 몬스터를 잡으면 그 무기군의 숙련도가 올라요(일반 1 · 정예 3 · 보스 10). 숙련은 <b>영구</b>히 남아요(환생해도 유지).<br><small>등급은 <b>초급 1~10 → 중급 1~10 → 고급 1~10 → 마스터</b> 순서로 올라요.</small></p>
-  <div class="grid"><div class="card"><b>단계마다 영구 보너스</b><small>무기군마다 다른 능력치가 오르고, 장착하지 않아도 항상 적용돼요. 마스터가 되면 1.5배가 돼요.</small></div>
+  return`<div class="head"><h1>무기 숙련</h1><span>${w?`장착 무기군 <b>${WTM[w][1]}</b> · <b class="${mRc(L)}">${mRank(L)}</b>`:'무기 미장착'}</span></div>
+  <p>무기를 끼고 몬스터를 잡으면 그 무기군의 숙련도 상승(일반 1 · 정예 3 · 보스 10). 숙련은 <b>영구</b> 유지(환생해도 유지).<br><small>등급: <b>초급 1~10 → 중급 1~10 → 고급 1~10 → 마스터</b> 순서로 상승</small></p>
+  <div class="grid"><div class="card"><b>단계마다 영구 보너스</b><small>무기군마다 다른 능력치가 오르고, 장착하지 않아도 항상 적용. 마스터 달성 시 1.5배.</small></div>
    <div class="card"><b>장착한 무기군 추가 효과</b><small>단계당 스킬 피해 +2%${w?` · 지금 +${2*L}%`:''}</small>${MMS.map(([l,t])=>`<span class="${L>=l?'':'sub'}">${L>=l?'✓':'·'} ${mRank(l)} · ${t}</span>`).join('')}</div></div>
   <div style="margin-top:12px">${WT.map(([k,n])=>{const x=st.mas[k]||0,l=masLv(x),[bk,bv]=MASB[k],nx=l<MMAX?mxp(l+1):0,pv=l<MMAX?(x-mxp(l))/(nx-mxp(l))*100:100;
    return`<div class="row${k===w?' on':''}"><span class="rowic">${ic('weapon')}</span><span class="nm"><b>${n}</b> <small><b class="${mRc(l)}">${mRank(l)}</b> · ${l<MMAX?`${fmt(x)} / ${fmt(nx)}`:'최대'}${k===w?' · 장착 중':''}</small><div class="bar t"><i style="width:${pv}%"></i></div><small>영구 보너스 · ${BN(bk)} +${f2(bv*masP(l))}% <span class="sub">(단계당 +${bv}%${l>=MMAX?' · 마스터 1.5배':''})</span></small></span></div>`}).join('')}</div>`}
 function relicView(){const n=rlSlots(),own=RLS.filter(r=>st.rel[r.id]).sort((a,b)=>b.g-a.g||a.n.localeCompare(b.n));
   return`<div class="head"><h1>유물</h1><span>${own.length} / ${RLS.length}종 · 슬롯 ${st.rq.length} / ${n}</span></div>
-  <p>보스를 잡으면 가끔 <b>유물</b>이 나와요(높은 층일수록 잘 나와요). 유물은 <b>영구</b>히 보관돼요(환생해도 유지). 슬롯에 끼운 유물만 효과가 있어요.<br>
-  <small>슬롯은 ${RLF.join(' · ')}층을 처음 돌파할 때 하나씩 늘어요. 같은 유물이 또 나오면 Lv +1 (최대 ${RLMAX}, Lv당 효과 +25%), Lv ${RLMAX}에서 또 나오면 강화석으로 바뀌어요.</small></p>
-  <h2>끼운 유물</h2><div class="agrid">${Array.from({length:n},(_,i)=>{const id=st.rq[i];return id?rlCard(RLM[id]):`<div class="acard"><span class="abadge">${ica('myth')}</span><span><b class="sub">빈 슬롯</b><small>아래에서 유물을 골라 끼우세요</small></span></div>`}).join('')}</div>
-  <h2>보유한 유물</h2>${own.length?`<div class="agrid">${own.map(r=>rlCard(r,1)).join('')}</div>`:'<p class="sub">아직 유물이 없어요. 아직 얻지 못한 유물은 보이지 않아요.</p>'}`}
+  <p>보스를 잡으면 가끔 <b>유물</b> 드롭(높은 층일수록 확률 증가). 유물은 <b>영구</b> 보관(환생해도 유지). 슬롯에 끼운 유물만 효과 적용.<br>
+  <small>슬롯은 ${RLF.join(' · ')}층을 처음 돌파 시 하나씩 증가. 같은 유물이 또 나오면 Lv +1 (최대 ${RLMAX}, Lv당 효과 +25%), Lv ${RLMAX}에서 또 나오면 강화석으로 전환.</small></p>
+  <h2>끼운 유물</h2><div class="agrid">${Array.from({length:n},(_,i)=>{const id=st.rq[i];return id?rlCard(RLM[id]):`<div class="acard"><span class="abadge">${ica('myth')}</span><span><b class="sub">빈 슬롯</b><small>아래에서 유물 선택</small></span></div>`}).join('')}</div>
+  <h2>보유한 유물</h2>${own.length?`<div class="agrid">${own.map(r=>rlCard(r,1)).join('')}</div>`:'<p class="sub">보유 유물 없음. 얻지 못한 유물은 표시 안 됨.</p>'}`}
 function rlCard(r,list){const on=rlOn(r.id),full=st.rq.length>=rlSlots();
   return`<div class="acard g${r.g}${on&&list?' on':''}"><span class="abadge ${R[r.g][1]}">${ica('myth')}</span><span>${gtag(r.g)}<b class="${R[r.g][1]} gx${r.g}">${r.n}</b><small>Lv ${st.rel[r.id]} / ${RLMAX}</small><small class="ab">${rlDesc(r,rlLv(r.id))}</small>${list?`<button class="btn s${on?' g':''}" data-rl="${r.id}" ${!on&&full?'disabled':''}>${on?'빼기':full?'슬롯 가득':'끼우기'}</button>`:''}</span></div>`}
 function baseView(){const L=terList(),A=st.terAcc;
   return`<div class="head"><h1>거점</h1><span>은화 <b>${fmt(st.gold)}</b></span></div>
-  <p>탑 안의 쉼터예요. 은화로 시설을 올리면 <b>영구</b>히 남아요(환생해도 유지).</p>
+  <p>탑 안의 쉼터. 은화로 올린 시설은 <b>영구</b> 유지(환생해도 유지).</p>
   ${BF.map(([k,n,d])=>{const l=bLv(k),c=bCost(k);return`<div class="row"><span class="rowic">${ica('floor')}</span><span class="nm"><b>${n}</b> <small>${l} / ${BMX}단계</small><br><small>${d}${k==='lab'&&l?` · 지금 30분마다 ${l}개`:k==='vault'?` · 지금 ${capT()/3600000}시간`:''}</small></span><button class="btn s" data-bu="${k}" ${l>=BMX||st.gold<c?'disabled':''}>${l>=BMX?'최대':(l?'올리기':'짓기')+' · '+kn(c)}</button></div>`}).join('')}
-  <h2>영지</h2>${!isU('terr')?`<p class="sub">55층을 돌파하면 열려요. 보스를 잡은 층(10층마다)이 영지가 되어 자원을 만들어요.</p>`:`
-  <p>보스를 잡은 층이 내 영지예요. 시간이 지나면 자원이 쌓여요(최대 ${TCAP}시간치). 자리를 비운 동안에도 쌓여요. 영지도 <b>영구</b>히 남아요.</p>
+  <h2>영지</h2>${!isU('terr')?`<p class="sub">55층 돌파 시 개방. 보스를 잡은 층(10층마다)이 영지가 되어 자원 생산.</p>`:`
+  <p>보스를 잡은 층 = 내 영지. 시간이 지나면 자원 누적(최대 ${TCAP}시간치). 자리를 비운 동안에도 누적. 영지도 <b>영구</b> 유지.</p>
   <div class="gbox"><span><b>쌓인 자원</b> · 은화 ${fmt(A.g)} · 강화석 ${fmt(A.s)}${L.some(f=>tRate(f).c)?` · 주화 ${f1(A.c)}`:''}</span><span><button class="btn s" data-tc ${A.g<1&&A.s<1&&A.c<1?'disabled':''}>모두 거두기</button></span></div>
   ${L.map(f=>{const l=tLv(f),r=tRate(f),c=tCost(f);return`<div class="row"><span class="rowic">${ica('boss')}</span><span class="nm"><b>${zoneOf(f)[0]}</b> <small>${f}층 영지 · ${l} / ${BMX}단계</small><br><small>시간당 은화 ${kn(r.g)} · 강화석 ${f1(r.s)}${r.c?` · 주화 ${f2(r.c)}`:''}</small></span><button class="btn s" data-tu="${f}" ${l>=BMX||st.gold<c?'disabled':''}>${l>=BMX?'최대':'키우기 · '+kn(c)}</button></div>`}).join('')}`}`}
-const bmDesc=o=>o.k==='eq'?`<b>${ih(o.it)}</b>${iline(o.it)}${skLine(o.it)}${cmpLine(cmpItem(o.it),st.eq[o.it.s])}`:o.k==='stn'?`<b>강화석 ${o.n}개</b><small>장비 강화 재료</small>`:o.k==='pot'?`<b>물약 ${o.n}개 묶음</b><small>상점보다 40% 싸요</small>`
+const bmDesc=o=>o.k==='eq'?`<b>${ih(o.it)}</b>${iline(o.it)}${skLine(o.it)}${cmpLine(cmpItem(o.it),st.eq[o.it.s])}`:o.k==='stn'?`<b>강화석 ${o.n}개</b><small>장비 강화 재료</small>`:o.k==='pot'?`<b>물약 ${o.n}개 묶음</b><small>상점보다 40% 저렴</small>`
   :o.k==='pet'?`<b>${PTM[o.id].n}의 성장 비약</b><small>펫 Lv +1 (지금 Lv ${st.pets[o.id]||1} / ${PMAX})</small>`:o.k==='rel'?`<b>봉인된 유물 상자</b><small>유물 1개 (등급 무작위)</small>`:`<b>기억의 정수 ${o.n}</b><small>환생 강화 재료</small>`;
 function bmView(){if(!isU('bm')||!st.bm)return'';const left=Math.max(0,st.bm.t-Date.now());
-  return`<h2 style="margin-top:22px">${ica('coin')} 탑의 암시장</h2><p class="sub">${Math.floor(left/3600000)}시간 ${Math.floor(left%3600000/60000)}분 뒤 품목이 바뀌어요. 품목마다 한 번만 살 수 있어요. <button class="btn s" data-bmr ${st.coin<3?'disabled':''}>지금 바꾸기 · 주화 3</button></p>
+  return`<h2 style="margin-top:22px">${ica('coin')} 탑의 암시장</h2><p class="sub">${Math.floor(left/3600000)}시간 ${Math.floor(left%3600000/60000)}분 뒤 품목 교체. 품목당 1회 구매 가능. <button class="btn s" data-bmr ${st.coin<3?'disabled':''}>지금 바꾸기 · 주화 3</button></p>
   <div class="grid">${st.bm.o.map((o,i)=>`<div class="card${o.sold?' sold':''}">${bmDesc(o)}<div>${o.c==='c'?`주화 <b>${o.p}</b>`:`은화 <b>${kn(o.p)}</b>`}</div><button class="btn s" data-bm="${i}" ${o.sold||(o.c==='c'?st.coin:st.gold)<o.p?'disabled':''}>${o.sold?'판매 완료':'구매'}</button></div>`).join('')}</div>`}
 // 펫 초상화 (사용자 제공 픽셀 아트, 등급 색 액자, 200×220 WebP)
 const PIMG={
@@ -703,7 +703,7 @@ function chk(sum){let ch=false;chkU(sum);
 function rebirth(){if(st.cleared<MAXF)return;const g=essGain(),h=st.up.her||0,keep={};
   if(h>=1&&st.eq.weapon)keep.weapon=st.eq.weapon;if(h>=2)for(const k of['helm','armor'])if(st.eq[k])keep[k]=st.eq[k];if(h>=3)Object.assign(keep,st.eq);
   st.rb++;st.rec.rb=st.rb;st.ess+=g;Object.assign(st,{lv:1,xp:0,gold:0,stones:0,pot:5,inv:[],eq:keep,floor:1,cleared:0,fp:0,retry:0,fighting:false});
-  cb.m=null;cb.dead=0;cb.sk=0;cb.bf={};dirty();st.hp=stats().hp;addLog(`<b class="r6">환생!</b> ${st.rb}번째 삶이 시작됐어요. 기억의 정수 +${g}${st.rb<=RU.length?` · 탑에 「${RU[st.rb-1][0]}」 규칙이 생겼어요`:''}`,6);chk()}
+  cb.m=null;cb.dead=0;cb.sk=0;cb.bf={};dirty();st.hp=stats().hp;addLog(`<b class="r6">환생!</b> ${st.rb}번째 삶 시작. 기억의 정수 +${g}${st.rb<=RU.length?` · 탑에 「${RU[st.rb-1][0]}」 규칙 추가`:''}`,6);chk()}
 let fxT=0;
 function fx(it){const e=document.getElementById('fx'),sk=itemSk(it);clearTimeout(fxT);
   e.innerHTML=`<div class="fxin"><small class="fxk">${R[it.r][0]} 등급 획득</small><i class="fxl"></i><b class="fxn ${R[it.r][1]}">${iname(it)}</b>
@@ -724,8 +724,8 @@ function hitM(d){if(cb.sh>0){const a=Math.min(cb.sh,d);cb.sh-=a;d-=a}cb.mhp-=d}
 function healP(h,S){st.hp=Math.min(S.hp,st.hp+h*(has('curse')?.5:1))}
 function hurtP(d,S,sum){st.hp-=d*(1-Math.min(80,S.dr+bfv('dr'))/100);if(st.hp>0||cb.pd)return;
   if(cb.ucd<=0&&Math.random()*100<S.undying){st.hp=1;cb.ucd=3000;st.rec.ud++;cb.got='불사! HP 1로 버팀';sum?sum.ud++:0;return true}
-  else if(cb.rcd<=0&&Math.random()*100<S.revive){st.hp=S.hp*.5;cb.rcd=60000;st.rec.rv++;cb.ps={};sum?sum.rv++:addLog('<b class="r6">부활!</b> HP 50%로 다시 일어났어요.',4)}
-  else if(rlOn('phd')&&cb.phcd<=0){st.hp=S.hp*.6;cb.phcd=120000/rlm('phd');cb.ps={};cb.got='불사조의 깃털! 부활';sum?sum.rv++:addLog('<b class="r5">불사조의 깃털</b>이 타오르며 다시 일어났어요.',5)}
+  else if(cb.rcd<=0&&Math.random()*100<S.revive){st.hp=S.hp*.5;cb.rcd=60000;st.rec.rv++;cb.ps={};sum?sum.rv++:addLog('<b class="r6">부활!</b> HP 50%로 부활.',4)}
+  else if(rlOn('phd')&&cb.phcd<=0){st.hp=S.hp*.6;cb.phcd=120000/rlm('phd');cb.ps={};cb.got='불사조의 깃털! 부활';sum?sum.rv++:addLog('<b class="r5">불사조의 깃털</b>이 타오르며 부활.',5)}
   else cb.pd=true}
 function pAtk(S,counter,sum){const m=cb.m,M=cb.ms;
   if(has('dodge')&&Math.random()<.2){cb.hit=(counter?'반격 ':'')+'빗나감';return}
@@ -767,14 +767,14 @@ function kill(S,sum){const m=cb.m,f=st.floor,R0=st.rec;cb.m=null;cb.wait=700;st.
   if(m.b||Math.random()<(m.el?.6:.2)*(1+S.mf/100))addItem(makeItem(f,m.b?1:0,S.mf+(m.el?50:0)),sum);
   if(m.b&&Math.random()<.3)addItem(makeItem(f,1,S.mf),sum);
   if(sum){}else if(f===st.cleared+1&&f<=MAXF){st.fp++;if(st.fp>=(isBoss(f)?1:NEED)){st.cleared=f;st.fp=0;R0.top=Math.max(R0.top,f);
-    sum?sum.cl=f:addLog(f===MAXF?'<b class="r6">100층 정복! 빛을 삼킨 자를 쓰러뜨렸어요.</b>':`<b>${f}층 돌파!</b>${isBoss(f+1)?' 다음 층은 보스 층이에요.':''}`,f===MAXF?6:0);
+    sum?sum.cl=f:addLog(f===MAXF?'<b class="r6">100층 정복! 빛을 삼킨 자 처치.</b>':`<b>${f}층 돌파!</b>${isBoss(f+1)?' 다음 층: 보스 층':''}`,f===MAXF?6:0);
     if(st.autoUp&&f<MAXF)st.floor=f+1}}
-  else if(st.autoUp&&f<Math.min(st.cleared+1,MAXF)&&++st.retry>=NEED){st.retry=0;st.floor=Math.min(st.cleared+1,MAXF);sum?0:addLog(`힘을 모았어요. ${st.floor}층에 다시 도전해요.`)}
+  else if(st.autoUp&&f<Math.min(st.cleared+1,MAXF)&&++st.retry>=NEED){st.retry=0;st.floor=Math.min(st.cleared+1,MAXF);sum?0:addLog(`힘을 모음. ${st.floor}층 재도전.`)}
   chk(sum);ev=true}
 function die(sum){st.rec.d++;chk(sum);cb.m=null;cb.pd=false;st.hp=0;cb.dead=5000;cb.ps={};cb.sk=0;cb.bf={};const f=st.floor;if(st.floor>1&&!sum)st.floor--;
-  sum?sum.d++:addLog(`<span class="r5">${f}층에서 쓰러졌어요.</span> 5초 뒤 ${st.floor}층에서 다시 싸워요.`);ev=true}
+  sum?sum.d++:addLog(`<span class="r5">${f}층에서 쓰러짐.</span> 5초 뒤 ${st.floor}층에서 재전투.`);ev=true}
 function resolve(S,sum){if(cb.pd){die(sum);return true}
-  if(cb.mhp<=0){if(has('revive')&&!cb.rev){cb.rev=1;cb.mhp=Math.round(cb.m.hp*.4);cb.ms={};cb.hit='되살아났다!';if(!sum)addLog(`${cb.m.n}이(가) 불멸의 의지로 되살아났어요!`);ev=true;return false}
+  if(cb.mhp<=0){if(has('revive')&&!cb.rev){cb.rev=1;cb.mhp=Math.round(cb.m.hp*.4);cb.ms={};cb.hit='되살아났다!';if(!sum)addLog(`${cb.m.n}이(가) 불멸의 의지로 부활!`);ev=true;return false}
     kill(S,sum);return true}return false}
 function update(dt,sum){const S=stats();if(st.hp>S.hp)st.hp=S.hp;cb.phcd=(cb.phcd||0)-dt;cb.pcd-=dt;cb.ucd-=dt;cb.rcd-=dt;
   if(cb.dead>0){cb.dead-=dt;st.hp=Math.min(S.hp,st.hp+S.hp*dt/5000);if(cb.dead<=0){cb.dead=0;st.hp=S.hp;ev=true}return}
@@ -798,8 +798,8 @@ function offline(dt){const bf=isBoss(st.floor)?st.floor:0;if(bf){st.floor=bf-1;c
   const cut=dt>capT();dt=Math.min(dt,capT());const sum={k:0,gold:0,xp:0,st:0,items:[],auto:0,d:0,pot:0,lv:0,cl:0,ud:0,rv:0,sk:0,myth:[],ach:[],tt:[]},lv0=st.lv;st.rec.off+=dt/3600000;
   for(let t=0;t<dt;t+=200)update(200,sum);chk(sum);
   const items=sum.items.sort((a,b)=>b.r-a.r).slice(0,12).map(i=>`<li>${ih(i)}</li>`).join('');
-  document.getElementById('mbody').innerHTML=`<h2 style="margin-top:0">자리 비운 동안</h2><p>${Math.floor(dt/3600000)}시간 ${Math.floor(dt%3600000/60000)}분 동안 몬스터 <b>${fmt(sum.k)}</b>마리를 잡았어요.${cut?` <small>(최대 ${capT()/3600000}시간까지만 인정돼요)</small>`:''}</p>
-   <p><b>${st.floor}층</b>에서 사냥했어요.<br>XP +${fmt(sum.xp)}${st.lv>lv0?` · <b>Lv ${lv0} → ${st.lv}</b>`:''}<br>은화 +${fmt(sum.gold)} · 강화석 +${fmt(sum.st)} · 물약 ${sum.pot}개 사용${sum.coin?` · <b>소환 주화 +${sum.coin}</b>`:''}${sum.sk?` · 무기 스킬 ${fmt(sum.sk)}번`:''}<br><small>자리를 비운 동안에는 위층으로 올라가지 않고 ${st.floor}층에서만 사냥해요.</small>${bf?`<br><b class="r5">${bf}층은 보스 층이라 방치 사냥을 할 수 없어서 ${st.floor}층으로 내려와 사냥했어요.</b>`:''}${sum.ud||sum.rv?`<br>불사 ${sum.ud}번 · 부활 ${sum.rv}번 발동`:''}${sum.d?`<br><span class="r5">${sum.d}번 쓰러졌어요.</span>`:''}</p>
+  document.getElementById('mbody').innerHTML=`<h2 style="margin-top:0">자리 비운 동안</h2><p>${Math.floor(dt/3600000)}시간 ${Math.floor(dt%3600000/60000)}분 동안 몬스터 <b>${fmt(sum.k)}</b>마리 처치.${cut?` <small>(최대 ${capT()/3600000}시간까지만 인정)</small>`:''}</p>
+   <p><b>${st.floor}층</b>에서 사냥.<br>XP +${fmt(sum.xp)}${st.lv>lv0?` · <b>Lv ${lv0} → ${st.lv}</b>`:''}<br>은화 +${fmt(sum.gold)} · 강화석 +${fmt(sum.st)} · 물약 ${sum.pot}개 사용${sum.coin?` · <b>소환 주화 +${sum.coin}</b>`:''}${sum.sk?` · 무기 스킬 ${fmt(sum.sk)}번`:''}<br><small>자리를 비운 동안에는 위층으로 올라가지 않고 ${st.floor}층에서만 사냥.</small>${bf?`<br><b class="r5">${bf}층은 보스 층이라 방치 사냥 불가 → ${st.floor}층에서 사냥.</b>`:''}${sum.ud||sum.rv?`<br>불사 ${sum.ud}번 · 부활 ${sum.rv}번 발동`:''}${sum.d?`<br><span class="r5">${sum.d}번 쓰러짐.</span>`:''}</p>
    ${sum.ach.length||sum.tt.length?`<p><b>업적 ${sum.ach.length}개 달성</b>${sum.ach.length?' · '+sum.ach.slice(0,6).join(', ')+(sum.ach.length>6?' 외':''):''}${sum.tt.length?`<br><b>새 칭호</b> · ${sum.tt.join(', ')}`:''}</p>`:''}
    ${sum.rel?`<p><b>유물</b> · ${sum.rel.join(', ')}</p>`:''}${bLv('train')?`<p class="sub">훈련장 덕분에 경험치 +${bLv('train')*10}%</p>`:''}
    <p>가방에 들어온 장비 ${sum.items.length}개${sum.auto?` · 자동 처리 ${sum.auto}개`:''}</p><ul>${items}</ul><button class="btn" data-close>확인</button>`;
@@ -827,16 +827,16 @@ function dungeonView(){
   return`<div id="dpart">${dPart()}</div>
   <div class="ctl" style="margin-top:12px"><label><input type="checkbox" data-autoup ${st.autoUp?'checked':''}> 자동 도전 (돌파하면 위층으로, 아래층에서 10마리 잡으면 최고층에 다시 도전)</label>
    <label>물약 자동 사용: HP <select data-potat>${[0,20,30,40,50,60,70].map(v=>`<option value="${v}" ${v===st.potAt?'selected':''}>${v?v+'% 미만':'사용 안 함'}</option>`).join('')}</select></label></div>
-  <p class="sub">${nextU()?nextU()+'<br>':''}몬스터를 잡으면 20% 확률로 장비가 나와요(정예 60%, 보스는 확정·레어 이상). 몬스터 기믹 이름에 마우스를 올리면 효과가 보여요. 쓰러지면 한 층 아래로 내려가요. 장비를 바꿔 끼우고 다시 도전하세요.<br>창을 닫거나 자리를 비운 동안에는 위층으로 올라가지 않고 지금 층에서만 사냥해요(쓰러져도 층 유지).${isBoss(st.floor)?'<br><b class="r5">보스 층에서는 방치 사냥이 되지 않아요.</b> 이 층에서 자리를 비우면 한 층 아래로 내려가 사냥해요.':''}</p>`}
+  <p class="sub">${nextU()?nextU()+'<br>':''}몬스터를 잡으면 20% 확률로 장비 드롭(정예 60%, 보스는 확정·레어 이상). 몬스터 기믹 이름에 마우스를 올리면 효과 표시. 쓰러지면 한 층 아래로 후퇴. 장비를 바꿔 끼우고 재도전.<br>창을 닫거나 자리를 비운 동안에는 위층으로 올라가지 않고 지금 층에서만 사냥(쓰러져도 층 유지).${isBoss(st.floor)?'<br><b class="r5">보스 층은 방치 사냥 불가.</b> 이 층에서 자리를 비우면 한 층 아래에서 사냥.':''}</p>`}
 function dPart(){const f=st.floor,z=zoneOf(f),S=stats(),front=st.cleared+1,m=cb.m;
-  const prog=f===front?`돌파 진행 <b>${st.fp} / ${isBoss(f)?1:NEED}</b>${isBoss(f)?' · 보스를 쓰러뜨리면 다음 지역이 열려요':''}`:'이미 돌파한 층 · 반복 사냥 중';
+  const prog=f===front?`돌파 진행 <b>${st.fp} / ${isBoss(f)?1:NEED}</b>${isBoss(f)?' · 보스 처치 시 다음 지역 개방':''}`:'이미 돌파한 층 · 반복 사냥 중';
   return`<div class="head"><h1>${f}층${isBoss(f)?' · 보스':''}</h1><span>${z[0]}</span><small>최고 돌파 ${st.cleared}층</small></div><p style="margin:6px 0 0">${prog}</p>
   <div class="stage" style="--zc:${z[3]}"><div class="fighter"><span class="nm">${st.title?ttag(TTM[st.title])+' ':''}나</span><small>Lv ${st.lv} · 공격 ${fmt(S.atk)} · 방어 ${fmt(S.def)}</small>
-   <div class="bar hp"><i id="php"></i></div><small id="phpt"></small><div class="bar t"><i id="pat"></i></div>${(()=>{const w=st.eq.weapon,sk=itemSk(w);return sk?`<small>${w.u?'고유 스킬':'스킬'} · <b title="${skDesc(sk,skM(w))}">${sk.n}</b></small><div class="bar t sk"><i id="psk"></i></div>`:'<small>무기를 끼면 무기 스킬이 자동으로 나가요</small>'})()}${st.pet?(()=>{const P=PTM[st.pet];return`<small class="petl"><span class="${R[P.g][1]}">${pic(P.id,'pt sm')}</span>펫 <b class="${R[P.g][1]}">${P.n}</b> Lv ${st.pets[st.pet]} <span id="phit"></span></small>${P.act?'<div class="bar t pa"><i id="ppa"></i></div>':''}`})():''}<div class="chips" id="pst"></div><span class="hit" id="got"></span></div>
+   <div class="bar hp"><i id="php"></i></div><small id="phpt"></small><div class="bar t"><i id="pat"></i></div>${(()=>{const w=st.eq.weapon,sk=itemSk(w);return sk?`<small>${w.u?'고유 스킬':'스킬'} · <b title="${skDesc(sk,skM(w))}">${sk.n}</b></small><div class="bar t sk"><i id="psk"></i></div>`:'<small>무기를 끼면 무기 스킬 자동 발동</small>'})()}${st.pet?(()=>{const P=PTM[st.pet];return`<small class="petl"><span class="${R[P.g][1]}">${pic(P.id,'pt sm')}</span>펫 <b class="${R[P.g][1]}">${P.n}</b> Lv ${st.pets[st.pet]} <span id="phit"></span></small>${P.act?'<div class="bar t pa"><i id="ppa"></i></div>':''}`})():''}<div class="chips" id="pst"></div><span class="hit" id="got"></span></div>
    <span class="vs">VS</span>
-   <div class="fighter${m&&m.b?' boss':''}">${cb.dead?'<span class="nm">쓰러짐…</span><small>잠시 뒤 다시 일어나요</small>':m?`<span class="nm">${m.n}</span><small>${m.b?'보스 · ':''}공격 ${fmt(m.atk)} · 방어 ${fmt(m.def)}</small>
+   <div class="fighter${m&&m.b?' boss':''}">${cb.dead?'<span class="nm">쓰러짐…</span><small>잠시 뒤 부활</small>':m?`<span class="nm">${m.n}</span><small>${m.b?'보스 · ':''}공격 ${fmt(m.atk)} · 방어 ${fmt(m.def)}</small>
    <div class="chips">${m.el?'<span class="chip el">정예</span>':''}${m.tr.map(t=>`<span class="chip" title="${TR[t][1]}">${TR[t][0]}</span>`).join('')}</div>
-   <div class="bar hp"><i id="mhp"></i></div><small id="mhpt"></small><small id="msh"></small><div class="chips" id="mst"></div><div class="bar t"><i id="mat"></i></div><span class="hit" id="hit"></span>`:`<span class="nm">${st.fighting?'다음 몬스터가 다가와요…':'조용하다'}</span><small>${st.fighting?'':'전투를 시작하면 이 층의 몬스터가 나타나요'}</small>`}</div></div>
+   <div class="bar hp"><i id="mhp"></i></div><small id="mhpt"></small><small id="msh"></small><div class="chips" id="mst"></div><div class="bar t"><i id="mat"></i></div><span class="hit" id="hit"></span>`:`<span class="nm">${st.fighting?'다음 몬스터 접근 중…':'조용하다'}</span><small>${st.fighting?'':'전투 시작 시 이 층의 몬스터 등장'}</small>`}</div></div>
   <div class="ctl"><button class="btn${st.fighting?' g':''}" data-fight>${st.fighting?'전투 중지':'전투 시작'}</button>
    <button class="btn g" data-floor="${f-1}" ${f<=1?'disabled':''}>아래층</button><button class="btn g" data-floor="${f+1}" ${f>=Math.min(front,MAXF)?'disabled':''}>위층</button>
    <button class="btn g" data-floor="${Math.min(front,MAXF)}" ${f===Math.min(front,MAXF)?'disabled':''}>최고층으로</button></div>`}
@@ -849,15 +849,15 @@ function charView(){const S=stats();const card=(n,v,t='')=>`<div class="card" ti
      :`<a class="slot empty" href="#eq-${k}" title="${n}">${ic(k)}<span class="sl">${n}</span><small>비어 있음</small></a>`};
   return`<div class="head"><h1>${st.title?ttag(TTM[st.title])+' ':''}나</h1><span>Lv ${st.lv} · 처치 ${fmt(st.kills)}${st.rb?' · 환생 '+st.rb+'회':''}</span></div>
   <h2>장착 장비</h2><div class="doll">${['ring','helm','amulet','weapon','armor','gloves',null,'boots',null].map(cell).join('')}</div>
-  <p class="sub">칸을 누르면 아래 상세(강화·옵션 재설정)로 이동해요.</p><h2>기본</h2><div class="grid" ${gs}>${rows.map(([a,b])=>card(a,b)).join('')}</div><h2>공격 옵션</h2><div class="grid" ${gs}>${grp('o')}</div>
+  <p class="sub">칸을 누르면 아래 상세(강화·옵션 재설정)로 이동.</p><h2>기본</h2><div class="grid" ${gs}>${rows.map(([a,b])=>card(a,b)).join('')}</div><h2>공격 옵션</h2><div class="grid" ${gs}>${grp('o')}</div>
   <h2>방어 옵션</h2><div class="grid" ${gs}>${grp('d')}</div><h2>기타</h2><div class="grid" ${gs}>${grp('u')}</div>
-  <h2>장착 장비 상세</h2>${SL.map(([k,n])=>{const it=st.eq[k];if(!it)return`<div class="row eqrow" id="eq-${k}"><span class="rowic">${ic(k)}</span><span class="nm"><small>${n}</small><br><span class="sub">비어 있음 · 가방에서 장착하세요</span></span></div>`;
+  <h2>장착 장비 상세</h2>${SL.map(([k,n])=>{const it=st.eq[k];if(!it)return`<div class="row eqrow" id="eq-${k}"><span class="rowic">${ic(k)}</span><span class="nm"><small>${n}</small><br><span class="sub">비어 있음 · 가방에서 장착</span></span></div>`;
    const c=it.en<10?{p:ENR[it.en],s:(it.en+1)*2,g:Math.round(20*(it.en+1)*gi(it.il))}:null;
    return`<div class="row eqrow" id="eq-${k}"><span class="rowic">${ic(k)}</span><span class="nm"><small>${n}</small><br>${ih(it,1)}${iline(it)}</span>
    ${c?`<button class="btn s" data-enh="${k}" ${st.stones<c.s||st.gold<c.g?'disabled':''}>강화 +${it.en+1} · ${c.p}% <small style="color:inherit">(강화석 ${c.s}, 은화 ${fmt(c.g)})</small></button>`:'<small>최대 강화</small>'}
    <button class="btn s g" data-uneq="${k}">해제</button>
    ${rrUI(it)}</div>`}).join('')}
-  <p class="sub">강화 1단계마다 주 능력치 +10%. 실패하면 재료만 사라지고 단계는 유지돼요.<br>옵션 재설정: 은화를 내고 추가 옵션을 새로 뽑아요(개수는 그대로). 옵션 하나를 고정하면 그 옵션은 남기고 나머지만 다시 뽑지만 비용이 3배예요. 가방에 있는 장비도 재설정할 수 있어요.</p>`}
+  <p class="sub">강화 1단계마다 주 능력치 +10%. 실패하면 재료만 사라지고 단계는 유지.<br>옵션 재설정: 은화를 내고 추가 옵션을 새로 뽑기(개수는 그대로). 옵션 하나를 고정하면 그 옵션은 남기고 나머지만 다시 뽑지만 비용 3배. 가방 속 장비도 재설정 가능.</p>`}
 function rrUI(it){if(!it.af.length)return'';const lk=lockSel[it.id]??-1,g=rrCost(it,lk>=0);
   return`<span class="ctl"><label><small>고정</small> <select data-lock="${it.id}"><option value="-1">없음</option>${it.af.map(([a],i)=>`<option value="${i}" ${i===lk?'selected':''}>${AFM[a][1]}</option>`).join('')}</select></label>
    <button class="btn s" data-rr="${it.id}" ${st.gold<g?'disabled':''}>옵션 재설정 · 은화 ${fmt(g)}</button></span>`}
@@ -876,74 +876,74 @@ function cmpItem(it){const k=it.s,old=st.eq[k],P0=power(stats(),st.eq.weapon);st
   return{t:o**.6*d**.4-1,o:o-1,d:d-1,u:Object.keys(P0.u).map(x=>[x,P1.u[x]-P0.u[x]]).filter(([,v])=>Math.abs(v)>=.05)}}
 const pc=v=>(v>=0?'+':'−')+f1(Math.abs(v*100))+'%';
 function cmpLine(c,cur){const up=c.t>=.01,dn=c.t<=-.01;
-  return`<small class="cmp" title="지금 층 몬스터 기준 · 공격 = 초당 피해(치명타·공격 속도·연속 공격·무기 스킬·관통·상태이상 등 포함) · 생존 = 버티는 시간(HP·방어·피해 감소·회피·막기·재생·흡혈·부활 등 포함)">${cur?'장착 중 대비':'빈 슬롯 대비'} <b class="${up?'up':dn?'dn':''}">${up?'▲ 더 좋아요':dn?'▼ 더 나빠요':'≈ 비슷해요'} ${up||dn?pc(c.t):''}</b> · 공격 <span class="${c.o>=.005?'up':c.o<=-.005?'dn':''}">${pc(c.o)}</span> · 생존 <span class="${c.d>=.005?'up':c.d<=-.005?'dn':''}">${pc(c.d)}</span>${c.u.map(([k,v])=>` · ${AFM[k][1]} <span class="${v>0?'up':'dn'}">${v>0?'+':'−'}${f1(Math.abs(v))}%p</span>`).join('')}</small>`}
+  return`<small class="cmp" title="지금 층 몬스터 기준 · 공격 = 초당 피해(치명타·공격 속도·연속 공격·무기 스킬·관통·상태이상 등 포함) · 생존 = 버티는 시간(HP·방어·피해 감소·회피·막기·재생·흡혈·부활 등 포함)">${cur?'장착 중 대비':'빈 슬롯 대비'} <b class="${up?'up':dn?'dn':''}">${up?'▲ 더 좋음':dn?'▼ 더 나쁨':'≈ 비슷함'} ${up||dn?pc(c.t):''}</b> · 공격 <span class="${c.o>=.005?'up':c.o<=-.005?'dn':''}">${pc(c.o)}</span> · 생존 <span class="${c.d>=.005?'up':c.d<=-.005?'dn':''}">${pc(c.d)}</span>${c.u.map(([k,v])=>` · ${AFM[k][1]} <span class="${v>0?'up':'dn'}">${v>0?'+':'−'}${f1(Math.abs(v))}%p</span>`).join('')}</small>`}
 function bagView(){const cnt=k=>st.inv.filter(i=>i.s===k).length,V=new Map(st.inv.map(i=>[i.id,cmpItem(i)])),ups=k=>st.inv.filter(i=>(k==='all'||i.s===k)&&V.get(i.id).t>=.01).length;
   const tab=(k,label,n)=>`<button class="tab${slotF===k?' on':''}" data-sf="${k}">${k==='all'?'':ic(k)}${label} <small>${n}</small>${ups(k)?`<small class="up">▲${ups(k)}</small>`:''}</button>`;
   const groups=SL.filter(s=>slotF==='all'||s[0]===slotF).map(([k,n])=>{const list=st.inv.filter(i=>i.s===k).sort((a,b)=>V.get(b.id).t-V.get(a.id).t),cur=st.eq[k];
     if(!list.length&&slotF==='all')return'';
-    return`<h3 class="sh">${ic(k)}${n} <small>${list.length}개 · 장착 중: ${cur?ih(cur):'없음'}</small></h3>${list.length?list.map(i=>bagRow(i,V.get(i.id))).join(''):'<p class="sub">이 부위 장비가 없어요.</p>'}`}).join('');
+    return`<h3 class="sh">${ic(k)}${n} <small>${list.length}개 · 장착 중: ${cur?ih(cur):'없음'}</small></h3>${list.length?list.map(i=>bagRow(i,V.get(i.id))).join(''):'<p class="sub">이 부위 장비 없음</p>'}`}).join('');
   return`<div class="head"><h1>가방</h1><span>${st.inv.length} / ${st.bag}칸</span></div>
   <div class="tabs" role="group" aria-label="부위">${tab('all','전체',st.inv.length)}${SL.map(s=>tab(s[0],s[1],cnt(s[0]))).join('')}</div>
-  <p class="sub">장비를 바꿔 꼈을 때의 <b>공격</b>(초당 피해)과 <b>생존</b>(버티는 시간)을 추가 옵션까지 넣어 계산해 비교해요. 지금 층 몬스터 기준이고, 부위마다 좋은 장비가 위로 정렬돼요.</p>
+  <p class="sub">장비를 바꿔 꼈을 때의 <b>공격</b>(초당 피해)과 <b>생존</b>(버티는 시간)을 추가 옵션까지 넣어 계산·비교. 지금 층 몬스터 기준, 부위마다 좋은 장비가 위로 정렬.</p>
   <div class="ctl"><button class="btn s g" data-bulk="0">노말 모두 판매</button><button class="btn s g" data-bulk="1">레어 이하 모두 판매</button></div>
-  ${st.inv.length?groups:'<p class="sub">가방이 비었어요. 던전에서 몬스터를 잡으면 장비가 들어와요.</p>'}`}
+  ${st.inv.length?groups:'<p class="sub">가방 비어 있음. 던전에서 몬스터를 잡으면 장비 획득.</p>'}`}
 function bagRow(it,c){const cur=st.eq[it.s];c=c||cmpItem(it);
    return`<div class="row"><span class="rowic">${ic(it.s)}</span><span class="nm">${ih(it,1)}${iline(it)}${cmpLine(c,cur)}</span>
    <button class="btn s" data-eq="${it.id}">장착</button><button class="btn s g" data-sell="${it.id}">판매 ${fmt(price(it))}</button><button class="btn s g" data-dis="${it.id}">분해 +${dust(it)}</button>${rrUI(it)}</div>`}
 const potCost=()=>20+st.lv*4,bagCost=()=>Math.round(500*1.5**((st.bag-30)/5));
-function shopView(){const p=potCost(),b=bagCost();return`<h1>상점</h1><p class="sub">은화는 몬스터 처치와 장비 판매로 모아요.</p><div class="grid">
+function shopView(){const p=potCost(),b=bagCost();return`<h1>상점</h1><p class="sub">은화는 몬스터 처치와 장비 판매로 획득.</p><div class="grid">
   <div class="card"><b>체력 물약</b><small>최대 HP의 40% 회복 · 재사용 4초 · 보유 ${st.pot}개</small><div>개당 ${fmt(p)} 은화</div><div class="ctl">${[1,10,50].map(n=>`<button class="btn s" data-pot="${n}" ${st.gold<p*n?'disabled':''}>${n}개</button>`).join('')}</div></div>
   <div class="card"><b>가방 확장 +5칸</b><small>현재 ${st.bag}칸</small><div>${fmt(b)} 은화</div><button class="btn s" data-bagup ${st.gold<b?'disabled':''}>구매</button></div></div>${bmView()}`}
 function codexView(){const m1=f=>{const b=isBoss(f),m=gm(f);return{hp:40*m*(b?10:1),atk:8*m*(b?1.5:1)}},pct=r=>r?(RW[r]/100).toFixed(2):(100-RW.reduce((a,b)=>a+b)/100).toFixed(2);
-  return`<h1>도감 · 밸런스</h1><p class="sub">게임에 들어간 수치 전부예요.</p>
+  return`<h1>도감 · 밸런스</h1><p class="sub">게임에 들어간 수치 전부.</p>
   <h2>장비 등급</h2><div class="scroll"><table><thead><tr><th>등급</th><th class="num">기본 드롭 비율</th><th class="num">주 능력치</th><th class="num">추가 옵션</th><th class="num">분해 시 강화석</th></tr></thead><tbody>
    ${R.map(([n,c],r)=>`<tr><td class="${c}">${n}</td><td class="num">${pct(r)}%</td><td class="num">×${RM[r]}</td><td class="num">${AFN[r]}개</td><td class="num">${DUST[r]}</td></tr>`).join('')}</tbody></table></div>
-  <p class="sub">층이 1 오를 때마다 높은 등급 확률 +1%(100층에서 2배), 드롭 확률 옵션도 같은 비율로 더해져요. 같은 등급이라도 장비 Lv(=나온 층)이 높을수록 주 능력치는 층당 +12%, 추가 옵션 수치는 층당 +1.5% 좋아져요. 추가 옵션 수치는 등급 1당 +20%.</p>
+  <p class="sub">층이 1 오를 때마다 높은 등급 확률 +1%(100층에서 2배), 드롭 확률 옵션도 같은 비율로 증가. 같은 등급이라도 장비 Lv(=나온 층)이 높을수록 주 능력치는 층당 +12%, 추가 옵션 수치는 층당 +1.5% 상승. 추가 옵션 수치는 등급 1당 +20%.</p>
   <h2>부위와 주 능력치</h2><p>${SL.map(s=>`${s[1]}: ${STN[s[3]]} ×${s[4]}`).join(' · ')}<br><small>장비 Lv L의 기본값 = 공격 5 · HP 30 · 방어 3 × 1.12^(L−1) × 부위 배수 × 등급 배수 × (0.9~1.1)</small></p>
-  <h2>무기와 스킬</h2><p class="sub">무기마다 스킬이 하나 붙어 있고, 전투 중 재사용 시간이 차면 자동으로 나가요. 노말~전설은 무기군마다 스킬이 같고, 신화·불멸은 무기마다 고유 스킬이 있어요(이름이 같으면 스킬도 같음).
-   스킬 피해% = 기본값 × 등급 배수 × (1 + 0.5% × (장비 Lv−1)) × (1 + 5% × 강화 단계). 등급 배수: ${R.map(([n,c],r)=>`<span class="${c}">${n}</span> ×${RS[r]}`).join(' · ')}. 무기군마다 공격 간격이 다르고, 느린 무기일수록 공격력이 같은 비율로 높아요(무기 공격력 × 간격 배수). 공격 속도 옵션은 스킬 재사용 시간도 같은 비율로 줄여요. 스킬 공격도 치명타·보스 피해·처형·흡혈 옵션이 적용돼요.</p>
+  <h2>무기와 스킬</h2><p class="sub">무기마다 스킬이 하나 붙어 있고, 전투 중 재사용 시간이 차면 자동 발동. 노말~전설은 무기군마다 스킬이 같고, 신화·불멸은 무기마다 고유 스킬 보유(이름이 같으면 스킬도 같음).
+   스킬 피해% = 기본값 × 등급 배수 × (1 + 0.5% × (장비 Lv−1)) × (1 + 5% × 강화 단계). 등급 배수: ${R.map(([n,c],r)=>`<span class="${c}">${n}</span> ×${RS[r]}`).join(' · ')}. 무기군마다 공격 간격이 다르고, 느린 무기일수록 공격력이 같은 비율로 높음(무기 공격력 × 간격 배수). 공격 속도 옵션은 스킬 재사용 시간도 같은 비율로 감소. 스킬 공격도 치명타·보스 피해·처형·흡혈 옵션 적용.</p>
   <h3>무기군 스킬 (노말~전설)</h3><div class="scroll"><table><thead><tr><th>무기군</th><th class="num">공격 간격</th><th>스킬</th><th>효과 (노말 Lv 1 기준)</th></tr></thead><tbody>
    ${WT.map(w=>`<tr><td style="white-space:nowrap">${w[1]}</td><td class="num">${f2(1.6*w[3])}초</td><td style="white-space:nowrap"><b>${w[2].n}</b></td><td>${skDesc(w[2],1)}</td></tr>`).join('')}</tbody></table></div>
-  <h3>신화·불멸 무기 (고유 스킬)</h3><p class="sub">신화 이상 무기는 아래 전설·신화 속 무기 중 하나로 나와요. 효과는 신화 Lv 1 기준이에요.</p><div class="scroll"><table><thead><tr><th>무기</th><th>무기군</th><th>전승</th><th>고유 스킬</th><th>효과</th></tr></thead><tbody>
+  <h3>신화·불멸 무기 (고유 스킬)</h3><p class="sub">신화 이상 무기는 아래 전설·신화 속 무기 중 하나로 등장. 효과는 신화 Lv 1 기준.</p><div class="scroll"><table><thead><tr><th>무기</th><th>무기군</th><th>전승</th><th>고유 스킬</th><th>효과</th></tr></thead><tbody>
    ${MY.map(m=>`<tr><td class="r5" style="white-space:nowrap">${m[0]}</td><td style="white-space:nowrap">${WTM[m[1]][1]}</td><td><small>${m[2]}</small></td><td><b>${m[3].n}</b></td><td>${skDesc(m[3],RS[5])}</td></tr>`).join('')}</tbody></table></div>
-  <h2>추가 옵션</h2><p class="sub">무기·장갑은 공격 계열, 투구·갑옷은 방어 계열, 반지는 공격+유틸, 신발·목걸이는 방어+유틸 중에서 붙어요. 범위는 노말 Lv 1 기준이에요.</p>
+  <h2>추가 옵션</h2><p class="sub">무기·장갑은 공격 계열, 투구·갑옷은 방어 계열, 반지는 공격+유틸, 신발·목걸이는 방어+유틸 중에서 부여. 범위는 노말 Lv 1 기준.</p>
   <div class="scroll"><table><thead><tr><th>옵션</th><th>계열</th><th class="num">기본 범위</th><th class="num">상한</th><th>효과</th></tr></thead><tbody>
    ${AF.map(a=>`<tr><td><span class="af ${a[5]}">${a[1]}</span></td><td>${PN[a[5]]}</td><td class="num">${a[2]}–${a[3]}%</td><td class="num">${a[4]}%</td><td>${a[6]}</td></tr>`).join('')}</tbody></table></div>
-  <h2>몬스터 기믹</h2><p class="sub">정예 몬스터(12%)는 HP ×2.5, 공격 ×1.3에 기믹이 하나 더 붙고, 보상 3배, 장비 드롭 60%예요. 51층부터는 일반 몬스터에게도 기믹이 무작위로 하나 더 붙을 수 있어요(층이 오를수록 확률 증가). 보스는 내가 거는 상태이상을 50% 확률로 무시해요.</p>
+  <h2>몬스터 기믹</h2><p class="sub">정예 몬스터(12%)는 HP ×2.5, 공격 ×1.3에 기믹이 하나 더 붙고, 보상 3배, 장비 드롭 60%. 51층부터는 일반 몬스터에게도 기믹이 무작위로 하나 더 붙을 수 있음(층이 오를수록 확률 증가). 보스는 내가 거는 상태이상을 50% 확률로 무시.</p>
   <div class="scroll"><table><thead><tr><th>기믹</th><th>효과</th></tr></thead><tbody>${TRK.map(k=>`<tr><td><b>${TR[k][0]}</b></td><td>${TR[k][1]}</td></tr>`).join('')}</tbody></table></div>
   <h2>지역과 몬스터</h2><div class="scroll"><table><thead><tr><th>층</th><th>지역</th><th>몬스터 (기믹)</th><th>보스 (기믹)</th><th class="num">첫 층 HP</th><th class="num">공격</th></tr></thead><tbody>
    ${Z.map((z,i)=>`<tr><td>${i*10+1}–${i*10+10}</td><td>${z[0]}</td><td>${z[1].map(x=>`${x[0]} <small>(${x[1].map(t=>TR[t][0]).join(', ')})</small>`).join('<br>')}</td><td>${z[2][0]} <small>(${z[2][1].map(t=>TR[t][0]).join(', ')})</small></td><td class="num">${fmt(m1(i*10+1).hp)}</td><td class="num">${fmt(m1(i*10+1).atk)}</td></tr>`).join('')}</tbody></table></div>
   <p class="sub">일반 몬스터: HP 40 · 공격 8 · 방어 3 × 1.14^(층−1). 보스: HP ×10 · 공격 ×1.5 · 방어 ×1.3, 경험치·은화 ×10, 강화석 5개. 일반 층은 ${NEED}마리, 보스 층은 보스 1마리를 잡으면 돌파.</p>
   <h2>강화</h2><div class="scroll"><table><thead><tr><th>단계</th>${ENR.map((_,i)=>`<th class="num">+${i+1}</th>`).join('')}</tr></thead><tbody><tr><td>성공률</td>${ENR.map(p=>`<td class="num">${p}%</td>`).join('')}</tr><tr><td>강화석</td>${ENR.map((_,i)=>`<td class="num">${(i+1)*2}</td>`).join('')}</tr></tbody></table></div>
   <h2>성장</h2><p>레벨 L에서 다음 레벨까지 XP = 40 × 1.16^(L−1) + 20L. 레벨마다 HP +12 · 공격 +2 · 방어 +1. 기본 공격 간격 1.6초 × 무기군 배수, 치명타 5% · 150%. 모든 피해 = 공격² ÷ (공격 + 방어) × 0.9~1.1.</p>`}
-function settingsView(){return`<h1>저장 · 설정</h1><h2>자동 처리</h2><p>낮은 등급 장비는 가방에 넣지 않고 바로 처리해요. 가방이 가득 차면 새 장비는 자동으로 판매돼요.</p>
+function settingsView(){return`<h1>저장 · 설정</h1><h2>자동 처리</h2><p>낮은 등급 장비는 가방에 넣지 않고 바로 처리. 가방이 가득 차면 새 장비는 자동 판매.</p>
   <div class="ctl"><label>대상 <select data-auto>${[[-1,'끄기'],[0,'노말'],[1,'레어 이하'],[2,'에픽 이하']].map(([v,n])=>`<option value="${v}" ${st.auto===v?'selected':''}>${n}</option>`).join('')}</select></label>
   <label>방식 <select data-amode><option value="sell" ${st.autoMode==='sell'?'selected':''}>판매</option><option value="dis" ${st.autoMode==='dis'?'selected':''}>분해</option></select></label></div>
   <h2>화면</h2><div class="ctl"><label>색 <select data-color><option value="0" ${st.color?'':'selected'}>흑백 · 텍스트 위주 (기본)</option><option value="1" ${st.color?'selected':''}>컬러 (지역색 무대)</option></select></label></div>
-  <p class="sub">흑백 모드에서도 장비 등급 글자색은 그대로 보여요.</p>
-  <h2>저장</h2><p>10초마다 이 브라우저에 자동 저장돼요. 백업하거나 다른 기기로 옮길 때는 저장 코드를 쓰세요.</p>
+  <p class="sub">흑백 모드에서도 장비 등급 글자색은 그대로 표시.</p>
+  <h2>저장</h2><p>10초마다 이 브라우저에 자동 저장. 백업·기기 이동 시 저장 코드 사용.</p>
   <textarea id="exp" readonly></textarea><p><button class="btn" data-copy>저장 코드 복사</button> <span id="cmsg" class="sub"></span></p>
-  <textarea id="imp" placeholder="저장 코드를 붙여 넣으세요"></textarea><p><button class="btn g" data-imp>불러오기</button> <span id="imsg" class="sub"></span></p>
-  <h2>처음부터 다시</h2><button class="btn g" data-reset>${resetArm?'정말요? 한 번 더 누르면 초기화돼요':'진행 초기화'}</button>`}
+  <textarea id="imp" placeholder="저장 코드 붙여 넣기"></textarea><p><button class="btn g" data-imp>불러오기</button> <span id="imsg" class="sub"></span></p>
+  <h2>처음부터 다시</h2><button class="btn g" data-reset>${resetArm?'정말? 한 번 더 누르면 초기화':'진행 초기화'}</button>`}
 function achView(){const tot={};for(const id of st.ach)for(const[k,v] of ACM[id].b)tot[k]=(tot[k]||0)+v;
   return`<div class="head"><h1>업적</h1><span>${st.ach.length} / ${ACH.length} 달성</span></div><div class="bar xp" style="margin:8px 0 14px"><i style="width:${st.ach.length/ACH.length*100}%"></i></div>
-  <p>업적을 달성하면 보너스가 <b>영구히</b> 쌓여요. 환생해도 사라지지 않아요. 아직 달성하지 못한 업적은 목록에 보이지 않아요. 무엇을 하면 달성되는지 직접 찾아보세요.</p>
+  <p>업적을 달성하면 보너스가 <b>영구</b> 누적. 환생해도 유지. 미달성 업적은 목록에 표시 안 됨. 달성 조건은 직접 찾기.</p>
   <p class="sub">지금까지 받은 보너스: ${Object.keys(tot).length?bns(Object.entries(tot)):'없음'}</p>
   <div class="agrid">${ACH.filter(a=>AS.has(a.id)).sort((a,b)=>b.g-a.g).map(a=>`<div class="acard g${a.g}"><span class="abadge ${R[a.g][1]}">${ica(a.ic)}</span><span>${gtag(a.g)}<b class="${R[a.g][1]} gx${a.g}">${a.n}</b><small>${a.d}</small><small class="ab">${bns(a.b)}</small></span></div>`).join('')}</div>`}
 function titleView(){const t=st.title&&TTM[st.title];
   return`<div class="head"><h1>칭호</h1><span>${st.tit.length} / ${TTL.length} 획득</span></div>
-  <p>칭호와 업적에도 장비처럼 등급(노말~불멸)이 있어요. 등급이 높을수록 글자색과 효과가 화려해져요.<br>칭호는 한 번 얻으면 <b>영구히</b> 남고, 환생해도 유지돼요. 효과가 큰 대신 <b>하나만</b> 장착할 수 있어요. 장착한 칭호는 「나」 앞에 붙어요. 아직 얻지 못한 칭호는 목록에 보이지 않아요.</p>
+  <p>칭호와 업적에도 장비처럼 등급(노말~불멸) 존재. 등급이 높을수록 글자색과 효과가 화려함.<br>칭호는 한 번 얻으면 <b>영구</b> 보유, 환생해도 유지. 효과가 큰 대신 <b>하나만</b> 장착 가능. 장착한 칭호는 「나」 앞에 표시. 얻지 못한 칭호는 목록에 표시 안 됨.</p>
   <div class="card" style="margin:12px 0"><small>지금 이름</small><b style="font:26px 'Do Hyeon',sans-serif">${t?ttag(t)+' ':''}나</b><small>${t?R[t.g][0]+' · '+bns(t.b):'장착한 칭호 없음'}</small></div>
   <div class="agrid">${TTL.filter(x=>TS.has(x.id)).sort((a,b)=>b.g-a.g).map(x=>`<div class="acard tcard g${x.g}${st.title===x.id?' on':''}"><span class="abadge ${R[x.g][1]}">${ica(x.ic)}</span><span>${gtag(x.g)}<b>${tq(x)}</b><small>${x.d}</small><small class="ab">${bns(x.b)}</small>
     <button class="btn s${st.title===x.id?' g':''}" data-ttl="${st.title===x.id?'':x.id}">${st.title===x.id?'해제':'장착'}</button></span></div>`).join('')}</div>`}
 function petView(){const own=PETS.filter(p=>st.pets[p.id]).sort((a,b)=>b.g-a.g||a.n.localeCompare(b.n)),A=st.pet&&PTM[st.pet];
   return`<div class="head"><h1>펫</h1><span>${own.length} / ${PETS.length}종 · 소환 주화 <b>${st.coin}</b></span></div>
-  <p>정예 몬스터와 보스를 잡으면 가끔 <b>소환 주화</b>가 나와요. 주화로 펫을 뽑으면 <b>영구히</b> 함께해요(환생해도 유지). 펫은 한 마리만 데리고 다닐 수 있어요.<br><b>보유 효과</b>: 가진 펫은 데리고 다니지 않아도 역할에 맞는 작은 보너스를 줘요(등급·레벨이 높을수록 커짐).${Object.keys(petOwnTot()).length?` 지금 합계 · ${bns(Object.entries(petOwnTot()).map(([k,v])=>[k,+v.toFixed(2)]))}`:''}</p>
+  <p>정예 몬스터와 보스를 잡으면 가끔 <b>소환 주화</b> 드롭. 주화로 뽑은 펫은 <b>영구</b> 보유(환생해도 유지). 동행은 한 마리만 가능.<br><b>보유 효과</b>: 가진 펫은 데리고 다니지 않아도 역할에 맞는 작은 보너스 제공(등급·레벨이 높을수록 커짐).${Object.keys(petOwnTot()).length?` 지금 합계 · ${bns(Object.entries(petOwnTot()).map(([k,v])=>[k,+v.toFixed(2)]))}`:''}</p>
   <div class="gbox"><div class="ctl"><button class="btn" data-pull="1" ${st.coin<1?'disabled':''}>1회 뽑기 · 주화 1</button><button class="btn" data-pull="10" ${st.coin<10?'disabled':''}>10회 뽑기 · 주화 10</button></div>
    <small>10회 뽑기는 유니크 이상 1마리 보장 · 같은 펫이 또 나오면 Lv +1 (최대 ${PMAX}, Lv당 효과 +10%) · Lv ${PMAX}에서 또 나오면 강화석으로 바뀜</small>
    <div class="rates">${R.map(([n,c],g)=>`<span class="${c}">${n} ${PRATE[g]}%</span>`).join('')}</div></div>
-  <h2>함께하는 펫</h2>${A?petCard(A,true):'<p class="sub">아직 데리고 다니는 펫이 없어요.</p>'}
-  <h2>보유한 펫</h2>${own.length?`<div class="agrid">${own.map(p=>petCard(p)).join('')}</div>`:'<p class="sub">아직 펫이 없어요. 소환 주화를 모아 뽑아 보세요. 아직 만나지 못한 펫은 보이지 않아요.</p>'}`}
+  <h2>함께하는 펫</h2>${A?petCard(A,true):'<p class="sub">동행 중인 펫 없음</p>'}
+  <h2>보유한 펫</h2>${own.length?`<div class="agrid">${own.map(p=>petCard(p)).join('')}</div>`:'<p class="sub">보유 펫 없음. 소환 주화를 모아 뽑기. 만나지 못한 펫은 표시 안 됨.</p>'}`}
 function petCard(p,big){const lv=st.pets[p.id],on=st.pet===p.id;
   return`<div class="acard g${p.g}${on&&!big?' on':''}"><span class="pbadge ${R[p.g][1]}">${pic(p.id)}</span><span>${gtag(p.g)}<b class="${R[p.g][1]} gx${p.g}">${p.n}</b><small>${p.role} · Lv ${lv} / ${PMAX}</small>
    <small class="ab">${petDesc(p,pmul(p.id))}</small><small>보유 효과 · ${bns([pOwn(p)])}</small>${big?'':`<button class="btn s${on?' g':''}" data-pet="${on?'':p.id}">${on?'함께하는 중 · 해제':'데리고 다니기'}</button>`}</span></div>`}
@@ -951,7 +951,7 @@ let gT=[],gRes=null;
 const gClear=()=>{gT.forEach(clearTimeout);gT=[]};
 function showGacha(out){gClear();gRes=out;const best=out.reduce((a,o)=>o.p.g>a.p.g?o:a,out[0]),e=document.getElementById('gacha');e.className='show';
   if(best.p.g>=4){const g=best.p.g;
-    e.innerHTML=`<div class="gst g${g}" data-gskip><div class="rays"></div><div class="gorb">${ica('egg')}</div><p class="gmsg">${g>=6?'세계가 숨을 죽였어요…':g>=5?'전설 속 숨결이 깨어나요…':'무언가 깨어나고 있어요…'}</p></div>`;
+    e.innerHTML=`<div class="gst g${g}" data-gskip><div class="rays"></div><div class="gorb">${ica('egg')}</div><p class="gmsg">${g>=6?'세계가 숨을 죽였다…':g>=5?'전설 속 숨결이 깨어난다…':'무언가 깨어나는 중…'}</p></div>`;
     gT.push(setTimeout(()=>gReveal(best),g>=6?2600:g>=5?2100:1700))}
   else gGrid()}
 function gReveal(o){gClear();const e=document.getElementById('gacha'),p=o.p,g=p.g;
@@ -966,15 +966,15 @@ function gGrid(){gClear();const e=document.getElementById('gacha'),out=gRes;
 let rbArm=false;
 function rebirthView(){const can=st.cleared>=MAXF,n=Math.min(st.rb,RU.length);
   return`<div class="head"><h1>환생</h1><span>${st.rb}회 · 기억의 정수 <b>${st.ess}</b></span></div>
-  <p>100층을 돌파하면 1층부터 다시 시작하는 대신 <b>영구 보너스</b>를 얻어요. 환생할수록 탑에 규칙이 하나씩 쌓여 어려워지지만, 보상도 커져요.</p>
-  <div class="grid"><div class="card"><b>${ica('rebirth')} 환생 보너스 (영구)</b><small>환생 1회마다 쌓여요</small>
+  <p>100층을 돌파하면 1층부터 다시 시작하는 대신 <b>영구 보너스</b> 획득. 환생할수록 탑에 규칙이 하나씩 쌓여 어려워지지만, 보상도 증가.</p>
+  <div class="grid"><div class="card"><b>${ica('rebirth')} 환생 보너스 (영구)</b><small>환생 1회마다 누적</small>
     <span>공격력·HP·방어력 ×${f2(1+.2*st.rb)} <small>(회당 +20%)</small></span><span>경험치·은화 보상 ×${f2(1+.3*st.rb)} <small>(회당 +30%)</small></span><span>높은 등급 드롭 +${st.rb*10}% <small>(회당 +10%)</small></span></div>
    <div class="card"><b>${ica('floor')} 탑의 규칙</b><small>몬스터 능력치 ×${f2(1+.15*st.rb)} (회당 +15%)</small>${n?RU.slice(0,n).map(u=>`<span>· <b>${u[0]}</b> <small>${u[1]}</small></span>`).join(''):'<span class="sub">아직 없음</span>'}
     ${st.rb<RU.length?`<small>다음 환생: 「${RU[st.rb][0]}」 ${RU[st.rb][1]}</small>`:''}</div>
    <div class="card"><b>${ica('lock')} 유지되는 것</b><small>업적·칭호와 그 보너스 · 펫 · 무기 숙련 · 유물 · 거점과 영지 · 환생 횟수와 강화 · 기록 · 가방 크기 · 설정${st.up.her?' · 유산으로 지키는 장비':''}</small>
     <b>초기화되는 것</b><small>레벨 · 층 · 장비와 가방 속 장비 · 은화 · 강화석 · 물약</small></div></div>
-  <p style="margin-top:16px"><button class="btn" data-rebirth ${can?'':'disabled'}>${can?(rbArm?`정말요? 한 번 더 누르면 환생해요 (정수 +${essGain()})`:`환생하기 · 기억의 정수 +${essGain()}`):`100층을 돌파하면 환생할 수 있어요 (지금 ${st.cleared}층)`}</button></p>
-  <h2>기억의 정수로 영구 강화</h2><p class="sub">환생할 때 얻는 기억의 정수로 사요. 강화는 영구히 남아요. 정수 = 10 + 환생 횟수×5 + 레벨÷10.</p>
+  <p style="margin-top:16px"><button class="btn" data-rebirth ${can?'':'disabled'}>${can?(rbArm?`정말? 한 번 더 누르면 환생 (정수 +${essGain()})`:`환생하기 · 기억의 정수 +${essGain()}`):`100층 돌파 시 환생 가능 (지금 ${st.cleared}층)`}</button></p>
+  <h2>기억의 정수로 영구 강화</h2><p class="sub">환생할 때 얻는 기억의 정수로 구매. 강화는 영구 유지. 정수 = 10 + 환생 횟수×5 + 레벨÷10.</p>
   ${UP.map(([k,nm,key,per,mx,d])=>{const lv=st.up[k]||0,c=upCost(k);return`<div class="row"><span class="rowic">${ica(k==='her'?'enh':'level')}</span><span class="nm"><b>${nm}</b> <small>${lv} / ${mx}단계</small><br><small>${key?`${d} +${per}% / 단계 · 지금 +${lv*per}%`:d}</small></span>
    <button class="btn s" data-up="${k}" ${lv>=mx||st.ess<c?'disabled':''}>${lv>=mx?'최대':`강화 · 정수 ${c}`}</button></div>`}).join('')}`}
 const VIEWS={mast:masView,relic:relicView,base:baseView,pet:petView,ach:achView,title:titleView,rebirth:rebirthView,dungeon:dungeonView,char:charView,bag:bagView,shop:shopView,codex:codexView,settings:settingsView};
@@ -993,19 +993,19 @@ document.addEventListener('click',e=>{const t=e.target.closest('button')||e.targ
   if(d.tu){const f=+d.tu,c=tCost(f);if(terList().includes(f)&&tLv(f)<BMX&&st.gold>=c){baseTick(Date.now());st.gold-=c;st.ter[f]=tLv(f)+1;addLog(`영지 · <b>${zoneOf(f)[0]}</b> ${st.ter[f]}단계`)}chk();save();render();return}
   if('tc' in d){baseTick(Date.now());const[g,s2,c]=terCollect();addLog(`영지 수확 · 은화 +${fmt(g)} · 강화석 +${s2}${c?' · 주화 +'+c:''}`);chk();save();render();return}
   if(d.bm){bmBuy(+d.bm);chk();save();render();return}
-  if('bmr' in d){if(st.coin>=3){st.coin-=3;bmRefresh();addLog('암시장 품목을 바꿨어요.')}save();render();return}
+  if('bmr' in d){if(st.coin>=3){st.coin-=3;bmRefresh();addLog('암시장 품목 교체')}save();render();return}
   if(d.pull){const out=pullPets(+d.pull);if(out){addLog(`펫 뽑기 ${out.length}회: ${out.filter(o=>o.p.g>=3).map(o=>`<b class="${R[o.p.g][1]}">${o.p.n}</b>`).join(', ')||'평범한 결과'}`,Math.max(...out.map(o=>o.p.g)));chk();save();render();showGacha(out)}return}
   if('gskip' in d||'gnext' in d){if('gskip' in d&&gRes)gReveal(gRes.reduce((a,o)=>o.p.g>a.p.g?o:a,gRes[0]));else if(gRes&&gRes.length>1)gGrid();else{gClear();document.getElementById('gacha').className=''}return}
   if('gclose' in d){gClear();document.getElementById('gacha').className='';return}
-  if('pet' in d){st.pet=st.pets[d.pet]?d.pet:'';cb.pa=0;dirty();if(st.pet)addLog(`펫 <b class="${R[PTM[st.pet].g][1]}">${PTM[st.pet].n}</b>와 함께해요.`);save();render();return}
+  if('pet' in d){st.pet=st.pets[d.pet]?d.pet:'';cb.pa=0;dirty();if(st.pet)addLog(`펫 <b class="${R[PTM[st.pet].g][1]}">${PTM[st.pet].n}</b> 동행`);save();render();return}
   if('ttl' in d){st.title=TS.has(d.ttl)?d.ttl:'';dirty();if(st.title)addLog(`칭호 장착: <b>${tq(TTM[st.title])}</b>`);chk();save();render();return}
   if(d.up){const u=UPM[d.up],lv=st.up[d.up]||0,c=upCost(d.up);if(u&&lv<u[4]&&st.ess>=c){st.ess-=c;st.up[d.up]=lv+1;dirty();addLog(`환생 강화: ${u[1]} ${lv+1}단계`)}chk();save();render();return}
   if('rebirth' in d){if(!rbArm){rbArm=true}else{rbArm=false;rebirth();view='dungeon'}save();render();return}
   if(d.v){view=d.v;resetArm=false;rbArm=false;render();window.scrollTo(0,0);return}
-  if('fight' in d){st.fighting=!st.fighting;if(!st.fighting){cb.m=null;addLog('전투를 멈췄어요.')}else{cb.wait=400;addLog(`${st.floor}층 사냥을 시작했어요.`)}}
+  if('fight' in d){st.fighting=!st.fighting;if(!st.fighting){cb.m=null;addLog('전투 중지')}else{cb.wait=400;addLog(`${st.floor}층 사냥 시작`)}}
   else if(d.floor){st.floor=Math.max(1,Math.min(+d.floor,st.cleared+1,MAXF));cb.m=null;cb.wait=400}
   else if(d.eq){const it=take(d.eq);if(it){const old=st.eq[it.s];st.eq[it.s]=it;if(old)st.inv.push(old);dirty();addLog(`장착: ${ih(it)}`,0)}}
-  else if(d.uneq){if(st.inv.length>=st.bag){addLog('<span class="r5">가방이 가득 차서 해제할 수 없어요.</span>')}else{st.inv.push(st.eq[d.uneq]);delete st.eq[d.uneq];dirty()}}
+  else if(d.uneq){if(st.inv.length>=st.bag){addLog('<span class="r5">가방 가득 참 · 해제 불가</span>')}else{st.inv.push(st.eq[d.uneq]);delete st.eq[d.uneq];dirty()}}
   else if(d.sell){const it=take(d.sell);if(it){st.gold+=price(it);st.rec.gold+=price(it);st.rec.sold++}}
   else if(d.dis){const it=take(d.dis);if(it){st.stones+=dust(it);st.rec.dis++}}
   else if(d.bulk){const keep=[];let g=0,n=0;for(const it of st.inv)if(it.r<=+d.bulk){g+=price(it);n++}else keep.push(it);st.inv=keep;st.gold+=g;st.rec.gold+=g;st.rec.sold+=n;if(n)addLog(`장비 ${n}개 판매 · 은화 +${fmt(g)}`)}
@@ -1014,13 +1014,13 @@ document.addEventListener('click',e=>{const t=e.target.closest('button')||e.targ
   else if(d.rr){const it=Object.values(st.eq).concat(st.inv).find(x=>x.id===+d.rr),lk=lockSel[d.rr]??-1,g=rrCost(it,lk>=0);if(it&&st.gold>=g){st.gold-=g;reroll(it,lk);st.rec.rr++;if(lk>=0)lockSel[d.rr]=lk;dirty();addLog(`옵션 재설정: ${ih(it)} <small>· 은화 −${fmt(g)}</small>`)}}
   else if(d.pot){const n=+d.pot;if(st.gold>=potCost()*n){st.gold-=potCost()*n;st.pot+=n}}
   else if('bagup' in d){const c=bagCost();if(st.gold>=c){st.gold-=c;st.bag+=5}}
-  else if('copy' in d){const s=document.getElementById('exp').value;navigator.clipboard.writeText(s).then(()=>T('cmsg','복사했어요.'),()=>{document.getElementById('exp').select();T('cmsg','자동 복사가 막혔어요. 선택된 코드를 직접 복사해 주세요.')});return}
-  else if('imp' in d){try{st=clean(JSON.parse(decodeURIComponent(escape(atob(document.getElementById('imp').value.trim())))));st.last=Date.now();cb.m=null;syncS();dirty();addLog('저장 코드를 불러왔어요.')}catch(err){T('imsg','코드를 읽을 수 없어요. 전체를 복사했는지 확인해 주세요.');return}}
-  else if('reset' in d){if(!resetArm){resetArm=true}else{st=fresh();syncS();cb.m=null;dirty();resetArm=false;view='dungeon';addLog('탑의 1층에서 새로운 이야기가 시작됐어요.')}}
+  else if('copy' in d){const s=document.getElementById('exp').value;navigator.clipboard.writeText(s).then(()=>T('cmsg','복사 완료'),()=>{document.getElementById('exp').select();T('cmsg','자동 복사 차단됨 · 선택된 코드를 직접 복사')});return}
+  else if('imp' in d){try{st=clean(JSON.parse(decodeURIComponent(escape(atob(document.getElementById('imp').value.trim())))));st.last=Date.now();cb.m=null;syncS();dirty();addLog('저장 코드 불러옴')}catch(err){T('imsg','코드 읽기 실패 · 전체 복사 여부 확인');return}}
+  else if('reset' in d){if(!resetArm){resetArm=true}else{st=fresh();syncS();cb.m=null;dirty();resetArm=false;view='dungeon';addLog('탑의 1층에서 새로운 이야기 시작')}}
   else if('close' in d){document.getElementById('modal').classList.remove('show');return}
   chk();save();render()});
-if(!st.log.length)addLog('탑의 1층에 들어섰어요. 전투를 시작해 장비를 모으고 위층으로 올라가 보세요.');else hot=st.log.length;
-{const s0={ach:[],tt:[],un:[]};chk(s0);if(s0.un.length)addLog(`<b class="r4">열린 콘텐츠</b> · ${s0.un.join(', ')}`,4);if(s0.ach.length||s0.tt.length)addLog(`지금까지의 기록으로 업적 ${s0.ach.length}개 · 칭호 ${s0.tt.length}개를 얻었어요.`)}
+if(!st.log.length)addLog('탑의 1층 진입. 전투를 시작해 장비를 모으고 위층으로.');else hot=st.log.length;
+{const s0={ach:[],tt:[],un:[]};chk(s0);if(s0.un.length)addLog(`<b class="r4">열린 콘텐츠</b> · ${s0.un.join(', ')}`,4);if(s0.ach.length||s0.tt.length)addLog(`지금까지의 기록으로 업적 ${s0.ach.length}개 · 칭호 ${s0.tt.length}개 획득`)}
 render();tick();setInterval(tick,100);setInterval(save,10000);addEventListener('visibilitychange',save);addEventListener('pagehide',save);
 }
 </script></body></html>
