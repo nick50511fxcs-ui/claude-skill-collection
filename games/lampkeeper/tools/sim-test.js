@@ -15,13 +15,17 @@ for(const h of [2,4,8,12,12,12]){
   await p.click('[data-close]');if(await p.$('#fx.show'))await p.click('#fx');
   await online(p,60);console.log('  접속 1시간 뒤 최고 돌파',await p.evaluate(K=>JSON.parse(localStorage.getItem(K)||'{}').cleared,K));
   // 봇: 게임 안의 버튼 처리기를 그대로 눌러 플레이(가짜 버튼을 만들어 클릭). 결과 요약을 돌려받아 출력함
-  const act=await p.evaluate(()=>{const {st,stats,power,cmpW,cmpItem,gi,terList,isU,BF,bLv,bCost,tLv,tCost,BMX,PETS,rrCost,potCost}=window.__T;const C=(k,v='')=>{const b=document.createElement('button');b.dataset[k]=v;document.body.appendChild(b);b.click();b.remove()};
+  const act=await p.evaluate(()=>{const {st,stats,power,cmpW,cmpItem,gi,terList,isU,BF,bLv,bCost,tLv,tCost,BMX,PETS,rrCost,potCost,enhC,prC}=window.__T;const C=(k,v='')=>{const b=document.createElement('button');b.dataset[k]=v;document.body.appendChild(b);b.click();b.remove()};
     const A={eq:0,rr:0,rrG:0,base:0,ter:0,bm:0,pull:0,tc:0};
     const score=()=>{const S=stats(),P=power(S,st.eq.weapon),B=power(S,st.eq.weapon,1),w=cmpW();return(P.o**.6*P.d**.4)**(1-w)*(B.o**.6*B.d**.4)**w};
     // 1) 비교에서 「더 좋음」이 가장 큰 장비부터 장착
     for(let n=0;n<20;n++){let best=null,bt=.01;for(const it of st.inv){const t=cmpItem(it).t;if(t>=bt){bt=t;best=it}}if(!best)break;C('eq',best.id);A.eq++}
     // 2) 레어 이하 일괄 판매, 가능한 만큼 강화
-    C('bulk','1');for(let n=0;n<300;n++){const k=Object.keys(st.eq).find(k=>st.eq[k].en<10&&st.stones>=(st.eq[k].en+1)*2&&st.gold>=Math.round(20*(st.eq[k].en+1)*gi(st.eq[k].il)));if(!k)break;C('enh',k)}
+    C('bulk','1');
+    // 2-1) 등급 올리기: 은화의 50%까지, 비용이 싼 장착 장비부터
+    {const cap=st.gold*.5;let sp=0;for(let n=0;n<30;n++){const o=Object.values(st.eq).map(it=>[it,prC(it)]).filter(x=>x[1]).sort((a,b)=>a[1].g-b[1].g)[0];if(!o||sp+o[1].g>cap||st.gold<o[1].g||st.stones<o[1].s)break;sp+=o[1].g;C('pr',o[0].id);A.pr=(A.pr||0)+1}A.prG=Math.round(sp);document.getElementById('fx').className=''}
+    // 2-2) 강화(+20까지): 남은 은화의 60%까지
+    {const cap=st.gold*.6;let sp=0;for(let n=0;n<3000;n++){const k=Object.keys(st.eq).map(k=>[k,enhC(st.eq[k])]).filter(x=>x[1]&&st.stones>=x[1].s&&st.gold>=x[1].g&&sp+x[1].g<=cap).sort((a,b)=>a[1].g-b[1].g)[0];if(!k)break;sp+=k[1].g;C('enh',k[0])}A.enG=Math.round(sp)}
     // 3) 영지 수확, 거점·영지 키우기(은화의 40%까지, 싼 것부터)
     if(terList().length){C('tc');A.tc=1}
     if(isU('base')){const cap=st.gold*.4;let spent=0;for(let n=0;n<40;n++){const o=[...BF.map(b=>['bu',b[0],bLv(b[0])<BMX?bCost(b[0]):1/0]),...terList().map(f=>['tu',f,tLv(f)<BMX?tCost(f):1/0])].sort((a,b)=>a[2]-b[2])[0];
