@@ -393,13 +393,13 @@ const SPA=[['f_nowpn','secret','맨손의 기적','무기 없이 보스 처치',
  ['petL','paw','전설의 동료','전설 이상 펫 획득',()=>Object.keys(st.pets).some(k=>PTM[k].g>=4),['atkp',3]],['petM','paw','다 자란 동료','펫 하나를 Lv 10까지 키움',()=>Object.values(st.pets).some(v=>v>=PMAX),['hpp',3]],
  ['petA','paw','모든 생명의 친구','펫 모두 획득',()=>Object.keys(st.pets).length>=PETS.length,['atkp',8]],
  ['coin1','coin','반짝이는 주화','소환 주화 획득',()=>st.rec.coin>=1,['gf',2]],['pull100','egg','뽑기 중독','펫 뽑기 100번',()=>st.rec.pull>=100,['mf',3]],
- ['mas10','weapon','숙련자','무기군 하나를 숙련 10단계까지',()=>Object.values(st.mas).some(x=>masLv(x)>=10),['skd',5]],['mas20','weapon','무기의 달인','무기군 하나를 숙련 20단계까지',()=>Object.values(st.mas).some(x=>masLv(x)>=20),['atkp',5]],
- ['masA','weapon','모든 무기를 다루는 자','모든 무기군 숙련 5단계',()=>WT.every(w=>masLv(st.mas[w[0]]||0)>=5),['atkp',5]],
+ ['mas10','weapon','숙련자','무기군 하나를 초급 10까지',()=>Object.values(st.mas).some(x=>masLv(x)>=10),['skd',5]],['mas20','weapon','무기의 달인','무기군 하나를 중급 10까지',()=>Object.values(st.mas).some(x=>masLv(x)>=20),['atkp',5]],
+ ['masM','weapon','무기의 마스터','무기군 하나를 마스터까지',()=>Object.values(st.mas).some(x=>masLv(x)>=MMAX),['atkp',8]],['masA','weapon','모든 무기를 다루는 자','모든 무기군 초급 5',()=>WT.every(w=>masLv(st.mas[w[0]]||0)>=5),['atkp',5]],
  ['rel1','myth','유물 사냥꾼','유물 획득',()=>Object.keys(st.rel).length>=1,['mf',3]],['rel10','myth','유물 수집가','유물 10종 획득',()=>Object.keys(st.rel).length>=10,['bossd',5]],
  ['base1','floor','첫 삽','거점 시설 짓기',()=>BF.some(b=>bLv(b[0])>0),['gf',3]],['baseM','floor','탑 속의 성채','거점 시설 모두 10단계',()=>BF.every(b=>bLv(b[0])>=BMX),['hpp',8]],
  ['ter5','floor','영주','영지 5곳 보유',()=>terList().length>=5,['gf',5]],['bm1','coin','암거래','암시장에서 구매',()=>st.rec.bm>=1,['gf',2]]];
 // 업적 등급: 단계 위치로 정하고(첫 단계 노말 → 마지막 단계 신화), 아주 어려운 것은 불멸
-const AG6=['k5','cr4','sk4','top9','lv6','my3','gold3','mh3','off3','rb4','d4'],SPG={f_nowpn:3,f_lowhp:3,f_nopot:2,eq7:1,ep7:2,leg7:4,god3:5,w10:3,all10:5,ttl:0,ttl10:2,ttl30:4,bag100:2,up10:3,wt6eq:2,pet1:0,pet10:3,petL:4,petM:3,petA:6,coin1:0,pull100:3,mas10:3,mas20:5,masA:4,rel1:2,rel10:5,base1:0,baseM:5,ter5:3,bm1:1};
+const AG6=['k5','cr4','sk4','top9','lv6','my3','gold3','mh3','off3','rb4','d4'],SPG={f_nowpn:3,f_lowhp:3,f_nopot:2,eq7:1,ep7:2,leg7:4,god3:5,w10:3,all10:5,ttl:0,ttl10:2,ttl30:4,bag100:2,up10:3,wt6eq:2,pet1:0,pet10:3,petL:4,petM:3,petA:6,coin1:0,pull100:3,mas10:3,masM:6,mas20:5,masA:4,rel1:2,rel10:5,base1:0,baseM:5,ter5:3,bm1:1};
 const ACH=[];for(const[c,k,d,t] of AT)t.forEach(([n,nm,bk,bv],i)=>{const id=k+i;ACH.push({id,ic:c,n:nm,d:d.replace('{n}',k==='gold'||k==='mh'?kn(n):fmt(n)),ok:()=>rv(k)>=n,b:[[bk,bv]],
   g:AG6.includes(id)?6:t.length<2?0:Math.round(i/(t.length-1)*(t.length>=5?5:4))})});
 for(const[id,c,nm,d,ok,b] of SPA)ACH.push({id,ic:c,n:nm,d,ok,b:[b],g:SPG[id]||0});
@@ -521,11 +521,14 @@ function chkU(sum){for(const[k,f,n,ic,d] of UNL)if(st.rec.top>=f&&!st.unl.includ
 const nextU=()=>{const u=UNL.find(u=>st.rec.top<u[1]);return u?`다음 콘텐츠: <b>${u[1]}층 ${u[2]}</b>`:''};
 
 // --- 무기 숙련: 처치마다 숙련치(일반 1 · 정예 3 · 보스 10). L단계 누적 필요치 50·L·(L+1)
-const MMAX=20,mxp=L=>50*L*(L+1),masLv=x=>{let L=0;while(L<MMAX&&x>=mxp(L+1))L++;return L};
+// 숙련 등급: 초급 1~10 → 중급 1~10 → 고급 1~10 → 마스터 (단계 L = 1~31). L단계 누적 필요치 50·L·(L+1), 마스터는 75,000
+const MMAX=31,mxp=L=>L>30?75000:50*L*(L+1),masLv=x=>{let L=0;while(L<MMAX&&x>=mxp(L+1))L++;return L};
+const MRK=['초급','중급','고급'],mRank=L=>L<=0?'입문 전':L>=MMAX?'마스터':MRK[Math.floor((L-1)/10)]+' '+((L-1)%10+1),mRc=L=>L>=MMAX?'r6':L>20?'r4':L>10?'r2':'',masP=l=>l*(l>=MMAX?1.5:1);
 const MASB={sword:['atkp',.5],dual:['spd',.3],spear:['pen',.3],blade:['cdmg',1.5],axe:['bossd',1],dagger:['crit',.25],lbow:['exec',1],sbow:['multi',.25],staff:['skd',1],tome:['xpb',1],gaunt:['hpp',.5],hammer:['defp',.5]};
-const MMS=[[5,'공격 속도 +5%'],[10,'무기 스킬이 20% 확률로 한 번 더 발동'],[15,'스킬 재사용 대기 −15%'],[20,'치명타 피해 +30%']];
+const MMS=[[10,'공격 속도 +5%'],[20,'무기 스킬이 20% 확률로 한 번 더 발동'],[30,'스킬 재사용 대기 −15%'],[31,'치명타 피해 +30% · 그 무기군 영구 보너스 1.5배']];
 function masGain(m,sum){const w=st.eq.weapon&&st.eq.weapon.w;if(!w||!isU('mast'))return;const o=st.mas[w]||0,n=o+(m.b?10:m.el?3:1),a=masLv(o),b=masLv(n);st.mas[w]=n;
-  if(b>a){dirty();if(!sum){const ms=MMS.find(x=>x[0]===b);toast('weapon','무기 숙련 '+b+'단계',WTM[w][1]);addLog(`<b>${WTM[w][1]} 숙련 ${b}단계!</b> <small>· ${ms?'장착 시 '+ms[1]:'장착 시 스킬 피해 +3%'}</small>`,b%5?0:3)}}}
+  if(b>a){dirty();if(!sum){const ms=MMS.find(x=>x[0]===b),up=b===MMAX||b%10===1&&b>1;toast('weapon',up?'숙련 등급 상승!':'무기 숙련',`${WTM[w][1]} <span class="${mRc(b)}">${mRank(b)}</span>`);
+   addLog(`<b>${WTM[w][1]} 숙련 <span class="${mRc(b)}">${mRank(b)}</span>${up?' 달성!':''}</b> <small>· ${ms?'장착 시 '+ms[1]:'장착 시 스킬 피해 +2%'}</small>`,b===MMAX?6:up?4:ms?3:0)}}}
 
 // --- 유물: 보스(가끔 정예)가 떨어뜨림. 영구 보관, 슬롯에 낀 것만 효과. 중복은 Lv +1(Lv당 +25%)
 const RLS=[['hrt','거인의 심장',1,[['hpp',15]]],['whet','숫돌 조각',1,[['atkp',8]]],['lckc','행운의 동전',1,[['gf',25],['mf',8]]],
@@ -585,12 +588,12 @@ function petOwnTot(){const t={};for(const p of PETS)if(st.pets[p.id]){const[k,v]
 
 // --- 화면
 function masView(){const w=st.eq.weapon&&st.eq.weapon.w,L=w?masLv(st.mas[w]||0):0;
-  return`<div class="head"><h1>무기 숙련</h1><span>${w?`장착 무기군 <b>${WTM[w][1]}</b> · ${L}단계`:'무기를 장착하세요'}</span></div>
-  <p>무기를 끼고 몬스터를 잡으면 그 무기군의 숙련도가 올라요(일반 1 · 정예 3 · 보스 10). 숙련은 <b>영구</b>히 남아요(환생해도 유지).</p>
-  <div class="grid"><div class="card"><b>단계마다 영구 보너스</b><small>무기군마다 다른 능력치가 오르고, 장착하지 않아도 항상 적용돼요.</small></div>
-   <div class="card"><b>장착한 무기군 추가 효과</b><small>단계당 스킬 피해 +3%${w?` · 지금 +${3*L}%`:''}</small>${MMS.map(([l,t])=>`<span class="${L>=l?'':'sub'}">${L>=l?'✓':'·'} ${l}단계 · ${t}</span>`).join('')}</div></div>
+  return`<div class="head"><h1>무기 숙련</h1><span>${w?`장착 무기군 <b>${WTM[w][1]}</b> · <b class="${mRc(L)}">${mRank(L)}</b>`:'무기를 장착하세요'}</span></div>
+  <p>무기를 끼고 몬스터를 잡으면 그 무기군의 숙련도가 올라요(일반 1 · 정예 3 · 보스 10). 숙련은 <b>영구</b>히 남아요(환생해도 유지).<br><small>등급은 <b>초급 1~10 → 중급 1~10 → 고급 1~10 → 마스터</b> 순서로 올라요.</small></p>
+  <div class="grid"><div class="card"><b>단계마다 영구 보너스</b><small>무기군마다 다른 능력치가 오르고, 장착하지 않아도 항상 적용돼요. 마스터가 되면 1.5배가 돼요.</small></div>
+   <div class="card"><b>장착한 무기군 추가 효과</b><small>단계당 스킬 피해 +2%${w?` · 지금 +${2*L}%`:''}</small>${MMS.map(([l,t])=>`<span class="${L>=l?'':'sub'}">${L>=l?'✓':'·'} ${mRank(l)} · ${t}</span>`).join('')}</div></div>
   <div style="margin-top:12px">${WT.map(([k,n])=>{const x=st.mas[k]||0,l=masLv(x),[bk,bv]=MASB[k],nx=l<MMAX?mxp(l+1):0,pv=l<MMAX?(x-mxp(l))/(nx-mxp(l))*100:100;
-   return`<div class="row${k===w?' on':''}"><span class="rowic">${ic('weapon')}</span><span class="nm"><b>${n}</b> <small>${l} / ${MMAX}단계 · ${l<MMAX?`${fmt(x)} / ${fmt(nx)}`:'최대'}${k===w?' · 장착 중':''}</small><div class="bar t"><i style="width:${pv}%"></i></div><small>영구 보너스 · ${BN(bk)} +${f2(bv*l)}% <span class="sub">(단계당 +${bv}%)</span></small></span></div>`}).join('')}</div>`}
+   return`<div class="row${k===w?' on':''}"><span class="rowic">${ic('weapon')}</span><span class="nm"><b>${n}</b> <small><b class="${mRc(l)}">${mRank(l)}</b> · ${l<MMAX?`${fmt(x)} / ${fmt(nx)}`:'최대'}${k===w?' · 장착 중':''}</small><div class="bar t"><i style="width:${pv}%"></i></div><small>영구 보너스 · ${BN(bk)} +${f2(bv*masP(l))}% <span class="sub">(단계당 +${bv}%${l>=MMAX?' · 마스터 1.5배':''})</span></small></span></div>`}).join('')}</div>`}
 function relicView(){const n=rlSlots(),own=RLS.filter(r=>st.rel[r.id]).sort((a,b)=>b.g-a.g||a.n.localeCompare(b.n));
   return`<div class="head"><h1>유물</h1><span>${own.length} / ${RLS.length}종 · 슬롯 ${st.rq.length} / ${n}</span></div>
   <p>보스를 잡으면 가끔 <b>유물</b>이 나와요(높은 층일수록 잘 나와요). 유물은 <b>영구</b>히 보관돼요(환생해도 유지). 슬롯에 끼운 유물만 효과가 있어요.<br>
@@ -675,8 +678,8 @@ function stats(){if(SC)return SC;const s={hp:100+12*(st.lv-1),atk:6+2*(st.lv-1),
   for(const id of st.ach)for(const[a,v] of ACM[id].b)s[a]+=v;if(st.title)for(const[a,v] of TTM[st.title].b)s[a]+=v;
   s.coinp=0;if(st.pet){const P=PTM[st.pet],m=pmul(st.pet);for(const[a,v] of P.b)s[a]+=v*m}
   for(const p of PETS)if(st.pets[p.id]){const[a,v]=pOwn(p);s[a]+=v}
-  s.sk2=0;s.skcd=0;for(const k in st.mas){const l=masLv(st.mas[k]);if(l&&MASB[k])s[MASB[k][0]]+=MASB[k][1]*l}
-  {const w=st.eq.weapon&&st.eq.weapon.w,l=w?masLv(st.mas[w]||0):0;s.skd+=3*l;if(l>=5)s.spd+=5;if(l>=10)s.sk2+=20;if(l>=15)s.skcd+=15;if(l>=20)s.cdmg+=30}
+  s.sk2=0;s.skcd=0;for(const k in st.mas){const l=masLv(st.mas[k]);if(l&&MASB[k])s[MASB[k][0]]+=MASB[k][1]*masP(l)}
+  {const w=st.eq.weapon&&st.eq.weapon.w,l=w?masLv(st.mas[w]||0):0;s.skd+=2*l;if(l>=10)s.spd+=5;if(l>=20)s.sk2+=20;if(l>=30)s.skcd+=15;if(l>=31)s.cdmg+=30}
   for(const id of st.rq){const R1=RLM[id],m=rlm(id);for(const[a,v] of R1.b)s[a]+=v*m}
   for(const k in st.up){const u=UPM[k];if(u[2])s[u[2]]+=u[3]*st.up[k]}
   const rbm=1+.2*st.rb;s.atk*=(1+s.atkp/100)*rbm;s.def*=(1+s.defp/100)*rbm;s.hp=Math.round(s.hp*(1+s.hpp/100)*rbm);for(const a of AF)s[a[0]]=Math.min(a[4],s[a[0]]);
@@ -817,7 +820,7 @@ function upd(){const S=stats();W('php',st.hp/S.hp*100);W('php2',st.hp/S.hp*100);
   const a=document.getElementById('pst'),b=document.getElementById('mst');if(a)a.innerHTML=sc(cb.ps)+Object.entries(cb.bf).map(([k,v])=>`<span class="chip b">${BFN[k]} +${v.v}%</span>`).join('');if(b)b.innerHTML=sc(cb.ms)}
 function navBtn(v,l,x=''){return`<button class="nb${view===v?' on':''}" data-v="${v}"><span>${l}${v==='dungeon'&&st.fighting?'<i class="dot" aria-label="전투 중"></i>':''}</span><small>${x}</small></button>`}
 function renderNav(){document.getElementById('nav').innerHTML=`<div class="brand"><svg width="30" height="38" viewBox="0 0 30 38" aria-hidden="true"><path d="M15 2l5 7H10z" fill="#ffb547"/><rect x="9" y="9" width="12" height="27" fill="#3a3631" stroke="#8d877c" stroke-width="2"/><rect x="13" y="13" width="4" height="5" rx="2" fill="#ffb547"/><rect x="13" y="22" width="4" height="5" rx="2" fill="#fff4d6"/><rect x="4" y="34" width="22" height="3" rx="1.5" fill="#8d877c"/></svg><b>무한의<br>탑</b></div>
- ${navBtn('dungeon','던전',st.floor+'층')}${navBtn('char','캐릭터','Lv '+st.lv)}${navBtn('bag','가방',st.inv.length+'/'+st.bag)}${navBtn('pet','펫','주화 '+st.coin)}${isU('mast')?navBtn('mast','숙련',st.eq.weapon?WTM[st.eq.weapon.w][1]+' '+masLv(st.mas[st.eq.weapon.w]||0):''):''}${isU('relic')?navBtn('relic','유물',st.rq.length+'/'+rlSlots()):''}${isU('base')?navBtn('base','거점',terList().length?'영지 '+terList().length:''):''}${navBtn('ach','업적',st.ach.length+'/'+ACH.length)}${navBtn('title','칭호',st.tit.length+'/'+TTL.length)}${navBtn('rebirth','환생',st.rb?st.rb+'회':st.cleared>=MAXF?'가능':'')}${navBtn('shop','상점')}${navBtn('codex','도감·밸런스')}${navBtn('settings','저장·설정')}`}
+ ${navBtn('dungeon','던전',st.floor+'층')}${navBtn('char','캐릭터','Lv '+st.lv)}${navBtn('bag','가방',st.inv.length+'/'+st.bag)}${navBtn('pet','펫','주화 '+st.coin)}${isU('mast')?navBtn('mast','숙련',st.eq.weapon?WTM[st.eq.weapon.w][1]+' '+mRank(masLv(st.mas[st.eq.weapon.w]||0)):''):''}${isU('relic')?navBtn('relic','유물',st.rq.length+'/'+rlSlots()):''}${isU('base')?navBtn('base','거점',terList().length?'영지 '+terList().length:''):''}${navBtn('ach','업적',st.ach.length+'/'+ACH.length)}${navBtn('title','칭호',st.tit.length+'/'+TTL.length)}${navBtn('rebirth','환생',st.rb?st.rb+'회':st.cleared>=MAXF?'가능':'')}${navBtn('shop','상점')}${navBtn('codex','도감·밸런스')}${navBtn('settings','저장·설정')}`}
 function topBar(){const S=stats();return`<div class="top"><span><b>Lv ${st.lv}</b></span><span class="grow"><small>XP ${fmt(st.xp)} / ${fmt(need(st.lv))}</small><div class="bar xp"><i style="width:${st.xp/need(st.lv)*100}%"></i></div></span>
  <span class="grow"><small id="phpt2"></small><div class="bar hp"><i id="php2"></i></div></span><span>은화 <b>${fmt(st.gold)}</b></span><span>강화석 <b>${fmt(st.stones)}</b></span><span>물약 <b>${st.pot}</b></span><span>주화 <b>${st.coin}</b></span></div>`}
 function dungeonView(){
