@@ -23,4 +23,8 @@ await A.click('[data-cresume]');await A.waitForTimeout(1500);console.log('B 멈�
 const k='data/users/u123/game',o=JSON.parse(store[k].s);o.last=Date.now()-3*3600e3;o.fighting=true;store[k]={...store[k],s:JSON.stringify(o),b:0};
 const C=await dev('C',{lv:5,cleared:2,floor:2,fighting:false,last:Date.now()-30*86400e3,log:[]});await C.waitForTimeout(1500);
 console.log('C',await info(C),'방치 창:',await C.$eval('#modal',e=>e.classList.contains('show')?e.innerText.replace(/\n+/g,' | ').slice(0,120):'없음'));
+// 빈 새 기기를 먼저 열어 빈 저장이 올라간 뒤, 진행이 있는 기기를 열면 진행이 지켜져야 함
+for(const k in store)delete store[k];
+const N=await dev('N',null);const M=await dev('M',{lv:60,cleared:30,floor:30,gold:999,last:Date.now()-60000,rec:{k:5000},log:[]});
+console.log('빈 기기 먼저 → 진행 기기 M',await info(M),'클라우드 Lv',JSON.parse(store['data/users/u123/game'].s).lv);
 console.log('쓰기 횟수',writes,'errors',errs);await b.close()})();

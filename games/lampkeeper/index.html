@@ -1081,7 +1081,7 @@ if(!st.log.length)addLog('탑의 1층 진입. 전투를 시작해 장비를 모�
 {const s0={ach:[],tt:[],un:[]};chk(s0);if(s0.un.length)addLog(`<b class="r4">열린 콘텐츠</b> · ${s0.un.join(', ')}`,4);if(s0.ach.length||s0.tt.length)addLog(`지금까지의 기록으로 업적 ${s0.ach.length}개 · 칭호 ${s0.tt.length}개 획득`)}
 // ===== 클라우드 저장: claude.ai 계정마다 개인 저장(db의 data/users/<계정 id>/game, 본인만 읽고 씀) =====
 // 어느 기기든 같은 계정으로 열면 이어서 진행. 저장 시각(last)이 남아 있어서 자리 비운 시간만큼 방치 보상도 들어옴.
-// 시작할 때: 이 브라우저에 저장이 없거나 클라우드 쪽이 더 최근이면 클라우드를 불러옴, 아니면 이 브라우저 것을 올림.
+// 시작할 때: 이 브라우저에 저장이 없거나, 클라우드 쪽이 더 최근이고 누적 처치도 같거나 많으면 클라우드를 불러옴, 아니면 이 브라우저 것을 올림.
 // 두 기기에서 동시에 열면 나중에 연 쪽이 이어 가고 먼저 연 쪽은 멈춤(덮어쓰기 방지). 1분마다 + 창을 숨길 때 업로드.
 const hadLocal=(()=>{try{return!!localStorage.getItem(KEY)}catch(e){return false}})(),bootLast=st.last,SID=Math.random().toString(36).slice(2);
 let cref=null,cst='wait',cT=0,cBoot=Date.now(),cBusy=false;
@@ -1101,7 +1101,7 @@ async function cloudResume(){if(!cref)return;try{const sn=await cref.get(),x=sn.
   const tm=setTimeout(()=>{if(cst==='wait'){cst='err';ev=true}},10000);
   try{const db=await C.use('db'),U=db&&await C.use('user'),id=U&&await U.id();if(!db||!id){clearTimeout(tm);cst='off';ev=true;return}
     cref=db.collection('data/users/'+id).doc('game');const sn=await cref.get();clearTimeout(tm);const x=sn.exists&&sn.data();
-    if(x&&typeof x.s==='string'){let cl=null;try{cl=JSON.parse(x.s)}catch(e){}if(cl&&(!hadLocal||(+cl.last||0)>bootLast+2000))cloudAdopt(x)}
+    if(x&&typeof x.s==='string'){let cl=null;try{cl=JSON.parse(x.s)}catch(e){}if(cl&&(!hadLocal||(+cl.last||0)>bootLast+2000&&(+(cl.rec&&cl.rec.k)||0)>=st.rec.k))cloudAdopt(x)}   // 진행(누적 처치)이 이 브라우저보다 적은 클라우드 저장은 안 불러옴
     cst='on';await cloudPush();
     cref.onSnapshot(s2=>{const y=s2.exists&&s2.data();if(!y||y.sid===SID||cPaused)return;if((+y.b||0)>cBoot)cloudPause()},()=>{cst='err';ev=true});
     setInterval(cloudPush,60000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')cloudPush()});addEventListener('pagehide',cloudPush);
