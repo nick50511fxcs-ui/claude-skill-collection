@@ -68,6 +68,17 @@ textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,monospace;padding
 #fx.on{animation:fxbg .5s ease-out both}#fx.on.g6 .fxn{animation:fxn 1.4s cubic-bezier(.2,.8,.2,1) .25s both,fxp 2.4s ease-in-out 1.7s infinite}
 @keyframes fxa{from{opacity:0;transform:translateY(8px)}}@keyframes fxw{from{transform:scaleX(0)}}@keyframes fxbg{from{background:rgba(255,255,255,.95)}}
 @keyframes fxn{from{opacity:0;letter-spacing:.6em;filter:blur(6px)}}@keyframes fxp{50%{opacity:.75}}
+.ic{width:22px;height:22px;flex:none;vertical-align:-5px}.ic.sm{width:16px;height:16px;vertical-align:-3px;margin-right:3px;color:var(--sub)}
+.doll{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:640px;margin:8px 0 6px;position:relative}
+.doll:before{content:"";position:absolute;left:33.3%;right:33.3%;top:4%;bottom:4%;border:1px dashed #cfcfcf;border-radius:60px 60px 12px 12px;z-index:-1}
+.slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:118px;padding:10px 8px;border:1px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);text-decoration:none;text-align:center;font-size:13px;line-height:1.3}
+.slot .ic{width:34px;height:34px}.slot.empty{border-style:dashed;border-color:#aaa;color:#999}.slot:hover{background:#f3f3f3}.slot .sl{font-size:12px;color:var(--sub);letter-spacing:.08em}
+.slot .in{font-weight:700;word-break:keep-all}.sp{visibility:hidden}
+.eqrow{scroll-margin-top:12px}.eqrow:target{background:#f1f1f1}.rowic{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:8px;flex:none;background:#fff}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.tab{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:20px;background:#fff;color:var(--ink);font-size:14px}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}.tab .ic{width:18px;height:18px}
+.sh{display:flex;align-items:center;gap:8px;margin:26px 0 4px;padding-bottom:6px;border-bottom:2px solid var(--ink)}.sh small{font-family:"Noto Sans KR",sans-serif;font-size:13px;color:var(--sub)}
+@media(max-width:640px){.slot{min-height:96px;font-size:12px}.slot .ic{width:28px;height:28px}}
 @keyframes flash{from{background:#fff1c9}to{background:transparent}}@keyframes pulse{50%{opacity:.35}}
 @media(prefers-reduced-motion:reduce){aside li.hot,.dot,#fx.on,#fx.on *{animation:none!important}}
 /* 흑백·텍스트 위주 (기본). 장비 등급 글자색만 남김. 설정에서 컬러로 바꿀 수 있음 */
@@ -231,7 +242,16 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const dirty=()=>{SC=null};
 const mainVal=it=>it.mv*(1+.1*it.en)*(it.w?WTM[it.w][3]:1);
 const iname=it=>`${it.u||PRE[Math.min(9,Math.floor((it.il-1)/10))]+' '+(it.w?WTM[it.w][1]:SLM[it.s][2])}${it.en?' +'+it.en:''}`;
-const ih=it=>`<span class="${R[it.r][1]}">${it.r?'['+R[it.r][0]+'] ':''}${iname(it)}</span> <small>Lv ${it.il}</small>`;
+// 부위 아이콘 (흑백 선 그림, 24×24)
+const ICP={weapon:'<path d="M19.5 4.5 9 15"/><path d="M14.5 4H20v5.5"/><path d="m6 12 6 6"/><path d="m7.5 16.5-3.5 3.5"/>',
+ helm:'<path d="M5 19v-6a7 7 0 0 1 14 0v6z"/><path d="M5 13h14"/><path d="M12 13v6"/><path d="M12 4V2"/>',
+ armor:'<path d="M9 3 4 6l1.5 5L8 10v10h8V10l2.5 1L20 6l-5-3c-.5 1.5-1.5 2.5-3 2.5S9.5 4.5 9 3z"/><path d="M8 14h8"/>',
+ gloves:'<path d="M7 21v-6l-2.5-3.5a1.3 1.3 0 0 1 2-1.6L8 12V5.5a1.3 1.3 0 0 1 2.6 0V11V4.3a1.3 1.3 0 0 1 2.6 0V11V5.3a1.3 1.3 0 0 1 2.6 0V12V7.5a1.3 1.3 0 0 1 2.6 0V15c0 3.5-2.5 6-6 6z"/><path d="M7 18h10.5"/>',
+ boots:'<path d="M7 3h6v8.5l5.5 2.5c1 .5 1.5 1.3 1.5 2.3V19H5v-5.5L7 11z"/><path d="M5 16h15"/><path d="M7 7h6"/>',
+ ring:'<circle cx="12" cy="15" r="6"/><path d="M12 9 9.5 6 12 3l2.5 3z"/>',
+ amulet:'<path d="M5 3c0 5.5 3 8.5 7 8.5s7-3 7-8.5"/><path d="M12 11.5 15 16l-3 5-3-5z"/>'};
+const ic=(k,c='ic')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[k]}</svg>`;
+const ih=(it,noi)=>`${noi?'':ic(it.s,'ic sm')}<span class="${R[it.r][1]}">${it.r?'['+R[it.r][0]+'] ':''}${iname(it)}</span> <small>Lv ${it.il}</small>`;
 const afv=(k,v)=>k==='regen'?`${f2(v)}%/초`:`${f1(v)}%`;
 const iline=it=>`<div class="afs"><span class="af m">${STN[SLM[it.s][3]]} ${fmt(mainVal(it))}</span>${it.af.map(([k,v])=>`<span class="af ${AFM[k][5]}" title="${AFM[k][6]}">${AFM[k][1]} +${afv(k,v)}</span>`).join('')}</div>${skLine(it)}`;
 const skLine=it=>{const sk=itemSk(it);return sk?`<div class="skl"><b>${it.u?'고유 스킬':'스킬'} · ${sk.n}</b> <small>${WTM[it.w][1]} · 공격 간격 ${f2(1.6*WTM[it.w][3])}초${it.u?' · '+MYM[it.u][2]:''}</small><br>${skDesc(sk,skM(it))}</div>`:''};
@@ -373,11 +393,16 @@ function charView(){const S=stats();const card=(n,v,t='')=>`<div class="card" ti
   const grp=p=>AF.filter(x=>x[5]===p).map(x=>card(x[1],x[0]==='regen'?f2(S.regen)+'%/초':f1(S[x[0]])+'%'+(S[x[0]]>=x[4]?' (상한)':''),x[6])).join('');
   const gs='style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))"';
   const rows=[['최대 HP',fmt(S.hp)],['공격력',fmt(S.atk)],['방어력',fmt(S.def)],['공격 간격',(S.int/1000).toFixed(2)+'초']];
-  return`<div class="head"><h1>캐릭터</h1><span>Lv ${st.lv} · 처치 ${fmt(st.kills)}</span></div><h2>기본</h2><div class="grid" ${gs}>${rows.map(([a,b])=>card(a,b)).join('')}</div><h2>공격 옵션</h2><div class="grid" ${gs}>${grp('o')}</div>
+  const cell=k=>{if(!k)return'<span class="sp"></span>';const it=st.eq[k],n=SLM[k][1];
+    return it?`<a class="slot" href="#eq-${k}" title="${n}">${ic(k)}<span class="sl">${n}</span><span class="in ${R[it.r][1]}">${iname(it)}</span><small>${STN[SLM[k][3]]} ${fmt(mainVal(it))}</small></a>`
+     :`<a class="slot empty" href="#eq-${k}" title="${n}">${ic(k)}<span class="sl">${n}</span><small>비어 있음</small></a>`};
+  return`<div class="head"><h1>캐릭터</h1><span>Lv ${st.lv} · 처치 ${fmt(st.kills)}</span></div>
+  <h2>장착 장비</h2><div class="doll">${['ring','helm','amulet','weapon','armor','gloves',null,'boots',null].map(cell).join('')}</div>
+  <p class="sub">칸을 누르면 아래 상세(강화·옵션 재설정)로 이동해요.</p><h2>기본</h2><div class="grid" ${gs}>${rows.map(([a,b])=>card(a,b)).join('')}</div><h2>공격 옵션</h2><div class="grid" ${gs}>${grp('o')}</div>
   <h2>방어 옵션</h2><div class="grid" ${gs}>${grp('d')}</div><h2>기타</h2><div class="grid" ${gs}>${grp('u')}</div>
-  <h2>장착 장비</h2>${SL.map(([k,n])=>{const it=st.eq[k];if(!it)return`<div class="row"><span class="nm"><small>${n}</small><br><span class="sub">비어 있음</span></span></div>`;
+  <h2>장착 장비 상세</h2>${SL.map(([k,n])=>{const it=st.eq[k];if(!it)return`<div class="row eqrow" id="eq-${k}"><span class="rowic">${ic(k)}</span><span class="nm"><small>${n}</small><br><span class="sub">비어 있음 · 가방에서 장착하세요</span></span></div>`;
    const c=it.en<10?{p:ENR[it.en],s:(it.en+1)*2,g:Math.round(20*(it.en+1)*gi(it.il))}:null;
-   return`<div class="row"><span class="nm"><small>${n}</small><br>${ih(it)}${iline(it)}</span>
+   return`<div class="row eqrow" id="eq-${k}"><span class="rowic">${ic(k)}</span><span class="nm"><small>${n}</small><br>${ih(it,1)}${iline(it)}</span>
    ${c?`<button class="btn s" data-enh="${k}" ${st.stones<c.s||st.gold<c.g?'disabled':''}>강화 +${it.en+1} · ${c.p}% <small style="color:inherit">(강화석 ${c.s}, 은화 ${fmt(c.g)})</small></button>`:'<small>최대 강화</small>'}
    <button class="btn s g" data-uneq="${k}">해제</button>
    ${rrUI(it)}</div>`}).join('')}
@@ -385,14 +410,18 @@ function charView(){const S=stats();const card=(n,v,t='')=>`<div class="card" ti
 function rrUI(it){if(!it.af.length)return'';const lk=lockSel[it.id]??-1,g=rrCost(it,lk>=0);
   return`<span class="ctl"><label><small>고정</small> <select data-lock="${it.id}"><option value="-1">없음</option>${it.af.map(([a],i)=>`<option value="${i}" ${i===lk?'selected':''}>${AFM[a][1]}</option>`).join('')}</select></label>
    <button class="btn s" data-rr="${it.id}" ${st.gold<g?'disabled':''}>옵션 재설정 · 은화 ${fmt(g)}</button></span>`}
-function bagView(){let list=st.inv.slice().sort((a,b)=>b.r-a.r||b.il-a.il);if(slotF!=='all')list=list.filter(i=>i.s===slotF);
+function bagView(){const cnt=k=>st.inv.filter(i=>i.s===k).length;
+  const tab=(k,label,n)=>`<button class="tab${slotF===k?' on':''}" data-sf="${k}">${k==='all'?'':ic(k)}${label} <small>${n}</small></button>`;
+  const groups=SL.filter(s=>slotF==='all'||s[0]===slotF).map(([k,n])=>{const list=st.inv.filter(i=>i.s===k).sort((a,b)=>b.r-a.r||b.il-a.il),cur=st.eq[k];
+    if(!list.length&&slotF==='all')return'';
+    return`<h3 class="sh">${ic(k)}${n} <small>${list.length}개 · 장착 중: ${cur?ih(cur):'없음'}</small></h3>${list.length?list.map(bagRow).join(''):'<p class="sub">이 부위 장비가 없어요.</p>'}`}).join('');
   return`<div class="head"><h1>가방</h1><span>${st.inv.length} / ${st.bag}칸</span></div>
-  <div class="ctl" style="margin:10px 0"><label>부위 <select data-slotf><option value="all">전체</option>${SL.map(s=>`<option value="${s[0]}" ${slotF===s[0]?'selected':''}>${s[1]}</option>`).join('')}</select></label>
-   <button class="btn s g" data-bulk="0">노말 모두 판매</button><button class="btn s g" data-bulk="1">레어 이하 모두 판매</button></div>
-  ${list.length?list.map(it=>{const cur=st.eq[it.s],d=mainVal(it)-(cur?mainVal(cur):0);
-   return`<div class="row"><span class="nm">${ih(it)} <small>${SLM[it.s][1]}</small>${iline(it)}<small style="display:block;margin-top:4px">장착 중 대비 ${STN[SLM[it.s][3]]} <span class="${d>=0?'up':'dn'}">${d>=0?'▲':'▼'} ${fmt(Math.abs(d))}</span></small></span>
-   <button class="btn s" data-eq="${it.id}">장착</button><button class="btn s g" data-sell="${it.id}">판매 ${fmt(price(it))}</button><button class="btn s g" data-dis="${it.id}">분해 +${dust(it)}</button>${rrUI(it)}</div>`}).join('')
-   :'<p class="sub">가방이 비었어요. 던전에서 몬스터를 잡으면 장비가 들어와요.</p>'}`}
+  <div class="tabs" role="group" aria-label="부위">${tab('all','전체',st.inv.length)}${SL.map(s=>tab(s[0],s[1],cnt(s[0]))).join('')}</div>
+  <div class="ctl"><button class="btn s g" data-bulk="0">노말 모두 판매</button><button class="btn s g" data-bulk="1">레어 이하 모두 판매</button></div>
+  ${st.inv.length?groups:'<p class="sub">가방이 비었어요. 던전에서 몬스터를 잡으면 장비가 들어와요.</p>'}`}
+function bagRow(it){const cur=st.eq[it.s],d=mainVal(it)-(cur?mainVal(cur):0);
+   return`<div class="row"><span class="rowic">${ic(it.s)}</span><span class="nm">${ih(it,1)}${iline(it)}<small style="display:block;margin-top:4px">장착 중 대비 ${STN[SLM[it.s][3]]} <span class="${d>=0?'up':'dn'}">${d>=0?'▲':'▼'} ${fmt(Math.abs(d))}</span></small></span>
+   <button class="btn s" data-eq="${it.id}">장착</button><button class="btn s g" data-sell="${it.id}">판매 ${fmt(price(it))}</button><button class="btn s g" data-dis="${it.id}">분해 +${dust(it)}</button>${rrUI(it)}</div>`}
 const potCost=()=>20+st.lv*4,bagCost=()=>Math.round(500*1.5**((st.bag-30)/5));
 function shopView(){const p=potCost(),b=bagCost();return`<h1>상점</h1><p class="sub">은화는 몬스터 처치와 장비 판매로 모아요.</p><div class="grid">
   <div class="card"><b>체력 물약</b><small>최대 HP의 40% 회복 · 재사용 4초 · 보유 ${st.pot}개</small><div>개당 ${fmt(p)} 은화</div><div class="ctl">${[1,10,50].map(n=>`<button class="btn s" data-pot="${n}" ${st.gold<p*n?'disabled':''}>${n}개</button>`).join('')}</div></div>
@@ -435,9 +464,10 @@ function render(full=true){document.body.classList.toggle('color',st.color);rend
   if(hot){const n=hot;hot=0;document.getElementById('log').innerHTML=st.log.map(([h,r],i)=>`<li class="${i<n&&r>=4?'hot':''}">${h}</li>`).join('')}upd()}
 const take=id=>{const i=st.inv.findIndex(x=>x.id===+id);return i<0?null:st.inv.splice(i,1)[0]};
 document.addEventListener('change',e=>{const d=e.target.dataset,v=e.target.value;
-  if('autoup' in d)st.autoUp=e.target.checked;else if('potat' in d)st.potAt=+v;else if('slotf' in d)slotF=v;else if('auto' in d)st.auto=+v;else if('amode' in d)st.autoMode=v;else if('color' in d)st.color=v==='1';else if('lock' in d){lockSel[d.lock]=+v;render();return}else return;save();render()});
+  if('autoup' in d)st.autoUp=e.target.checked;else if('potat' in d)st.potAt=+v;else if('auto' in d)st.auto=+v;else if('amode' in d)st.autoMode=v;else if('color' in d)st.color=v==='1';else if('lock' in d){lockSel[d.lock]=+v;render();return}else return;save();render()});
 document.getElementById('fx').addEventListener('click',()=>{clearTimeout(fxT);document.getElementById('fx').className=''});
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.sf){slotF=d.sf;render();return}
   if(d.v){view=d.v;resetArm=false;render();window.scrollTo(0,0);return}
   if('fight' in d){st.fighting=!st.fighting;if(!st.fighting){cb.m=null;addLog('전투를 멈췄어요.')}else{cb.wait=400;addLog(`${st.floor}층 사냥을 시작했어요.`)}}
   else if(d.floor){st.floor=Math.max(1,Math.min(+d.floor,st.cleared+1,MAXF));cb.m=null;cb.wait=400}
