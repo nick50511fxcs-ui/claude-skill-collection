@@ -50,7 +50,7 @@ aside li.hot{animation:flash 1.6s ease-out}
 .btn.g{background:transparent;color:var(--ink)}.btn:disabled{opacity:.4;cursor:not-allowed}.btn.s{min-height:36px;padding:0 10px;font-size:13px}
 select{min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:#fff;font-size:16px}
 .row{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
-.row .nm{flex:1 1 220px}.up{color:#12803f;font-weight:700}.dn{color:#c0262d}
+.row .nm{flex:1 1 220px}.row.on{box-shadow:inset 3px 0 0 var(--ink)}.row .bar{margin:5px 0}.card.sold{opacity:.45}.up{color:#12803f;font-weight:700}.dn{color:#c0262d}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
 .card{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--card);display:flex;flex-direction:column;gap:6px}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}th{font-weight:500;color:var(--sub)}
@@ -281,7 +281,7 @@ function mon(f){const b=isBoss(f),z=zoneOf(f),m=gm(f)*(1+.15*st.rb),sp=b?z[2]:pi
   const hm=(b?10:1)*(el?2.5:1)*(ruleOn(5)?1.5:1),am=(b?1.5:1)*(el?1.3:1)*(ruleOn(3)?1.25:1),rw=(b?10:el?3:1)*(1+.3*st.rb);
   return{n:(el?'정예 ':'')+sp[0],b,el,tr,hp:Math.round(40*m*hm),atk:8*m*am,def:3*m*(b?1.3:1)*(tr.includes('armor')?2.5:1)*(ruleOn(1)?1.5:1),int:b?2400:2000,xp:Math.round(6*1.15**(f-1)*rw),gold:Math.round(3*1.13**(f-1)*rw)}}
 const fmt=n=>Math.floor(n).toLocaleString('ko-KR'),f1=n=>(+n).toFixed(1).replace(/\.0$/,''),f2=n=>(+n).toFixed(2).replace(/\.?0+$/,'');
-const fresh=()=>({lv:1,xp:0,hp:100,gold:0,stones:0,pot:5,potAt:40,uid:1,inv:[],bag:30,eq:{},floor:1,cleared:0,fp:0,fighting:false,autoUp:true,auto:-1,autoMode:'sell',color:false,rec:RECF(),ach:[],tit:[],title:'',rb:0,ess:0,up:{},coin:0,pets:{},pet:'',kills:0,retry:0,last:Date.now(),log:[]});
+const fresh=()=>({lv:1,xp:0,hp:100,gold:0,stones:0,pot:5,potAt:40,uid:1,inv:[],bag:30,eq:{},floor:1,cleared:0,fp:0,fighting:false,autoUp:true,auto:-1,autoMode:'sell',color:false,rec:RECF(),ach:[],tit:[],title:'',rb:0,ess:0,up:{},coin:0,pets:{},pet:'',mas:{},base:{},labT:0,ter:{},terT:0,terAcc:{g:0,s:0,c:0},rel:{},rq:[],bm:null,unl:[],kills:0,retry:0,last:Date.now(),log:[]});
 const okItem=i=>i&&SLM[i.s]&&(i.s!=='weapon'||WTM[i.w]&&(i.r<5?!i.u:MYM[i.u]&&MYM[i.u][1]===i.w))&&R[i.r]&&Number.isInteger(i.r)&&i.il>=1&&i.il<=MAXF&&i.en>=0&&i.en<=10&&isFinite(i.mv)&&Array.isArray(i.af)&&i.af.every(a=>AFM[a[0]]&&isFinite(a[1]));
 function mig(i){if(i&&typeof i==='object'&&i.s==='weapon'){if(!WTM[i.w])i.w=pick(WT)[0];if(i.r>=5){if(!(MYM[i.u]&&MYM[i.u][1]===i.w))i.u=pick(MY.filter(x=>x[1]===i.w))[0]}else delete i.u}return i}
 function clean(s){const f=fresh();if(!s||typeof s!=='object')return f;
@@ -298,6 +298,14 @@ function clean(s){const f=fresh();if(!s||typeof s!=='object')return f;
   f.rb=Math.max(0,Math.floor(+s.rb||0));f.ess=Math.max(0,Math.floor(+s.ess||0));for(const k in s.up||{})if(UPM[k])f.up[k]=Math.min(UPM[k][4],Math.max(0,Math.floor(+s.up[k]||0)));
   f.coin=Math.max(0,Math.floor(+s.coin||0));for(const k in s.pets||{})if(PTM[k])f.pets[k]=Math.min(PMAX,Math.max(1,Math.floor(+s.pets[k]||1)));f.pet=f.pets[s.pet]?s.pet:'';
   f.rec.rb=f.rb;f.rec.top=Math.max(f.rec.top,f.cleared);f.rec.lv=Math.max(f.rec.lv,f.lv);
+  for(const k in s.mas||{})if(WTM[k]&&isFinite(+s.mas[k]))f.mas[k]=Math.max(0,Math.floor(+s.mas[k]));
+  for(const b of BF)if(s.base&&isFinite(+s.base[b[0]]))f.base[b[0]]=Math.min(BMX,Math.max(0,Math.floor(+s.base[b[0]])));
+  for(const k in s.ter||{})if(+k%10===0&&+k>=10&&+k<=100)f.ter[k]=Math.min(BMX,Math.max(1,Math.floor(+s.ter[k]||1)));
+  f.labT=+s.labT||0;f.terT=+s.terT||0;if(s.terAcc)for(const k of['g','s','c'])f.terAcc[k]=Math.max(0,+s.terAcc[k]||0);
+  for(const k in s.rel||{})if(RLM[k])f.rel[k]=Math.min(RLMAX,Math.max(1,Math.floor(+s.rel[k]||1)));
+  f.rq=[...new Set(Array.isArray(s.rq)?s.rq:[])].filter(k=>f.rel[k]).slice(0,RLF.filter(x=>f.rec.top>=x).length);
+  f.unl=(Array.isArray(s.unl)?s.unl:[]).filter(k=>UNM[k]);
+  if(s.bm&&Array.isArray(s.bm.o)&&isFinite(+s.bm.t))f.bm={t:+s.bm.t,o:s.bm.o.filter(o=>o&&['g','c'].includes(o.c)&&isFinite(+o.p)&&(o.k==='eq'?okItem(mig(o.it)):o.k==='pet'?!!PTM[o.id]:['stn','pot','rel','ess'].includes(o.k)))};
   f.log=(Array.isArray(s.log)?s.log:[]).filter(l=>Array.isArray(l)&&typeof l[0]==='string').slice(0,80);return f}
 // ===== 업적·칭호·환생 =====
 // 아이콘 (흑백 선 그림, 24×24)
@@ -326,11 +334,11 @@ const ICA={kill:'<path d="m4 4 9 9"/><path d="m20 4-9 9"/><path d="m6 14-2 2 4 4
  title:'<path d="M5 3h14v18l-7-4-7 4z"/>'};
 const ica=(k,c='ic')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICA[k]}</svg>`;
 // 보너스 이름 (옵션 키 + 스킬 피해)
-const BN=k=>k==='skd'?'스킬 피해':k==='coinp'?'주화 획득':AFM[k][1];
+const BN=k=>k==='sk2'?'스킬 추가 발동':k==='skcd'?'스킬 재사용 대기 감소':k==='skd'?'스킬 피해':k==='coinp'?'주화 획득':AFM[k][1];
 const bns=b=>b.map(([k,v])=>`${BN(k)} +${k==='regen'?f2(v)+'%/초':f1(v)+'%'}`).join(' · ');
 // 기록(통계) 이름
 const kn=n=>n>=1e8?f1(n/1e8)+'억':n>=1e4?f1(n/1e4)+'만':fmt(n);
-const RECF=()=>({k:0,bk:0,ek:0,cr:0,sk:0,d:0,i1:0,i2:0,i3:0,i4:0,i5:0,i6:0,en:0,ef:0,e10:0,rr:0,gold:0,pot:0,dg:0,rv:0,ud:0,mh:0,sold:0,dis:0,off:0,lv:1,top:0,rb:0,pull:0,coin:0,wt:[],my:[],f:{}});
+const RECF=()=>({k:0,bk:0,ek:0,cr:0,sk:0,d:0,i1:0,i2:0,i3:0,i4:0,i5:0,i6:0,en:0,ef:0,e10:0,rr:0,gold:0,pot:0,dg:0,rv:0,ud:0,mh:0,sold:0,dis:0,off:0,lv:1,top:0,rb:0,pull:0,coin:0,rel:0,bm:0,wt:[],my:[],f:{}});
 const rv=k=>{const v=st.rec[k];return Array.isArray(v)?v.length:v||0};
 // 업적: [아이콘, 기록, 조건 문구({n}), [[목표, 이름, 보너스 키, 값], ...]]
 const AT=[
@@ -384,9 +392,14 @@ const SPA=[['f_nowpn','secret','맨손의 기적','무기 없이 보스 처치',
  ['pet1','paw','첫 동료','펫 획득',()=>Object.keys(st.pets).length>=1,['gf',3]],['pet10','paw','동물 친구들','펫 10종 획득',()=>Object.keys(st.pets).length>=10,['mf',3]],
  ['petL','paw','전설의 동료','전설 이상 펫 획득',()=>Object.keys(st.pets).some(k=>PTM[k].g>=4),['atkp',3]],['petM','paw','다 자란 동료','펫 하나를 Lv 10까지 키움',()=>Object.values(st.pets).some(v=>v>=PMAX),['hpp',3]],
  ['petA','paw','모든 생명의 친구','펫 모두 획득',()=>Object.keys(st.pets).length>=PETS.length,['atkp',8]],
- ['coin1','coin','반짝이는 주화','소환 주화 획득',()=>st.rec.coin>=1,['gf',2]],['pull100','egg','뽑기 중독','펫 뽑기 100번',()=>st.rec.pull>=100,['mf',3]]];
+ ['coin1','coin','반짝이는 주화','소환 주화 획득',()=>st.rec.coin>=1,['gf',2]],['pull100','egg','뽑기 중독','펫 뽑기 100번',()=>st.rec.pull>=100,['mf',3]],
+ ['mas10','weapon','숙련자','무기군 하나를 숙련 10단계까지',()=>Object.values(st.mas).some(x=>masLv(x)>=10),['skd',5]],['mas20','weapon','무기의 달인','무기군 하나를 숙련 20단계까지',()=>Object.values(st.mas).some(x=>masLv(x)>=20),['atkp',5]],
+ ['masA','weapon','모든 무기를 다루는 자','모든 무기군 숙련 5단계',()=>WT.every(w=>masLv(st.mas[w[0]]||0)>=5),['atkp',5]],
+ ['rel1','myth','유물 사냥꾼','유물 획득',()=>Object.keys(st.rel).length>=1,['mf',3]],['rel10','myth','유물 수집가','유물 10종 획득',()=>Object.keys(st.rel).length>=10,['bossd',5]],
+ ['base1','floor','첫 삽','거점 시설 짓기',()=>BF.some(b=>bLv(b[0])>0),['gf',3]],['baseM','floor','탑 속의 성채','거점 시설 모두 10단계',()=>BF.every(b=>bLv(b[0])>=BMX),['hpp',8]],
+ ['ter5','floor','영주','영지 5곳 보유',()=>terList().length>=5,['gf',5]],['bm1','coin','암거래','암시장에서 구매',()=>st.rec.bm>=1,['gf',2]]];
 // 업적 등급: 단계 위치로 정하고(첫 단계 노말 → 마지막 단계 신화), 아주 어려운 것은 불멸
-const AG6=['k5','cr4','sk4','top9','lv6','my3','gold3','mh3','off3','rb4','d4'],SPG={f_nowpn:3,f_lowhp:3,f_nopot:2,eq7:1,ep7:2,leg7:4,god3:5,w10:3,all10:5,ttl:0,ttl10:2,ttl30:4,bag100:2,up10:3,wt6eq:2,pet1:0,pet10:3,petL:4,petM:3,petA:6,coin1:0,pull100:3};
+const AG6=['k5','cr4','sk4','top9','lv6','my3','gold3','mh3','off3','rb4','d4'],SPG={f_nowpn:3,f_lowhp:3,f_nopot:2,eq7:1,ep7:2,leg7:4,god3:5,w10:3,all10:5,ttl:0,ttl10:2,ttl30:4,bag100:2,up10:3,wt6eq:2,pet1:0,pet10:3,petL:4,petM:3,petA:6,coin1:0,pull100:3,mas10:3,mas20:5,masA:4,rel1:2,rel10:5,base1:0,baseM:5,ter5:3,bm1:1};
 const ACH=[];for(const[c,k,d,t] of AT)t.forEach(([n,nm,bk,bv],i)=>{const id=k+i;ACH.push({id,ic:c,n:nm,d:d.replace('{n}',k==='gold'||k==='mh'?kn(n):fmt(n)),ok:()=>rv(k)>=n,b:[[bk,bv]],
   g:AG6.includes(id)?6:t.length<2?0:Math.round(i/(t.length-1)*(t.length>=5?5:4))})});
 for(const[id,c,nm,d,ok,b] of SPA)ACH.push({id,ic:c,n:nm,d,ok,b:[b],g:SPG[id]||0});
@@ -498,6 +511,107 @@ function pullPets(n){if(st.coin<n)return null;st.coin-=n;const out=[];
     if(!had){st.pets[p.id]=1;note='new'}else if(had<PMAX){st.pets[p.id]=had+1;note='lv'}else{const s=20*(p.g+1);st.stones+=s;note='stone'}
     out.push({p,note,lv:st.pets[p.id]});st.rec.pull++}
   if(!st.pet)st.pet=out[0].p.id;dirty();return out}
+// ===== 층별 콘텐츠: 무기 숙련(15) · 거점(25) · 유물(45) · 영지(55) · 암시장(70) =====
+// 모두 영구(환생해도 유지). 열림 기준은 지금까지 오른 최고층(st.rec.top).
+const UNL=[['mast',15,'무기 숙련','weapon','같은 무기군으로 싸울수록 숙련도가 올라요 · 「숙련」 탭'],['base',25,'거점','floor','은화로 시설을 지어 방치 효율을 올려요 · 「거점」 탭'],
+ ['relic',45,'유물','myth','보스가 가끔 유물을 떨어뜨려요 · 「유물」 탭'],['terr',55,'영지','floor','보스를 잡은 층이 영지가 되어 자원을 만들어요 · 「거점」 탭'],['bm',70,'암시장','coin','몇 시간마다 품목이 바뀌는 상점 · 「상점」 탭']];
+const UNM=Object.fromEntries(UNL.map(u=>[u[0],u])),isU=k=>st.rec.top>=UNM[k][1];
+function chkU(sum){for(const[k,f,n,ic,d] of UNL)if(st.rec.top>=f&&!st.unl.includes(k)){st.unl.push(k);if(k==='bm'&&!st.bm)bmRefresh();
+  if(sum){if(sum.un)sum.un.push(n)}else{toast(ic,f+'층 콘텐츠 열림',n);addLog(`<b class="r4">새 콘텐츠 · ${n}</b> <small>· ${d}</small>`,4)}}}
+const nextU=()=>{const u=UNL.find(u=>st.rec.top<u[1]);return u?`다음 콘텐츠: <b>${u[1]}층 ${u[2]}</b>`:''};
+
+// --- 무기 숙련: 처치마다 숙련치(일반 1 · 정예 3 · 보스 10). L단계 누적 필요치 50·L·(L+1)
+const MMAX=20,mxp=L=>50*L*(L+1),masLv=x=>{let L=0;while(L<MMAX&&x>=mxp(L+1))L++;return L};
+const MASB={sword:['atkp',.5],dual:['spd',.3],spear:['pen',.3],blade:['cdmg',1.5],axe:['bossd',1],dagger:['crit',.25],lbow:['exec',1],sbow:['multi',.25],staff:['skd',1],tome:['xpb',1],gaunt:['hpp',.5],hammer:['defp',.5]};
+const MMS=[[5,'공격 속도 +5%'],[10,'무기 스킬이 20% 확률로 한 번 더 발동'],[15,'스킬 재사용 대기 −15%'],[20,'치명타 피해 +30%']];
+function masGain(m,sum){const w=st.eq.weapon&&st.eq.weapon.w;if(!w||!isU('mast'))return;const o=st.mas[w]||0,n=o+(m.b?10:m.el?3:1),a=masLv(o),b=masLv(n);st.mas[w]=n;
+  if(b>a){dirty();if(!sum){const ms=MMS.find(x=>x[0]===b);toast('weapon','무기 숙련 '+b+'단계',WTM[w][1]);addLog(`<b>${WTM[w][1]} 숙련 ${b}단계!</b> <small>· ${ms?'장착 시 '+ms[1]:'장착 시 스킬 피해 +3%'}</small>`,b%5?0:3)}}}
+
+// --- 유물: 보스(가끔 정예)가 떨어뜨림. 영구 보관, 슬롯에 낀 것만 효과. 중복은 Lv +1(Lv당 +25%)
+const RLS=[['hrt','거인의 심장',1,[['hpp',15]]],['whet','숫돌 조각',1,[['atkp',8]]],['lckc','행운의 동전',1,[['gf',25],['mf',8]]],
+ ['vamp','흡혈귀의 송곳니',2,[['ls',3]]],['thn','천둥 방울',2,[],'10번째 공격마다 번개 (공격력 {300}%)'],['hrg','모래시계 파편',2,[],'전투 시작 5초 동안 공격 속도 +{50}%'],
+ ['brs','광전사의 투구',3,[],'HP 30% 이하일 때 공격 속도 +{100}%'],['exe','처형인의 낫',3,[['exec',40]]],['mir','깨진 거울',3,[['thorns',30]]],['soul','영혼 등불',3,[],'처치할 때마다 최대 HP {8}% 회복'],
+ ['scl','용의 비늘',4,[['dr',10]]],['twin','쌍둥이 별',4,[['sk2',25]]],['gld','미다스의 손',4,[],'처치 시 {15}% 확률로 은화 5배'],['frs','서리 왕관',4,[['freeze',12]]],
+ ['phd','불사조의 깃털',5,[],'쓰러지면 HP 60%로 부활 (재사용 {-120}초)'],['chr','시간의 톱니',5,[['skcd',25]]],['blk','블랙홀 구슬',5,[['bossd',50]]],['grl','성배',5,[['hpp',20],['regen',1.5]]],
+ ['inf','무한의 열쇠',6,[['atkp',25],['hpp',25],['defp',25]]],['eye','신의 눈',6,[['crit',10],['cdmg',100]]]].map(([id,n,g,b,sp])=>({id,n,g,b,sp}));
+const RLM=Object.fromEntries(RLS.map(r=>[r.id,r])),RLMAX=5,RRATE=[0,35,30,18,10,5,2],RLF=[45,60,75,90,100];
+const rlOn=id=>st.rq.includes(id),rlLv=id=>1+.25*((st.rel[id]||1)-1),rlm=id=>rlOn(id)?rlLv(id):0,rlSlots=()=>RLF.filter(f=>st.rec.top>=f).length;
+const rlDesc=(r,m)=>[r.b.length?bns(r.b.map(([k,v])=>[k,+(v*m).toFixed(2)])):'',r.sp?r.sp.replace(/\{(-?)(\d+)\}/,(_,ng,x)=>f1(ng?x/m:x*m)):''].filter(Boolean).join(' · ');
+function relicDrop(m,sum,force){if(!force&&(!isU('relic')||!(m.b?Math.random()<.04+st.floor*.0008:m.el&&Math.random()<.003)))return;
+  let x=Math.random()*100,g=1;for(let i=6;i>=1;i--){x-=RRATE[i];if(x<0){g=i;break}}const r=pick(RLS.filter(q=>q.g===g)),had=st.rel[r.id]||0;let note;
+  if(!had){st.rel[r.id]=1;note='새 유물';if(st.rq.length<rlSlots())st.rq.push(r.id)}else if(had<RLMAX){st.rel[r.id]=had+1;note='Lv '+(had+1)}else{const s=50*(g+1);st.stones+=s;note='강화석 +'+s}
+  dirty();st.rec.rel++;
+  if(sum)(sum.rel||(sum.rel=[])).push(`<b class="${R[g][1]}">${r.n}</b> (${note})`);
+  else{toast('myth','유물 획득 · '+note,`<span class="${R[g][1]} gx${g}">${r.n}</span>`);addLog(`<b>유물 획득!</b> <b class="${R[g][1]}">${r.n}</b> <small>· ${note} · ${rlDesc(r,rlLv(r.id))}</small>`,Math.max(3,g))}}
+
+// --- 거점: 은화로 짓는 영구 시설
+const BF=[['smith','대장간','판매 은화 · 분해 강화석 +10% / 단계',300],['lab','약제실','30분마다 물약을 단계 수만큼 만들어요 (200개까지)',200],
+ ['train','훈련장','자리 비운 동안 얻는 경험치 +10% / 단계',400],['vault','보물창고','자리 비움 인정 시간 +1시간 / 단계 (기본 12시간)',500]];
+const BMX=10,bLv=k=>(st.base&&st.base[k])||0,bCost=k=>Math.round(BF.find(b=>b[0]===k)[3]*3*1.13**24*2.3**bLv(k)),capT=()=>CAP+bLv('vault')*3600000;
+// --- 영지: 보스 층(10층마다)이 영지가 되어 시간당 자원 생산(최대 12시간치 보관)
+const g0=f=>3*1.13**(f-1),TCAP=12;
+const terList=()=>isU('terr')?[10,20,30,40,50,60,70,80,90,100].filter(f=>st.rec.top>=f):[];
+const tLv=f=>st.ter[f]||1,tRate=f=>{const l=tLv(f);return{g:120*g0(f)*(1+.5*(l-1)),s:f/20*l,c:f===100?.1*l:f===50?.04*l:0}},tCost=f=>Math.round(2000*g0(f)*1.8**(tLv(f)-1));
+function baseTick(now){
+  if(bLv('lab')){if(!st.labT)st.labT=now;const n=Math.floor((now-st.labT)/1800000);if(n>0){st.labT+=n*1800000;const add=Math.min(n*bLv('lab'),Math.max(0,200-st.pot));if(add>0){st.pot+=add;ev=true}}}
+  const L=terList();if(!L.length){st.terT=now;return}if(!st.terT)st.terT=now;const h=(now-st.terT)/3600000;if(h<.0005)return;st.terT=now;
+  let g=0,s=0,c=0;for(const f of L){const r=tRate(f);g+=r.g;s+=r.s;c+=r.c}const A=st.terAcc;
+  A.g=Math.min(g*TCAP,A.g+g*h);A.s=Math.min(s*TCAP,A.s+s*h);A.c=Math.min(Math.max(c*TCAP,A.c),A.c+c*h)}
+function terCollect(){const A=st.terAcc,g=Math.floor(A.g),s=Math.floor(A.s),c=Math.floor(A.c);A.g-=g;A.s-=s;A.c-=c;st.gold+=g;st.rec.gold+=g;st.stones+=s;st.coin+=c;st.rec.coin+=c;return[g,s,c]}
+
+// --- 암시장: 4시간마다 품목 교체, 품목마다 1번 구매
+const BMT=4*3600000,bp=it=>Math.round(5*gi(it.il)*RM[it.r]*(1+it.af.length*.1));
+function bmItem(r){const il=Math.max(1,Math.min(MAXF,st.rec.top));let it;for(let i=0;i<80;i++){it=makeItem(il,r,0);if(it.r===r)break}return it}
+function bmRefresh(){const o=[];
+  for(let i=0;i<3;i++){const x=Math.random()*100,r=x<8?6:x<40?5:4,it=bmItem(r);
+    o.push(r===6?{k:'eq',it,c:'c',p:40+Math.floor(Math.random()*21)}:r===5&&Math.random()<.5?{k:'eq',it,c:'c',p:12+Math.floor(Math.random()*7)}:{k:'eq',it,c:'g',p:bp(it)*(r===5?300:120)})}
+  const misc=[()=>({k:'stn',n:50+st.rec.top*2,c:'g',p:Math.round(bp({il:Math.max(1,st.rec.top),r:2,af:[]})*60)}),()=>({k:'pot',n:30,c:'g',p:Math.round(potCost()*30*.6)})];
+  const own=PETS.filter(p=>st.pets[p.id]&&st.pets[p.id]<PMAX);if(own.length){const p=pick(own);misc.push(()=>({k:'pet',id:p.id,c:'c',p:4+p.g*2}))}
+  if(isU('relic'))misc.push(()=>({k:'rel',c:'c',p:15}));if(st.rb)misc.push(()=>({k:'ess',n:5,c:'c',p:10}));
+  for(const f of misc.sort(()=>Math.random()-.5).slice(0,3))o.push(f());st.bm={t:Date.now()+BMT,o}}
+function bmBuy(i){const o=st.bm&&st.bm.o[i];if(!o||o.sold)return;if((o.c==='c'?st.coin:st.gold)<o.p)return;
+  if(o.k==='eq'&&st.inv.length>=st.bag){addLog('<span class="r5">가방이 가득 차서 살 수 없어요.</span>');return}
+  if(o.c==='c')st.coin-=o.p;else st.gold-=o.p;o.sold=1;st.rec.bm++;let txt;
+  if(o.k==='eq'){st.inv.push(o.it);st.rec['i'+o.it.r]++;if(o.it.u&&!st.rec.my.includes(o.it.u))st.rec.my.push(o.it.u);txt=ih(o.it);if(o.it.r>=5)fx(o.it)}
+  else if(o.k==='stn'){st.stones+=o.n;txt='강화석 '+o.n+'개'}else if(o.k==='pot'){st.pot+=o.n;txt='물약 '+o.n+'개'}
+  else if(o.k==='pet'){st.pets[o.id]=Math.min(PMAX,(st.pets[o.id]||0)+1);dirty();txt=`${PTM[o.id].n} Lv +1 (Lv ${st.pets[o.id]})`}
+  else if(o.k==='rel'){relicDrop({},null,true);txt='봉인된 유물 상자'}else if(o.k==='ess'){st.ess+=o.n;txt='기억의 정수 '+o.n}
+  addLog(`<b>암시장 구매</b> · ${txt} <small>· ${o.c==='c'?'주화 '+o.p:'은화 '+fmt(o.p)}</small>`,o.k==='eq'?o.it.r:2)}
+
+// --- 펫 보유 효과: 가진 펫마다 역할에 맞는 작은 영구 보너스(데리고 다니지 않아도 적용)
+const ROLEB={'전투':'atkp','방어':'defp','보조':'hpp','파밍':'gf','성장':'xpb'};
+const pOwn=p=>[ROLEB[p.role],+((p.g+1)*.25*(1+.25*((st.pets[p.id]||1)-1))).toFixed(2)];
+function petOwnTot(){const t={};for(const p of PETS)if(st.pets[p.id]){const[k,v]=pOwn(p);t[k]=(t[k]||0)+v}return t}
+
+// --- 화면
+function masView(){const w=st.eq.weapon&&st.eq.weapon.w,L=w?masLv(st.mas[w]||0):0;
+  return`<div class="head"><h1>무기 숙련</h1><span>${w?`장착 무기군 <b>${WTM[w][1]}</b> · ${L}단계`:'무기를 장착하세요'}</span></div>
+  <p>무기를 끼고 몬스터를 잡으면 그 무기군의 숙련도가 올라요(일반 1 · 정예 3 · 보스 10). 숙련은 <b>영구</b>히 남아요(환생해도 유지).</p>
+  <div class="grid"><div class="card"><b>단계마다 영구 보너스</b><small>무기군마다 다른 능력치가 오르고, 장착하지 않아도 항상 적용돼요.</small></div>
+   <div class="card"><b>장착한 무기군 추가 효과</b><small>단계당 스킬 피해 +3%${w?` · 지금 +${3*L}%`:''}</small>${MMS.map(([l,t])=>`<span class="${L>=l?'':'sub'}">${L>=l?'✓':'·'} ${l}단계 · ${t}</span>`).join('')}</div></div>
+  <div style="margin-top:12px">${WT.map(([k,n])=>{const x=st.mas[k]||0,l=masLv(x),[bk,bv]=MASB[k],nx=l<MMAX?mxp(l+1):0,pv=l<MMAX?(x-mxp(l))/(nx-mxp(l))*100:100;
+   return`<div class="row${k===w?' on':''}"><span class="rowic">${ic('weapon')}</span><span class="nm"><b>${n}</b> <small>${l} / ${MMAX}단계 · ${l<MMAX?`${fmt(x)} / ${fmt(nx)}`:'최대'}${k===w?' · 장착 중':''}</small><div class="bar t"><i style="width:${pv}%"></i></div><small>영구 보너스 · ${BN(bk)} +${f2(bv*l)}% <span class="sub">(단계당 +${bv}%)</span></small></span></div>`}).join('')}</div>`}
+function relicView(){const n=rlSlots(),own=RLS.filter(r=>st.rel[r.id]).sort((a,b)=>b.g-a.g||a.n.localeCompare(b.n));
+  return`<div class="head"><h1>유물</h1><span>${own.length} / ${RLS.length}종 · 슬롯 ${st.rq.length} / ${n}</span></div>
+  <p>보스를 잡으면 가끔 <b>유물</b>이 나와요(높은 층일수록 잘 나와요). 유물은 <b>영구</b>히 보관돼요(환생해도 유지). 슬롯에 끼운 유물만 효과가 있어요.<br>
+  <small>슬롯은 ${RLF.join(' · ')}층을 처음 돌파할 때 하나씩 늘어요. 같은 유물이 또 나오면 Lv +1 (최대 ${RLMAX}, Lv당 효과 +25%), Lv ${RLMAX}에서 또 나오면 강화석으로 바뀌어요.</small></p>
+  <h2>끼운 유물</h2><div class="agrid">${Array.from({length:n},(_,i)=>{const id=st.rq[i];return id?rlCard(RLM[id]):`<div class="acard"><span class="abadge">${ica('myth')}</span><span><b class="sub">빈 슬롯</b><small>아래에서 유물을 골라 끼우세요</small></span></div>`}).join('')}</div>
+  <h2>보유한 유물</h2>${own.length?`<div class="agrid">${own.map(r=>rlCard(r,1)).join('')}</div>`:'<p class="sub">아직 유물이 없어요. 아직 얻지 못한 유물은 보이지 않아요.</p>'}`}
+function rlCard(r,list){const on=rlOn(r.id),full=st.rq.length>=rlSlots();
+  return`<div class="acard g${r.g}${on&&list?' on':''}"><span class="abadge ${R[r.g][1]}">${ica('myth')}</span><span>${gtag(r.g)}<b class="${R[r.g][1]} gx${r.g}">${r.n}</b><small>Lv ${st.rel[r.id]} / ${RLMAX}</small><small class="ab">${rlDesc(r,rlLv(r.id))}</small>${list?`<button class="btn s${on?' g':''}" data-rl="${r.id}" ${!on&&full?'disabled':''}>${on?'빼기':full?'슬롯 가득':'끼우기'}</button>`:''}</span></div>`}
+function baseView(){const L=terList(),A=st.terAcc;
+  return`<div class="head"><h1>거점</h1><span>은화 <b>${fmt(st.gold)}</b></span></div>
+  <p>탑 안의 쉼터예요. 은화로 시설을 올리면 <b>영구</b>히 남아요(환생해도 유지).</p>
+  ${BF.map(([k,n,d])=>{const l=bLv(k),c=bCost(k);return`<div class="row"><span class="rowic">${ica('floor')}</span><span class="nm"><b>${n}</b> <small>${l} / ${BMX}단계</small><br><small>${d}${k==='lab'&&l?` · 지금 30분마다 ${l}개`:k==='vault'?` · 지금 ${capT()/3600000}시간`:''}</small></span><button class="btn s" data-bu="${k}" ${l>=BMX||st.gold<c?'disabled':''}>${l>=BMX?'최대':(l?'올리기':'짓기')+' · '+kn(c)}</button></div>`}).join('')}
+  <h2>영지</h2>${!isU('terr')?`<p class="sub">55층을 돌파하면 열려요. 보스를 잡은 층(10층마다)이 영지가 되어 자원을 만들어요.</p>`:`
+  <p>보스를 잡은 층이 내 영지예요. 시간이 지나면 자원이 쌓여요(최대 ${TCAP}시간치). 자리를 비운 동안에도 쌓여요. 영지도 <b>영구</b>히 남아요.</p>
+  <div class="gbox"><span><b>쌓인 자원</b> · 은화 ${fmt(A.g)} · 강화석 ${fmt(A.s)}${L.some(f=>tRate(f).c)?` · 주화 ${f1(A.c)}`:''}</span><span><button class="btn s" data-tc ${A.g<1&&A.s<1&&A.c<1?'disabled':''}>모두 거두기</button></span></div>
+  ${L.map(f=>{const l=tLv(f),r=tRate(f),c=tCost(f);return`<div class="row"><span class="rowic">${ica('boss')}</span><span class="nm"><b>${zoneOf(f)[0]}</b> <small>${f}층 영지 · ${l} / ${BMX}단계</small><br><small>시간당 은화 ${kn(r.g)} · 강화석 ${f1(r.s)}${r.c?` · 주화 ${f2(r.c)}`:''}</small></span><button class="btn s" data-tu="${f}" ${l>=BMX||st.gold<c?'disabled':''}>${l>=BMX?'최대':'키우기 · '+kn(c)}</button></div>`}).join('')}`}`}
+const bmDesc=o=>o.k==='eq'?`<b>${ih(o.it)}</b>${iline(o.it)}${skLine(o.it)}`:o.k==='stn'?`<b>강화석 ${o.n}개</b><small>장비 강화 재료</small>`:o.k==='pot'?`<b>물약 ${o.n}개 묶음</b><small>상점보다 40% 싸요</small>`
+  :o.k==='pet'?`<b>${PTM[o.id].n}의 성장 비약</b><small>펫 Lv +1 (지금 Lv ${st.pets[o.id]||1} / ${PMAX})</small>`:o.k==='rel'?`<b>봉인된 유물 상자</b><small>유물 1개 (등급 무작위)</small>`:`<b>기억의 정수 ${o.n}</b><small>환생 강화 재료</small>`;
+function bmView(){if(!isU('bm')||!st.bm)return'';const left=Math.max(0,st.bm.t-Date.now());
+  return`<h2 style="margin-top:22px">${ica('coin')} 탑의 암시장</h2><p class="sub">${Math.floor(left/3600000)}시간 ${Math.floor(left%3600000/60000)}분 뒤 품목이 바뀌어요. 품목마다 한 번만 살 수 있어요. <button class="btn s" data-bmr ${st.coin<3?'disabled':''}>지금 바꾸기 · 주화 3</button></p>
+  <div class="grid">${st.bm.o.map((o,i)=>`<div class="card${o.sold?' sold':''}">${bmDesc(o)}<div>${o.c==='c'?`주화 <b>${o.p}</b>`:`은화 <b>${kn(o.p)}</b>`}</div><button class="btn s" data-bm="${i}" ${o.sold||(o.c==='c'?st.coin:st.gold)<o.p?'disabled':''}>${o.sold?'판매 완료':'구매'}</button></div>`).join('')}</div>`}
 // 펫 초상화 (사용자 제공 픽셀 아트, 등급 색 액자, 200×220 WebP)
 const PIMG={
  azd:'data:image/webp;base64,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',
@@ -555,14 +669,18 @@ const ih=(it,noi)=>`${noi?'':ic(it.s,'ic sm')}<span class="${R[it.r][1]}">${it.r
 const afv=(k,v)=>k==='regen'?`${f2(v)}%/초`:`${f1(v)}%`;
 const iline=it=>`<div class="afs"><span class="af m">${STN[SLM[it.s][3]]} ${fmt(mainVal(it))}</span>${it.af.map(([k,v])=>`<span class="af ${AFM[k][5]}" title="${AFM[k][6]}">${AFM[k][1]} +${afv(k,v)}</span>`).join('')}</div>${skLine(it)}`;
 const skLine=it=>{const sk=itemSk(it);return sk?`<div class="skl"><b>${it.u?'고유 스킬':'스킬'} · ${sk.n}</b> <small>${WTM[it.w][1]} · 공격 간격 ${f2(1.6*WTM[it.w][3])}초${it.u?' · '+MYM[it.u][2]:''}</small><br>${skDesc(sk,skM(it))}</div>`:''};
-const price=it=>Math.round(5*gi(it.il)*RM[it.r]*(1+it.en*.2)*(1+it.af.length*.1)),dust=it=>DUST[it.r]+it.en;
+const price=it=>Math.round(5*gi(it.il)*RM[it.r]*(1+it.en*.2)*(1+it.af.length*.1)*(1+.1*bLv('smith'))),dust=it=>Math.round((DUST[it.r]+it.en)*(1+.1*bLv('smith')));
 function stats(){if(SC)return SC;const s={hp:100+12*(st.lv-1),atk:6+2*(st.lv-1),def:2+(st.lv-1)};for(const a of AF)s[a[0]]=0;s.crit=5;s.cdmg=150;
   s.skd=0;for(const k in st.eq){const it=st.eq[k];s[SLM[it.s][3]]+=mainVal(it);for(const [a,v] of it.af)s[a]+=v}
   for(const id of st.ach)for(const[a,v] of ACM[id].b)s[a]+=v;if(st.title)for(const[a,v] of TTM[st.title].b)s[a]+=v;
   s.coinp=0;if(st.pet){const P=PTM[st.pet],m=pmul(st.pet);for(const[a,v] of P.b)s[a]+=v*m}
+  for(const p of PETS)if(st.pets[p.id]){const[a,v]=pOwn(p);s[a]+=v}
+  s.sk2=0;s.skcd=0;for(const k in st.mas){const l=masLv(st.mas[k]);if(l&&MASB[k])s[MASB[k][0]]+=MASB[k][1]*l}
+  {const w=st.eq.weapon&&st.eq.weapon.w,l=w?masLv(st.mas[w]||0):0;s.skd+=3*l;if(l>=5)s.spd+=5;if(l>=10)s.sk2+=20;if(l>=15)s.skcd+=15;if(l>=20)s.cdmg+=30}
+  for(const id of st.rq){const R1=RLM[id],m=rlm(id);for(const[a,v] of R1.b)s[a]+=v*m}
   for(const k in st.up){const u=UPM[k];if(u[2])s[u[2]]+=u[3]*st.up[k]}
   const rbm=1+.2*st.rb;s.atk*=(1+s.atkp/100)*rbm;s.def*=(1+s.defp/100)*rbm;s.hp=Math.round(s.hp*(1+s.hpp/100)*rbm);for(const a of AF)s[a[0]]=Math.min(a[4],s[a[0]]);
-  s.int=1600*(st.eq.weapon?WTM[st.eq.weapon.w][3]:1)/(1+s.spd/100);return SC=s}
+  s.skcd=Math.min(60,s.skcd);s.sk2=Math.min(80,s.sk2);s.int=1600*(st.eq.weapon?WTM[st.eq.weapon.w][3]:1)/(1+s.spd/100);return SC=s}
 const rollAf=(a,r,il)=>+((a[2]+Math.random()*(a[3]-a[2]))*afScale(r,il)).toFixed(2);
 function makeItem(il,rmin,mf){const luck=1+il*.01+mf/100+.1*st.rb;let x=Math.random()*10000,acc=0,r=0;for(let i=6;i>0;i--){acc+=RW[i]*luck;if(x<acc){r=i;break}}r=Math.max(r,rmin);
   const s=pick(SL),pool=AF.filter(a=>s[5].includes(a[5])).sort(()=>Math.random()-.5).slice(0,AFN[r]),w=s[0]==='weapon'?pick(WT)[0]:null;
@@ -575,7 +693,7 @@ function reroll(it,keep){const kept=keep>=0?it.af[keep]:null,s=SLM[it.s];
 function addLog(h,r=0){st.log.unshift([h,r]);st.log.length=Math.min(st.log.length,80);hot++;ev=true}
 function toast(icon,head,body){const box=document.getElementById('toast');if(!box)return;const e=document.createElement('div');e.className='tst';
   e.innerHTML=`<span class="abadge">${ica(icon)}</span><span><small>${head}</small><b>${body}</b></span>`;box.prepend(e);while(box.children.length>4)box.lastChild.remove();setTimeout(()=>e.remove(),4500)}
-function chk(sum){let ch=false;
+function chk(sum){let ch=false;chkU(sum);
   for(const a of ACH)if(!AS.has(a.id)&&a.ok()){AS.add(a.id);st.ach.push(a.id);ch=true;if(sum)sum.ach.push(a.n);else{toast(a.ic,'업적 달성 · '+R[a.g][0]+' · '+bns(a.b),`<span class="${R[a.g][1]} gx${a.g}">${a.n}</span>`);addLog(`업적 달성: <b class="${R[a.g][1]}">${a.n}</b> <small>· ${bns(a.b)}</small>`,a.g)}}
   for(const t of TTL)if(!TS.has(t.id)&&t.ok()){TS.add(t.id);st.tit.push(t.id);ch=true;if(sum)sum.tt.push(tq(t));else{toast('title','새 칭호 · '+R[t.g][0]+' · 칭호 탭에서 장착',tq(t));addLog(`새 칭호: <b>${tq(t)}</b>`,t.g)}}
   if(ch)dirty();return ch}
@@ -594,8 +712,8 @@ function addItem(it,sum){st.rec['i'+it.r]!==undefined&&st.rec['i'+it.r]++;if(it.
   else{if(it.r>=5)fx(it);if(!how||it.r>=2)addLog(`${how?'(자동 '+(how==='sell'?'판매':'분해')+') ':'획득: '}${ih(it)}`,it.r)}}
 function gainXp(x,sum){st.xp+=x;while(st.xp>=need(st.lv)){st.xp-=need(st.lv);st.lv++;st.rec.lv=Math.max(st.rec.lv,st.lv);dirty();st.hp=stats().hp;sum?sum.lv=st.lv:addLog(`<b>레벨 업! Lv ${st.lv}</b>`)}}
 const has=t=>cb.m&&cb.m.tr.includes(t);
-const bfv=k=>cb.bf[k]?cb.bf[k].v:0,atkN=S=>S.atk*(1+bfv('atk')/100),skCd=(sk,S)=>sk.cd/(1+S.spd/100);
-function spawn(){cb.potUsed=0;cb.m=mon(st.floor);cb.mhp=cb.m.hp;cb.sh=has('shield')?Math.round(cb.m.hp*.3):0;cb.rev=0;cb.pt=0;cb.mt=0;cb.mi=cb.m.int;cb.hit='';cb.got='';cb.ps={};cb.ms={};ev=true}
+const bfv=k=>cb.bf[k]?cb.bf[k].v:0,atkN=S=>S.atk*(1+bfv('atk')/100),skCd=(sk,S)=>sk.cd/(1+S.spd/100)*(1-(S.skcd||0)/100);
+function spawn(){cb.potUsed=0;cb.m=mon(st.floor);cb.mhp=cb.m.hp;cb.sh=has('shield')?Math.round(cb.m.hp*.3):0;cb.rev=0;cb.pt=0;cb.mt=0;cb.ft=0;cb.an=0;cb.mi=cb.m.int;cb.hit='';cb.got='';cb.ps={};cb.ms={};ev=true}
 const dmg=(a,d)=>a*a/(a+d)*(.9+Math.random()*.2);
 function applyS(o,k,v){if(k==='poison'){o.poison={s:Math.min(5,(o.poison?o.poison.s:0)+1),dps:v,t:4000}}else if(k==='bleed'||k==='burn')o[k]={dps:v,t:3000};else if(k==='stun')o.stun={t:v};else o.freeze={t:3000}}
 function tickS(o,dt){let d=0;for(const k in o){const e=o[k];if(e.dps)d+=e.dps*(e.s||1)*Math.min(dt,e.t)/1000;e.t-=dt;if(e.t<=0)delete o[k]}return d}
@@ -604,6 +722,7 @@ function healP(h,S){st.hp=Math.min(S.hp,st.hp+h*(has('curse')?.5:1))}
 function hurtP(d,S,sum){st.hp-=d*(1-Math.min(80,S.dr+bfv('dr'))/100);if(st.hp>0||cb.pd)return;
   if(cb.ucd<=0&&Math.random()*100<S.undying){st.hp=1;cb.ucd=3000;st.rec.ud++;cb.got='불사! HP 1로 버팀';sum?sum.ud++:0;return true}
   else if(cb.rcd<=0&&Math.random()*100<S.revive){st.hp=S.hp*.5;cb.rcd=60000;st.rec.rv++;cb.ps={};sum?sum.rv++:addLog('<b class="r6">부활!</b> HP 50%로 다시 일어났어요.',4)}
+  else if(rlOn('phd')&&cb.phcd<=0){st.hp=S.hp*.6;cb.phcd=120000/rlm('phd');cb.ps={};cb.got='불사조의 깃털! 부활';sum?sum.rv++:addLog('<b class="r5">불사조의 깃털</b>이 타오르며 다시 일어났어요.',5)}
   else cb.pd=true}
 function pAtk(S,counter,sum){const m=cb.m,M=cb.ms;
   if(has('dodge')&&Math.random()<.2){cb.hit=(counter?'반격 ':'')+'빗나감';return}
@@ -612,7 +731,7 @@ function pAtk(S,counter,sum){const m=cb.m,M=cb.ms;
   d=Math.max(1,Math.round(d));hitM(d);cb.cc=c?cb.cc+1:0;const rec=newMax(d,sum);cb.hit=(counter?'반격 ':'')+(c?(cb.cc>=3?cb.cc+'연속 치명타! ':'치명타! '):'')+fmt(d)+(bl?' (막힘)':'');
   emph(rec?'record':d>=m.hp*.25?'big':c?(cb.cc>=3?'ccrit':'crit'):'');
   if(S.ls)healP(d*S.ls/100,S);if(has('thorns'))st.hp-=d*.15,st.hp<=0&&hurtP(0,S,sum);
-  if(counter)return;const res=m.b?.5:0,go=k=>Math.random()*100<S[k]&&Math.random()>=res;
+  if(counter)return;if(rlOn('thn')&&++cb.an%10===0){const t=Math.max(1,Math.round(dmg(atkN(S),m.def*(1-S.pen/100))*3*rlm('thn')));hitM(t);cb.hit+=' · 번개 '+fmt(t)}const res=m.b?.5:0,go=k=>Math.random()*100<S[k]&&Math.random()>=res;
   if(go('bleed'))applyS(M,'bleed',d*.4);if(go('poison'))applyS(M,'poison',atkN(S)*.1);if(go('burn'))applyS(M,'burn',atkN(S)*.2);
   if(go('stun'))applyS(M,'stun',1000);if(go('freeze'))applyS(M,'freeze')}
 let mhT=0;
@@ -638,10 +757,10 @@ function mAtk(S,sum){const m=cb.m,P=cb.ps;
   if(S.thorns)hitM(d*S.thorns/100);if(Math.random()*100<S.counter)pAtk(S,true,sum)}
 function kill(S,sum){const m=cb.m,f=st.floor,R0=st.rec;cb.m=null;cb.wait=700;st.kills++;R0.k++;if(m.el)R0.ek++;
   if(m.b){R0.bk++;if(!st.eq.weapon)R0.f.nowpn=true;if(st.hp<S.hp*.05)R0.f.lowhp=true;if(!cb.potUsed)R0.f.nopot=true}
-  const gold=Math.round(m.gold*(1+S.gf/100)),xp=Math.round(m.xp*(1+S.xpb/100)),stn=m.b?5:m.el?2:Math.random()<.08?1:0;st.gold+=gold;R0.gold+=gold;st.stones+=stn;
+  const gold=Math.round(m.gold*(1+S.gf/100)*(rlOn('gld')&&Math.random()<.15*rlm('gld')?5:1)),xp=Math.round(m.xp*(1+S.xpb/100)*(sum?1+.1*bLv('train'):1)),stn=m.b?5:m.el?2:Math.random()<.08?1:0;st.gold+=gold;R0.gold+=gold;st.stones+=stn;
   if(sum){sum.k++;sum.gold+=gold;sum.xp+=xp;sum.st+=stn}else addLog(`${m.b?'<b>보스</b> ':m.el?'<b>정예</b> ':''}${m.n.replace('정예 ','')} 처치 <small>· XP +${fmt(xp)} · 은화 +${fmt(gold)}${stn?' · 강화석 +'+stn:''}</small>`);
   if((m.b||m.el)&&Math.random()<(m.b?.4:.08)*(1+S.coinp/100)){const n=m.b&&Math.random()<.25?2:1;st.coin+=n;R0.coin+=n;if(sum)sum.coin=(sum.coin||0)+n;else{addLog(`<b>소환 주화 +${n}</b> <small>· 펫 탭에서 뽑기</small>`,3);toast('coin','소환 주화 획득','+'+n+' (보유 '+st.coin+')')}}
-  gainXp(xp,sum);
+  gainXp(xp,sum);masGain(m,sum);relicDrop(m,sum);if(rlOn('soul'))healP(S.hp*.08*rlm('soul'),S);
   if(m.b||Math.random()<(m.el?.6:.2)*(1+S.mf/100))addItem(makeItem(f,m.b?1:0,S.mf+(m.el?50:0)),sum);
   if(m.b&&Math.random()<.3)addItem(makeItem(f,1,S.mf),sum);
   if(sum){}else if(f===st.cleared+1&&f<=MAXF){st.fp++;if(st.fp>=(isBoss(f)?1:NEED)){st.cleared=f;st.fp=0;R0.top=Math.max(R0.top,f);
@@ -654,34 +773,35 @@ function die(sum){st.rec.d++;chk(sum);cb.m=null;cb.pd=false;st.hp=0;cb.dead=5000
 function resolve(S,sum){if(cb.pd){die(sum);return true}
   if(cb.mhp<=0){if(has('revive')&&!cb.rev){cb.rev=1;cb.mhp=Math.round(cb.m.hp*.4);cb.ms={};cb.hit='되살아났다!';if(!sum)addLog(`${cb.m.n}이(가) 불멸의 의지로 되살아났어요!`);ev=true;return false}
     kill(S,sum);return true}return false}
-function update(dt,sum){const S=stats();if(st.hp>S.hp)st.hp=S.hp;cb.pcd-=dt;cb.ucd-=dt;cb.rcd-=dt;
+function update(dt,sum){const S=stats();if(st.hp>S.hp)st.hp=S.hp;cb.phcd=(cb.phcd||0)-dt;cb.pcd-=dt;cb.ucd-=dt;cb.rcd-=dt;
   if(cb.dead>0){cb.dead-=dt;st.hp=Math.min(S.hp,st.hp+S.hp*dt/5000);if(cb.dead<=0){cb.dead=0;st.hp=S.hp;ev=true}return}
   if(!st.fighting){st.hp=Math.min(S.hp,st.hp+S.hp*.05*dt/1000);return}
   if(!cb.m){cb.wait-=dt;st.hp=Math.min(S.hp,st.hp+S.hp*.03*dt/1000);if(cb.wait<=0)spawn();return}
-  const m=cb.m,P=cb.ps,M=cb.ms;
+  const m=cb.m,P=cb.ps,M=cb.ms;cb.ft+=dt;
   const pd=tickS(P,dt);if(pd)hurtP(pd,S,sum);if(S.regen)healP(S.hp*S.regen/100*dt/1000,S);
   const md=tickS(M,dt);if(md)hitM(md);if(has('regen'))cb.mhp=Math.min(m.hp,cb.mhp+m.hp*.015*dt/1000);
   for(const k in cb.bf)if((cb.bf[k].t-=dt)<=0)delete cb.bf[k];
   if(resolve(S,sum))return;
-  const pr=P.stun?0:dt*(P.freeze?.5:1),SK=itemSk(st.eq.weapon);cb.pt+=pr;
+  const pr=(P.stun?0:dt*(P.freeze?.5:1))*(rlOn('brs')&&st.hp<S.hp*.3?1+rlm('brs'):1)*(rlOn('hrg')&&cb.ft<5000?1+.5*rlm('hrg'):1),SK=itemSk(st.eq.weapon);cb.pt+=pr;
   const PA=st.pet&&PTM[st.pet].act;if(PA){cb.pa+=dt;if(cb.pa>=PA.cd){cb.pa=0;const pm=pmul(st.pet);
     if(PA.t==='heal'){healP(S.hp*PA.v*pm/100,S);cb.phit='회복 +'+fmt(S.hp*PA.v*pm/100)}
     else{const d=Math.max(1,Math.round(dmg(atkN(S),m.def*(1-S.pen/100))*PA.v*pm/100));hitM(d);cb.phit=fmt(d);if(PA.s&&!(m.b&&Math.random()<.5))applyS(M,PA.s,PA.s==='bleed'?d*.4:PA.s==='burn'?atkN(S)*.2:PA.s==='poison'?atkN(S)*.15:1000);if(resolve(S,sum))return}}}
-  if(SK){cb.sk+=pr;if(cb.sk>=skCd(SK,S)){cb.sk=0;castSk(SK,S,sum);if(resolve(S,sum))return}}
+  if(SK){cb.sk+=pr;if(cb.sk>=skCd(SK,S)){cb.sk=0;castSk(SK,S,sum);if(resolve(S,sum))return;if(Math.random()*100<S.sk2){castSk(SK,S,sum);cb.hit='추가 발동! '+cb.hit;if(resolve(S,sum))return}}}
   cb.mt+=M.stun?0:dt*(M.freeze?.5:1);cb.mi=m.int*(has('enrage')&&cb.mhp<m.hp*.3?.7:1);
   while(cb.pt>=S.int){cb.pt-=S.int;pAtk(S,false,sum);if(resolve(S,sum))return;if(Math.random()*100<S.multi){pAtk(S,false,sum);cb.hit='연속 '+cb.hit;if(resolve(S,sum))return}}
   while(cb.mt>=cb.mi){cb.mt-=cb.mi;mAtk(S,sum);if(resolve(S,sum))return;if(has('multi')&&Math.random()<.25){mAtk(S,sum);if(resolve(S,sum))return}}
   if(st.hp/S.hp*100<st.potAt&&st.pot>0&&cb.pcd<=0){st.pot--;st.rec.pot++;cb.potUsed=1;healP(S.hp*.4,S);cb.pcd=4000;sum?sum.pot++:0;ev=true}}
-function offline(dt){const cut=dt>CAP;dt=Math.min(dt,CAP);const sum={k:0,gold:0,xp:0,st:0,items:[],auto:0,d:0,pot:0,lv:0,cl:0,ud:0,rv:0,sk:0,myth:[],ach:[],tt:[]},lv0=st.lv;st.rec.off+=dt/3600000;
+function offline(dt){const cut=dt>capT();dt=Math.min(dt,capT());const sum={k:0,gold:0,xp:0,st:0,items:[],auto:0,d:0,pot:0,lv:0,cl:0,ud:0,rv:0,sk:0,myth:[],ach:[],tt:[]},lv0=st.lv;st.rec.off+=dt/3600000;
   for(let t=0;t<dt;t+=200)update(200,sum);chk(sum);
   const items=sum.items.sort((a,b)=>b.r-a.r).slice(0,12).map(i=>`<li>${ih(i)}</li>`).join('');
-  document.getElementById('mbody').innerHTML=`<h2 style="margin-top:0">자리 비운 동안</h2><p>${Math.floor(dt/3600000)}시간 ${Math.floor(dt%3600000/60000)}분 동안 몬스터 <b>${fmt(sum.k)}</b>마리를 잡았어요.${cut?' <small>(최대 12시간까지만 인정돼요)</small>':''}</p>
+  document.getElementById('mbody').innerHTML=`<h2 style="margin-top:0">자리 비운 동안</h2><p>${Math.floor(dt/3600000)}시간 ${Math.floor(dt%3600000/60000)}분 동안 몬스터 <b>${fmt(sum.k)}</b>마리를 잡았어요.${cut?` <small>(최대 ${capT()/3600000}시간까지만 인정돼요)</small>`:''}</p>
    <p><b>${st.floor}층</b>에서 사냥했어요.<br>XP +${fmt(sum.xp)}${st.lv>lv0?` · <b>Lv ${lv0} → ${st.lv}</b>`:''}<br>은화 +${fmt(sum.gold)} · 강화석 +${fmt(sum.st)} · 물약 ${sum.pot}개 사용${sum.coin?` · <b>소환 주화 +${sum.coin}</b>`:''}${sum.sk?` · 무기 스킬 ${fmt(sum.sk)}번`:''}<br><small>자리를 비운 동안에는 위층으로 올라가지 않고 ${st.floor}층에서만 사냥해요.</small>${sum.ud||sum.rv?`<br>불사 ${sum.ud}번 · 부활 ${sum.rv}번 발동`:''}${sum.d?`<br><span class="r5">${sum.d}번 쓰러졌어요.</span>`:''}</p>
    ${sum.ach.length||sum.tt.length?`<p><b>업적 ${sum.ach.length}개 달성</b>${sum.ach.length?' · '+sum.ach.slice(0,6).join(', ')+(sum.ach.length>6?' 외':''):''}${sum.tt.length?`<br><b>새 칭호</b> · ${sum.tt.join(', ')}`:''}</p>`:''}
+   ${sum.rel?`<p><b>유물</b> · ${sum.rel.join(', ')}</p>`:''}${bLv('train')?`<p class="sub">훈련장 덕분에 경험치 +${bLv('train')*10}%</p>`:''}
    <p>가방에 들어온 장비 ${sum.items.length}개${sum.auto?` · 자동 처리 ${sum.auto}개`:''}</p><ul>${items}</ul><button class="btn" data-close>확인</button>`;
   document.getElementById('modal').classList.add('show');addLog(`자리 비운 동안 ${st.floor}층에서 ${fmt(sum.k)}마리 처치`);
   const best=sum.items.concat(sum.myth).sort((a,b)=>b.r-a.r)[0];if(best&&best.r>=5)fx(best)}
-function tick(){const now=Date.now();let dt=Math.max(0,now-st.last);st.last=now;
+function tick(){const now=Date.now();let dt=Math.max(0,now-st.last);st.last=now;baseTick(now);if(st.bm&&now>=st.bm.t&&isU('bm')){bmRefresh();if(view==='shop')ev=true}
   if(dt>OFF&&st.fighting){offline(dt);save()}else while(dt>0){const s=Math.min(dt,250);update(s);dt-=s}
   if(ev){ev=false;render(false)}else upd()}
 const W=(id,p)=>{const e=document.getElementById(id);if(e)e.style.width=Math.max(0,Math.min(100,p))+'%'},T=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t};
@@ -696,14 +816,14 @@ function upd(){const S=stats();W('php',st.hp/S.hp*100);W('php2',st.hp/S.hp*100);
   const a=document.getElementById('pst'),b=document.getElementById('mst');if(a)a.innerHTML=sc(cb.ps)+Object.entries(cb.bf).map(([k,v])=>`<span class="chip b">${BFN[k]} +${v.v}%</span>`).join('');if(b)b.innerHTML=sc(cb.ms)}
 function navBtn(v,l,x=''){return`<button class="nb${view===v?' on':''}" data-v="${v}"><span>${l}${v==='dungeon'&&st.fighting?'<i class="dot" aria-label="전투 중"></i>':''}</span><small>${x}</small></button>`}
 function renderNav(){document.getElementById('nav').innerHTML=`<div class="brand"><svg width="30" height="38" viewBox="0 0 30 38" aria-hidden="true"><path d="M15 2l5 7H10z" fill="#ffb547"/><rect x="9" y="9" width="12" height="27" fill="#3a3631" stroke="#8d877c" stroke-width="2"/><rect x="13" y="13" width="4" height="5" rx="2" fill="#ffb547"/><rect x="13" y="22" width="4" height="5" rx="2" fill="#fff4d6"/><rect x="4" y="34" width="22" height="3" rx="1.5" fill="#8d877c"/></svg><b>무한의<br>탑</b></div>
- ${navBtn('dungeon','던전',st.floor+'층')}${navBtn('char','캐릭터','Lv '+st.lv)}${navBtn('bag','가방',st.inv.length+'/'+st.bag)}${navBtn('pet','펫','주화 '+st.coin)}${navBtn('ach','업적',st.ach.length+'/'+ACH.length)}${navBtn('title','칭호',st.tit.length+'/'+TTL.length)}${navBtn('rebirth','환생',st.rb?st.rb+'회':st.cleared>=MAXF?'가능':'')}${navBtn('shop','상점')}${navBtn('codex','도감·밸런스')}${navBtn('settings','저장·설정')}`}
+ ${navBtn('dungeon','던전',st.floor+'층')}${navBtn('char','캐릭터','Lv '+st.lv)}${navBtn('bag','가방',st.inv.length+'/'+st.bag)}${navBtn('pet','펫','주화 '+st.coin)}${isU('mast')?navBtn('mast','숙련',st.eq.weapon?WTM[st.eq.weapon.w][1]+' '+masLv(st.mas[st.eq.weapon.w]||0):''):''}${isU('relic')?navBtn('relic','유물',st.rq.length+'/'+rlSlots()):''}${isU('base')?navBtn('base','거점',terList().length?'영지 '+terList().length:''):''}${navBtn('ach','업적',st.ach.length+'/'+ACH.length)}${navBtn('title','칭호',st.tit.length+'/'+TTL.length)}${navBtn('rebirth','환생',st.rb?st.rb+'회':st.cleared>=MAXF?'가능':'')}${navBtn('shop','상점')}${navBtn('codex','도감·밸런스')}${navBtn('settings','저장·설정')}`}
 function topBar(){const S=stats();return`<div class="top"><span><b>Lv ${st.lv}</b></span><span class="grow"><small>XP ${fmt(st.xp)} / ${fmt(need(st.lv))}</small><div class="bar xp"><i style="width:${st.xp/need(st.lv)*100}%"></i></div></span>
  <span class="grow"><small id="phpt2"></small><div class="bar hp"><i id="php2"></i></div></span><span>은화 <b>${fmt(st.gold)}</b></span><span>강화석 <b>${fmt(st.stones)}</b></span><span>물약 <b>${st.pot}</b></span><span>주화 <b>${st.coin}</b></span></div>`}
 function dungeonView(){
   return`<div id="dpart">${dPart()}</div>
   <div class="ctl" style="margin-top:12px"><label><input type="checkbox" data-autoup ${st.autoUp?'checked':''}> 자동 도전 (돌파하면 위층으로, 아래층에서 10마리 잡으면 최고층에 다시 도전)</label>
    <label>물약 자동 사용: HP <select data-potat>${[0,20,30,40,50,60,70].map(v=>`<option value="${v}" ${v===st.potAt?'selected':''}>${v?v+'% 미만':'사용 안 함'}</option>`).join('')}</select></label></div>
-  <p class="sub">몬스터를 잡으면 20% 확률로 장비가 나와요(정예 60%, 보스는 확정·레어 이상). 몬스터 기믹 이름에 마우스를 올리면 효과가 보여요. 쓰러지면 한 층 아래로 내려가요. 장비를 바꿔 끼우고 다시 도전하세요.<br>창을 닫거나 자리를 비운 동안에는 위층으로 올라가지 않고 지금 층에서만 사냥해요(쓰러져도 층 유지).</p>`}
+  <p class="sub">${nextU()?nextU()+'<br>':''}몬스터를 잡으면 20% 확률로 장비가 나와요(정예 60%, 보스는 확정·레어 이상). 몬스터 기믹 이름에 마우스를 올리면 효과가 보여요. 쓰러지면 한 층 아래로 내려가요. 장비를 바꿔 끼우고 다시 도전하세요.<br>창을 닫거나 자리를 비운 동안에는 위층으로 올라가지 않고 지금 층에서만 사냥해요(쓰러져도 층 유지).</p>`}
 function dPart(){const f=st.floor,z=zoneOf(f),S=stats(),front=st.cleared+1,m=cb.m;
   const prog=f===front?`돌파 진행 <b>${st.fp} / ${isBoss(f)?1:NEED}</b>${isBoss(f)?' · 보스를 쓰러뜨리면 다음 지역이 열려요':''}`:'이미 돌파한 층 · 반복 사냥 중';
   return`<div class="head"><h1>${f}층${isBoss(f)?' · 보스':''}</h1><span>${z[0]}</span><small>최고 돌파 ${st.cleared}층</small></div><p style="margin:6px 0 0">${prog}</p>
@@ -752,7 +872,7 @@ function bagRow(it){const cur=st.eq[it.s],d=mainVal(it)-(cur?mainVal(cur):0);
 const potCost=()=>20+st.lv*4,bagCost=()=>Math.round(500*1.5**((st.bag-30)/5));
 function shopView(){const p=potCost(),b=bagCost();return`<h1>상점</h1><p class="sub">은화는 몬스터 처치와 장비 판매로 모아요.</p><div class="grid">
   <div class="card"><b>체력 물약</b><small>최대 HP의 40% 회복 · 재사용 4초 · 보유 ${st.pot}개</small><div>개당 ${fmt(p)} 은화</div><div class="ctl">${[1,10,50].map(n=>`<button class="btn s" data-pot="${n}" ${st.gold<p*n?'disabled':''}>${n}개</button>`).join('')}</div></div>
-  <div class="card"><b>가방 확장 +5칸</b><small>현재 ${st.bag}칸</small><div>${fmt(b)} 은화</div><button class="btn s" data-bagup ${st.gold<b?'disabled':''}>구매</button></div></div>`}
+  <div class="card"><b>가방 확장 +5칸</b><small>현재 ${st.bag}칸</small><div>${fmt(b)} 은화</div><button class="btn s" data-bagup ${st.gold<b?'disabled':''}>구매</button></div></div>${bmView()}`}
 function codexView(){const m1=f=>{const b=isBoss(f),m=gm(f);return{hp:40*m*(b?10:1),atk:8*m*(b?1.5:1)}},pct=r=>r?(RW[r]/100).toFixed(2):(100-RW.reduce((a,b)=>a+b)/100).toFixed(2);
   return`<h1>도감 · 밸런스</h1><p class="sub">게임에 들어간 수치 전부예요.</p>
   <h2>장비 등급</h2><div class="scroll"><table><thead><tr><th>등급</th><th class="num">기본 드롭 비율</th><th class="num">주 능력치</th><th class="num">추가 옵션</th><th class="num">분해 시 강화석</th></tr></thead><tbody>
@@ -797,7 +917,7 @@ function titleView(){const t=st.title&&TTM[st.title];
     <button class="btn s${st.title===x.id?' g':''}" data-ttl="${st.title===x.id?'':x.id}">${st.title===x.id?'해제':'장착'}</button></span></div>`).join('')}</div>`}
 function petView(){const own=PETS.filter(p=>st.pets[p.id]).sort((a,b)=>b.g-a.g||a.n.localeCompare(b.n)),A=st.pet&&PTM[st.pet];
   return`<div class="head"><h1>펫</h1><span>${own.length} / ${PETS.length}종 · 소환 주화 <b>${st.coin}</b></span></div>
-  <p>정예 몬스터와 보스를 잡으면 가끔 <b>소환 주화</b>가 나와요. 주화로 펫을 뽑으면 <b>영구히</b> 함께해요(환생해도 유지). 펫은 한 마리만 데리고 다닐 수 있어요.</p>
+  <p>정예 몬스터와 보스를 잡으면 가끔 <b>소환 주화</b>가 나와요. 주화로 펫을 뽑으면 <b>영구히</b> 함께해요(환생해도 유지). 펫은 한 마리만 데리고 다닐 수 있어요.<br><b>보유 효과</b>: 가진 펫은 데리고 다니지 않아도 역할에 맞는 작은 보너스를 줘요(등급·레벨이 높을수록 커짐).${Object.keys(petOwnTot()).length?` 지금 합계 · ${bns(Object.entries(petOwnTot()).map(([k,v])=>[k,+v.toFixed(2)]))}`:''}</p>
   <div class="gbox"><div class="ctl"><button class="btn" data-pull="1" ${st.coin<1?'disabled':''}>1회 뽑기 · 주화 1</button><button class="btn" data-pull="10" ${st.coin<10?'disabled':''}>10회 뽑기 · 주화 10</button></div>
    <small>10회 뽑기는 유니크 이상 1마리 보장 · 같은 펫이 또 나오면 Lv +1 (최대 ${PMAX}, Lv당 효과 +10%) · Lv ${PMAX}에서 또 나오면 강화석으로 바뀜</small>
    <div class="rates">${R.map(([n,c],g)=>`<span class="${c}">${n} ${PRATE[g]}%</span>`).join('')}</div></div>
@@ -805,7 +925,7 @@ function petView(){const own=PETS.filter(p=>st.pets[p.id]).sort((a,b)=>b.g-a.g||
   <h2>보유한 펫</h2>${own.length?`<div class="agrid">${own.map(p=>petCard(p)).join('')}</div>`:'<p class="sub">아직 펫이 없어요. 소환 주화를 모아 뽑아 보세요. 아직 만나지 못한 펫은 보이지 않아요.</p>'}`}
 function petCard(p,big){const lv=st.pets[p.id],on=st.pet===p.id;
   return`<div class="acard g${p.g}${on&&!big?' on':''}"><span class="pbadge ${R[p.g][1]}">${pic(p.id)}</span><span>${gtag(p.g)}<b class="${R[p.g][1]} gx${p.g}">${p.n}</b><small>${p.role} · Lv ${lv} / ${PMAX}</small>
-   <small class="ab">${petDesc(p,pmul(p.id))}</small>${big?'':`<button class="btn s${on?' g':''}" data-pet="${on?'':p.id}">${on?'함께하는 중 · 해제':'데리고 다니기'}</button>`}</span></div>`}
+   <small class="ab">${petDesc(p,pmul(p.id))}</small><small>보유 효과 · ${bns([pOwn(p)])}</small>${big?'':`<button class="btn s${on?' g':''}" data-pet="${on?'':p.id}">${on?'함께하는 중 · 해제':'데리고 다니기'}</button>`}</span></div>`}
 let gT=[],gRes=null;
 const gClear=()=>{gT.forEach(clearTimeout);gT=[]};
 function showGacha(out){gClear();gRes=out;const best=out.reduce((a,o)=>o.p.g>a.p.g?o:a,out[0]),e=document.getElementById('gacha');e.className='show';
@@ -830,13 +950,13 @@ function rebirthView(){const can=st.cleared>=MAXF,n=Math.min(st.rb,RU.length);
     <span>공격력·HP·방어력 ×${f2(1+.2*st.rb)} <small>(회당 +20%)</small></span><span>경험치·은화 보상 ×${f2(1+.3*st.rb)} <small>(회당 +30%)</small></span><span>높은 등급 드롭 +${st.rb*10}% <small>(회당 +10%)</small></span></div>
    <div class="card"><b>${ica('floor')} 탑의 규칙</b><small>몬스터 능력치 ×${f2(1+.15*st.rb)} (회당 +15%)</small>${n?RU.slice(0,n).map(u=>`<span>· <b>${u[0]}</b> <small>${u[1]}</small></span>`).join(''):'<span class="sub">아직 없음</span>'}
     ${st.rb<RU.length?`<small>다음 환생: 「${RU[st.rb][0]}」 ${RU[st.rb][1]}</small>`:''}</div>
-   <div class="card"><b>${ica('lock')} 유지되는 것</b><small>업적·칭호와 그 보너스 · 환생 횟수와 강화 · 기록 · 가방 크기 · 설정${st.up.her?' · 유산으로 지키는 장비':''}</small>
+   <div class="card"><b>${ica('lock')} 유지되는 것</b><small>업적·칭호와 그 보너스 · 펫 · 무기 숙련 · 유물 · 거점과 영지 · 환생 횟수와 강화 · 기록 · 가방 크기 · 설정${st.up.her?' · 유산으로 지키는 장비':''}</small>
     <b>초기화되는 것</b><small>레벨 · 층 · 장비와 가방 속 장비 · 은화 · 강화석 · 물약</small></div></div>
   <p style="margin-top:16px"><button class="btn" data-rebirth ${can?'':'disabled'}>${can?(rbArm?`정말요? 한 번 더 누르면 환생해요 (정수 +${essGain()})`:`환생하기 · 기억의 정수 +${essGain()}`):`100층을 돌파하면 환생할 수 있어요 (지금 ${st.cleared}층)`}</button></p>
   <h2>기억의 정수로 영구 강화</h2><p class="sub">환생할 때 얻는 기억의 정수로 사요. 강화는 영구히 남아요. 정수 = 10 + 환생 횟수×5 + 레벨÷10.</p>
   ${UP.map(([k,nm,key,per,mx,d])=>{const lv=st.up[k]||0,c=upCost(k);return`<div class="row"><span class="rowic">${ica(k==='her'?'enh':'level')}</span><span class="nm"><b>${nm}</b> <small>${lv} / ${mx}단계</small><br><small>${key?`${d} +${per}% / 단계 · 지금 +${lv*per}%`:d}</small></span>
    <button class="btn s" data-up="${k}" ${lv>=mx||st.ess<c?'disabled':''}>${lv>=mx?'최대':`강화 · 정수 ${c}`}</button></div>`}).join('')}`}
-const VIEWS={pet:petView,ach:achView,title:titleView,rebirth:rebirthView,dungeon:dungeonView,char:charView,bag:bagView,shop:shopView,codex:codexView,settings:settingsView};
+const VIEWS={mast:masView,relic:relicView,base:baseView,pet:petView,ach:achView,title:titleView,rebirth:rebirthView,dungeon:dungeonView,char:charView,bag:bagView,shop:shopView,codex:codexView,settings:settingsView};
 function render(full=true){document.body.classList.toggle('color',st.color);renderNav();const m=document.getElementById('main');
   if(full||!m.querySelector('.top')){m.innerHTML=topBar()+VIEWS[view]();if(view==='settings')document.getElementById('exp').value=btoa(unescape(encodeURIComponent(JSON.stringify(st))))}
   else{m.querySelector('.top').outerHTML=topBar();const dp=document.getElementById('dpart');if(dp)dp.innerHTML=dPart()}
@@ -847,6 +967,12 @@ document.addEventListener('change',e=>{const d=e.target.dataset,v=e.target.value
 document.getElementById('fx').addEventListener('click',()=>{clearTimeout(fxT);document.getElementById('fx').className=''});
 document.addEventListener('click',e=>{const t=e.target.closest('button')||e.target.closest('[data-gskip]');if(!t)return;const d=t.dataset;
   if(d.sf){slotF=d.sf;render();return}
+  if(d.rl){const id=d.rl;if(rlOn(id))st.rq=st.rq.filter(x=>x!==id);else if(st.rel[id]&&st.rq.length<rlSlots())st.rq.push(id);dirty();save();render();return}
+  if(d.bu){const k=d.bu,c=bCost(k);if(bLv(k)<BMX&&st.gold>=c){st.gold-=c;st.base[k]=bLv(k)+1;if(k==='lab'&&st.base[k]===1)st.labT=Date.now();addLog(`거점 · <b>${BF.find(b=>b[0]===k)[1]}</b> ${st.base[k]}단계`)}chk();save();render();return}
+  if(d.tu){const f=+d.tu,c=tCost(f);if(terList().includes(f)&&tLv(f)<BMX&&st.gold>=c){baseTick(Date.now());st.gold-=c;st.ter[f]=tLv(f)+1;addLog(`영지 · <b>${zoneOf(f)[0]}</b> ${st.ter[f]}단계`)}chk();save();render();return}
+  if('tc' in d){baseTick(Date.now());const[g,s2,c]=terCollect();addLog(`영지 수확 · 은화 +${fmt(g)} · 강화석 +${s2}${c?' · 주화 +'+c:''}`);chk();save();render();return}
+  if(d.bm){bmBuy(+d.bm);chk();save();render();return}
+  if('bmr' in d){if(st.coin>=3){st.coin-=3;bmRefresh();addLog('암시장 품목을 바꿨어요.')}save();render();return}
   if(d.pull){const out=pullPets(+d.pull);if(out){addLog(`펫 뽑기 ${out.length}회: ${out.filter(o=>o.p.g>=3).map(o=>`<b class="${R[o.p.g][1]}">${o.p.n}</b>`).join(', ')||'평범한 결과'}`,Math.max(...out.map(o=>o.p.g)));chk();save();render();showGacha(out)}return}
   if('gskip' in d||'gnext' in d){if('gskip' in d&&gRes)gReveal(gRes.reduce((a,o)=>o.p.g>a.p.g?o:a,gRes[0]));else if(gRes&&gRes.length>1)gGrid();else{gClear();document.getElementById('gacha').className=''}return}
   if('gclose' in d){gClear();document.getElementById('gacha').className='';return}
@@ -873,7 +999,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button')||e.targ
   else if('close' in d){document.getElementById('modal').classList.remove('show');return}
   chk();save();render()});
 if(!st.log.length)addLog('탑의 1층에 들어섰어요. 전투를 시작해 장비를 모으고 위층으로 올라가 보세요.');else hot=st.log.length;
-{const s0={ach:[],tt:[]};chk(s0);if(s0.ach.length||s0.tt.length)addLog(`지금까지의 기록으로 업적 ${s0.ach.length}개 · 칭호 ${s0.tt.length}개를 얻었어요.`)}
+{const s0={ach:[],tt:[],un:[]};chk(s0);if(s0.un.length)addLog(`<b class="r4">열린 콘텐츠</b> · ${s0.un.join(', ')}`,4);if(s0.ach.length||s0.tt.length)addLog(`지금까지의 기록으로 업적 ${s0.ach.length}개 · 칭호 ${s0.tt.length}개를 얻었어요.`)}
 render();tick();setInterval(tick,100);setInterval(save,10000);addEventListener('visibilitychange',save);addEventListener('pagehide',save);
 }
 </script></body></html>
