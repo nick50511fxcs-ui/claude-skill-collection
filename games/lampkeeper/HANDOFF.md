@@ -15,7 +15,7 @@ Melvor Idle의 "방치형 + 숫자 성장" 느낌만 가져온 **텍스트 기�
 | 밸런스 시험 스크립트 | `games/lampkeeper/tools/sim-test.js` (Playwright) |
 | 브랜치 | `claude/magical-archimedes-dswdbx` (이전: `claude/admiring-ritchie-of68hi`, PR 없음) |
 | 게시된 페이지 (claude.ai 아티팩트) | https://claude.ai/artifact/T5vRHD7HBLCPumyN6p6hYU |
-| 아티팩트 slug | `d33d8029-337f-4454-940e-5b6217efecd9` (마지막 버전 `1796350697-e70a`, 비공개) |
+| 아티팩트 slug | `d33d8029-337f-4454-940e-5b6217efecd9` (마지막 버전 `1796358430-03f2`, 비공개) |
 
 다시 게시하기: `publish_files`에 `slug` + `base_version`(먼저 `get_artifact`로 최신 버전 확인) + `files=[{as:"index.html", path:".../games/lampkeeper/index.html"}]`.
 
