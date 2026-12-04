@@ -15,7 +15,8 @@
 
 ### 최근 작업 흐름 (오래된 것 → 최신)
 펫 초상화(선화 → 일러스트 → 픽셀 아트 시트, 이름을 그림에 맞춤) → 층별 콘텐츠(무기 숙련·거점·유물·영지·암시장) → 숙련·유물 환생 유지 + 펫 보유 효과 → 보스 층 방치 불가(한 층 아래에서 사냥) → 숙련 등급 초급/중급/고급/마스터 → 추가 옵션까지 계산하는 장비 비교 → **비교 결과 초록/빨강 고정 + 게임 텍스트 전부 단답형**(존댓말 104곳 교체).
-사용자가 아직 답하지 않은 제안은 없음. 다음 요청을 기다리는 상태.
+→ 2026-12: 방치 중 잦은 사망 시 하강 · 보스전 기준 비교 · 방어구·장신구 이름 · 시험 봇 개편.
+사용자에게 은화·강화석이 남는 문제의 해결 방향을 물어본 상태.
 
 ## 한 줄 요약
 Melvor Idle의 "방치형 + 숫자 성장" 느낌만 가져온 **텍스트 기반 웹 던전 RPG**.
@@ -28,7 +29,7 @@ Melvor Idle의 "방치형 + 숫자 성장" 느낌만 가져온 **텍스트 기�
 | 밸런스 시험 스크립트 | `games/lampkeeper/tools/sim-test.js` (Playwright) |
 | 브랜치 | `claude/magical-archimedes-dswdbx` (이전: `claude/admiring-ritchie-of68hi`, PR 없음) |
 | 게시된 페이지 (claude.ai 아티팩트) | https://claude.ai/artifact/T5vRHD7HBLCPumyN6p6hYU |
-| 아티팩트 slug | `d33d8029-337f-4454-940e-5b6217efecd9` (마지막 버전 `1796366023-e904`, 비공개) |
+| 아티팩트 slug | `d33d8029-337f-4454-940e-5b6217efecd9` (마지막 버전 `1796367018-d365`, 비공개) |
 
 다시 게시하기: `publish_files`에 `slug` + `base_version`(먼저 `get_artifact`로 최신 버전 확인) + `files=[{as:"index.html", path:".../games/lampkeeper/index.html"}]`.
 
