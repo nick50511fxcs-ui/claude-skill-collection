@@ -269,7 +269,8 @@ const Z=[['이끼 낀 지하수로',[['초록 슬라임',['regen']],['하수 쥐
  ['시간의 미궁',[['태엽 병정',['armor','multi']],['시간 망령',['freeze','stun']],['미궁의 황소',['enrage','stun','crit']]],['시간을 먹는 자',['freeze','stun','regen','shield']],'#5e5330'],
  ['빛을 삼킨 자의 옥좌',[['어둠의 사도',['curse','poison','burn']],['검은 불꽃',['burn','thorns','enrage']],['몰락한 탑지기',['block','revive','crit','bleed']]],['빛을 삼킨 자',['shield','revive','enrage','curse','crit','burn']],'#1d1a1a']];
 const PRE=['낡은','고블린','망자의','서리','화염','그림자','천공의','심연의','시간의','어둠의'];
-const MAXF=100,NEED=10,OFF=300000,CAP=12*3600000,KEY='lampkeeper-rpg-v1';
+// ONS: 접속 보너스 — 창을 켜 둔 동안 전투가 1.5배 빠르게 진행(방치 보상 < 접속 보상). 방치 계산(offline)에는 적용 안 함
+const ONS=1.5,MAXF=100,NEED=10,OFF=300000,CAP=12*3600000,KEY='lampkeeper-rpg-v1';
 const ENR=[100,95,90,80,70,60,50,40,30,20,25,20,18,15,12,10,8,7,6,5],EMAX=20;
 // 강화 비용: +10까지는 예전 그대로, +11~+20(한계 돌파)은 강화석 (단계)×4 + 은화 200×(단계−10)×장비 Lv 배수×등급 배수
 const enhC=it=>it.en>=EMAX?null:it.en<10?{p:ENR[it.en],s:(it.en+1)*2,g:Math.round(20*(it.en+1)*gi(it.il))}:{p:ENR[it.en],s:(it.en+1)*4,g:Math.round(200*(it.en-9)*gi(it.il)*RM[it.r])};
@@ -560,7 +561,7 @@ function relicDrop(m,sum,force){if(!force&&(!isU('relic')||!(m.b?Math.random()<.
 
 // --- 거점: 은화로 짓는 영구 시설
 const BF=[['smith','대장간','판매 은화 · 분해 강화석 +10% / 단계',300],['lab','약제실','30분마다 물약을 단계 수만큼 생산 (200개까지)',200],
- ['train','훈련장','자리 비운 동안 얻는 경험치 +10% / 단계',400],['vault','보물창고','자리 비움 인정 시간 +1시간 / 단계 (기본 12시간)',500]];
+ ['train','훈련장','경험치 +10% / 단계 (접속 중 · 방치 모두)',400],['vault','보물창고','자리 비움 인정 시간 +1시간 / 단계 (기본 12시간)',500]];
 const BMX=10,bLv=k=>(st.base&&st.base[k])||0,bCost=k=>Math.round(BF.find(b=>b[0]===k)[3]*3*1.13**24*2.3**bLv(k)),capT=()=>CAP+bLv('vault')*3600000;
 // --- 영지: 보스 층(10층마다)이 영지가 되어 시간당 자원 생산(최대 12시간치 보관)
 const g0=f=>3*1.13**(f-1),TCAP=12;
@@ -794,7 +795,7 @@ function mAtk(S,sum){const m=cb.m,P=cb.ps;
   if(S.thorns)hitM(d*S.thorns/100);if(Math.random()*100<S.counter)pAtk(S,true,sum)}
 function kill(S,sum){const m=cb.m,f=st.floor,R0=st.rec;cb.m=null;cb.wait=700;st.kills++;R0.k++;if(m.el)R0.ek++;
   if(m.b){R0.bk++;if(!st.eq.weapon)R0.f.nowpn=true;if(st.hp<S.hp*.05)R0.f.lowhp=true;if(!cb.potUsed)R0.f.nopot=true}
-  const gold=Math.round(m.gold*(1+S.gf/100)*(rlOn('gld')&&Math.random()<.15*rlm('gld')?5:1)),xp=Math.round(m.xp*(1+S.xpb/100)*(sum?1+.1*bLv('train'):1)),stn=m.b?5:m.el?2:Math.random()<.08?1:0;st.gold+=gold;R0.gold+=gold;st.stones+=stn;
+  const gold=Math.round(m.gold*(1+S.gf/100)*(rlOn('gld')&&Math.random()<.15*rlm('gld')?5:1)),xp=Math.round(m.xp*(1+S.xpb/100)*(1+.1*bLv('train'))),stn=m.b?5:m.el?2:Math.random()<.08?1:0;st.gold+=gold;R0.gold+=gold;st.stones+=stn;
   if(sum){sum.k++;sum.fk++;sum.gold+=gold;sum.xp+=xp;sum.st+=stn}else addLog(`${m.b?'<b>보스</b> ':m.el?'<b>정예</b> ':''}${m.n.replace('정예 ','')} 처치 <small>· XP +${fmt(xp)} · 은화 +${fmt(gold)}${stn?' · 강화석 +'+stn:''}</small>`);
   if((m.b||m.el)&&Math.random()<(m.b?.4:.08)*(1+S.coinp/100)){const n=m.b&&Math.random()<.25?2:1;st.coin+=n;R0.coin+=n;if(sum)sum.coin=(sum.coin||0)+n;else{addLog(`<b>소환 주화 +${n}</b> <small>· 펫 탭에서 뽑기</small>`,3);toast('coin','소환 주화 획득','+'+n+' (보유 '+st.coin+')')}}
   gainXp(xp,sum);masGain(m,sum);relicDrop(m,sum);if(rlOn('soul'))healP(S.hp*.08*rlm('soul'),S);
@@ -835,14 +836,14 @@ function offline(dt){const bf=isBoss(st.floor)?st.floor:0;if(bf){st.floor=bf-1;c
   for(let t=0;t<dt;t+=100)update(100,sum);   // 접속 중(0.1초마다 tick)과 같은 계산 단위chk(sum);
   const items=sum.items.sort((a,b)=>b.r-a.r).slice(0,12).map(i=>`<li>${ih(i)}</li>`).join('');
   document.getElementById('mbody').innerHTML=`<h2 style="margin-top:0">자리 비운 동안</h2><p>${Math.floor(dt/3600000)}시간 ${Math.floor(dt%3600000/60000)}분 동안 몬스터 <b>${fmt(sum.k)}</b>마리 처치.${cut?` <small>(최대 ${capT()/3600000}시간까지만 인정)</small>`:''}</p>
-   <p><b>${st.floor}층</b>에서 사냥.<br>XP +${fmt(sum.xp)}${st.lv>lv0?` · <b>Lv ${lv0} → ${st.lv}</b>`:''}<br>은화 +${fmt(sum.gold)} · 강화석 +${fmt(sum.st)} · 물약 ${sum.pot}개 사용${sum.coin?` · <b>소환 주화 +${sum.coin}</b>`:''}${sum.sk?` · 무기 스킬 ${fmt(sum.sk)}번`:''}<br><small>자리를 비운 동안에는 위층으로 올라가지 않고 ${st.floor}층에서만 사냥.</small>${bf?`<br><b class="r5">${bf}층은 보스 층이라 방치 사냥 불가 → ${bf-1}층에서 사냥.</b>`:''}${sum.ud||sum.rv?`<br>불사 ${sum.ud}번 · 부활 ${sum.rv}번 발동`:''}${sum.d?`<br><span class="r5">${sum.d}번 쓰러짐.</span>`:''}${sum.dn?`<br><b class="r5">${sum.dn}층에서 자주 쓰러짐 → ${st.floor}층으로 내려가 사냥.</b>`:''}</p>
+   <p><b>${st.floor}층</b>에서 사냥.<br>XP +${fmt(sum.xp)}${st.lv>lv0?` · <b>Lv ${lv0} → ${st.lv}</b>`:''}<br>은화 +${fmt(sum.gold)} · 강화석 +${fmt(sum.st)} · 물약 ${sum.pot}개 사용${sum.coin?` · <b>소환 주화 +${sum.coin}</b>`:''}${sum.sk?` · 무기 스킬 ${fmt(sum.sk)}번`:''}<br><small>자리를 비운 동안에는 위층으로 올라가지 않고 ${st.floor}층에서만 사냥. 창을 켜 두면 전투 속도 ×${ONS}.</small>${bf?`<br><b class="r5">${bf}층은 보스 층이라 방치 사냥 불가 → ${bf-1}층에서 사냥.</b>`:''}${sum.ud||sum.rv?`<br>불사 ${sum.ud}번 · 부활 ${sum.rv}번 발동`:''}${sum.d?`<br><span class="r5">${sum.d}번 쓰러짐.</span>`:''}${sum.dn?`<br><b class="r5">${sum.dn}층에서 자주 쓰러짐 → ${st.floor}층으로 내려가 사냥.</b>`:''}</p>
    ${sum.ach.length||sum.tt.length?`<p><b>업적 ${sum.ach.length}개 달성</b>${sum.ach.length?' · '+sum.ach.slice(0,6).join(', ')+(sum.ach.length>6?' 외':''):''}${sum.tt.length?`<br><b>새 칭호</b> · ${sum.tt.join(', ')}`:''}</p>`:''}
    ${sum.rel?`<p><b>유물</b> · ${sum.rel.join(', ')}</p>`:''}${bLv('train')?`<p class="sub">훈련장 덕분에 경험치 +${bLv('train')*10}%</p>`:''}
    <p>가방에 들어온 장비 ${sum.items.length}개${sum.auto?` · 자동 처리 ${sum.auto}개`:''}</p><ul>${items}</ul><button class="btn" data-close>확인</button>`;
   document.getElementById('modal').classList.add('show');addLog(`자리 비운 동안 ${st.floor}층에서 ${fmt(sum.k)}마리 처치`);
   const best=sum.items.concat(sum.myth).sort((a,b)=>b.r-a.r)[0];if(best&&best.r>=5)fx(best)}
 function tick(){const now=Date.now();let dt=Math.max(0,now-st.last);st.last=now;baseTick(now);if(st.bm&&now>=st.bm.t&&isU('bm')){bmRefresh();if(view==='shop')ev=true}
-  if(dt>OFF&&st.fighting){offline(dt);save()}else while(dt>0){const s=Math.min(dt,250);update(s);dt-=s}
+  if(dt>OFF&&st.fighting){offline(dt);save()}else while(dt>0){const s=Math.min(dt,250);update(s*ONS);dt-=s}   // 접속 중에는 전투 시간이 ONS배로 흐름
   if(ev){ev=false;render(false)}else upd()}
 const W=(id,p)=>{const e=document.getElementById(id);if(e)e.style.width=Math.max(0,Math.min(100,p))+'%'},T=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t};
 let lastFx=0;
@@ -863,7 +864,7 @@ function dungeonView(){
   return`<div id="dpart">${dPart()}</div>
   <div class="ctl" style="margin-top:12px"><label><input type="checkbox" data-autoup ${st.autoUp?'checked':''}> 자동 도전 (돌파하면 위층으로, 아래층에서 10마리 잡으면 최고층에 다시 도전)</label>
    <label>물약 자동 사용: HP <select data-potat>${[0,20,30,40,50,60,70].map(v=>`<option value="${v}" ${v===st.potAt?'selected':''}>${v?v+'% 미만':'사용 안 함'}</option>`).join('')}</select></label></div>
-  <p class="sub">${nextU()?nextU()+'<br>':''}몬스터를 잡으면 20% 확률로 장비 드롭(정예 60%, 보스는 확정·레어 이상). 몬스터 기믹 이름에 마우스를 올리면 효과 표시. 쓰러지면 한 층 아래로 후퇴. 장비를 바꿔 끼우고 재도전.<br>창을 닫거나 자리를 비운 동안에는 위층으로 올라가지 않고 지금 층에서만 사냥(쓰러져도 층 유지).${isBoss(st.floor)?'<br><b class="r5">보스 층은 방치 사냥 불가.</b> 이 층에서 자리를 비우면 한 층 아래에서 사냥.':''}</p>`}
+  <p class="sub">${nextU()?nextU()+'<br>':''}<b>접속 보너스</b>: 창을 켜 둔 동안 전투 속도 ×${ONS} (방치보다 빠름).<br>몬스터를 잡으면 20% 확률로 장비 드롭(정예 60%, 보스는 확정·레어 이상). 몬스터 기믹 이름에 마우스를 올리면 효과 표시. 쓰러지면 한 층 아래로 후퇴. 장비를 바꿔 끼우고 재도전.<br>창을 닫거나 자리를 비운 동안에는 위층으로 올라가지 않고 지금 층에서만 사냥(쓰러져도 층 유지).${isBoss(st.floor)?'<br><b class="r5">보스 층은 방치 사냥 불가.</b> 이 층에서 자리를 비우면 한 층 아래에서 사냥.':''}</p>`}
 function dPart(){const f=st.floor,z=zoneOf(f),S=stats(),front=st.cleared+1,m=cb.m;
   const prog=f===front?`돌파 진행 <b>${st.fp} / ${isBoss(f)?1:NEED}</b>${isBoss(f)?' · 보스 처치 시 다음 지역 개방':''}`:'이미 돌파한 층 · 반복 사냥 중';
   return`<div class="head"><h1>${f}층${isBoss(f)?' · 보스':''}</h1><span>${z[0]}</span><small>최고 돌파 ${st.cleared}층</small></div><p style="margin:6px 0 0">${prog}</p>
