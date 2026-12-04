@@ -667,7 +667,8 @@ let st=fresh();try{st=clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 let AS=new Set(st.ach),TS=new Set(st.tit);const syncS=()=>{AS=new Set(st.ach);TS=new Set(st.tit)};
 let lockSel={},view='dungeon',hot=0,ev=false,resetArm=false,SC=null,slotF='all';
 let cb={m:null,mhp:0,sh:0,rev:0,pt:0,mt:0,mi:2000,wait:500,dead:0,pcd:0,ucd:0,rcd:0,pd:false,hit:'',got:'',ps:{},ms:{},sk:0,bf:{},pa:0,phit:'',fxn:0,fxk:'',cc:0};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+let cPaused=false;   // 클라우드: 다른 기기가 이어 가는 중이면 이 화면은 멈춤
+const save=()=>{if(cPaused)return;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const dirty=()=>{SC=null};
 const mainVal=it=>it.mv*(1+.1*it.en)*(it.w?WTM[it.w][3]:1);
 // 방어구·장신구 이름: 노말·레어 = 지역 접두어 + 부위 이름, 에픽~전설 = 가장 잘 뜬 옵션의 수식어 + 접두어 + 더 좋은 부위 이름,
@@ -842,7 +843,7 @@ function offline(dt){const bf=isBoss(st.floor)?st.floor:0;if(bf){st.floor=bf-1;c
    <p>가방에 들어온 장비 ${sum.items.length}개${sum.auto?` · 자동 처리 ${sum.auto}개`:''}</p><ul>${items}</ul><button class="btn" data-close>확인</button>`;
   document.getElementById('modal').classList.add('show');addLog(`자리 비운 동안 ${st.floor}층에서 ${fmt(sum.k)}마리 처치`);
   const best=sum.items.concat(sum.myth).sort((a,b)=>b.r-a.r)[0];if(best&&best.r>=5)fx(best)}
-function tick(){const now=Date.now();let dt=Math.max(0,now-st.last);st.last=now;baseTick(now);if(st.bm&&now>=st.bm.t&&isU('bm')){bmRefresh();if(view==='shop')ev=true}
+function tick(){if(cPaused)return;const now=Date.now();let dt=Math.max(0,now-st.last);st.last=now;baseTick(now);if(st.bm&&now>=st.bm.t&&isU('bm')){bmRefresh();if(view==='shop')ev=true}
   if(dt>OFF&&st.fighting){offline(dt);save()}else while(dt>0){const s=Math.min(dt,250);update(s*ONS);dt-=s}   // 접속 중에는 전투 시간이 ONS배로 흐름
   if(ev){ev=false;render(false)}else upd()}
 const W=(id,p)=>{const e=document.getElementById(id);if(e)e.style.width=Math.max(0,Math.min(100,p))+'%'},T=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t};
@@ -965,7 +966,8 @@ function settingsView(){return`<h1>저장 · 설정</h1><h2>자동 처리</h2><p
   <label>방식 <select data-amode><option value="sell" ${st.autoMode==='sell'?'selected':''}>판매</option><option value="dis" ${st.autoMode==='dis'?'selected':''}>분해</option></select></label></div>
   <h2>화면</h2><div class="ctl"><label>색 <select data-color><option value="0" ${st.color?'':'selected'}>흑백 · 텍스트 위주 (기본)</option><option value="1" ${st.color?'selected':''}>컬러 (지역색 무대)</option></select></label></div>
   <p class="sub">흑백 모드에서도 장비 등급 글자색은 그대로 표시.</p>
-  <h2>저장</h2><p>10초마다 이 브라우저에 자동 저장. 백업·기기 이동 시 저장 코드 사용.</p>
+  <h2>클라우드 저장</h2><p>${cloudMsg()}</p>${cst==='on'?'<p><button class="btn s" data-cpush>지금 업로드</button></p>':''}
+  <h2>저장 코드</h2><p>10초마다 이 브라우저에도 자동 저장. 클라우드를 못 쓸 때 백업·기기 이동은 저장 코드로.</p>
   <textarea id="exp" readonly></textarea><p><button class="btn" data-copy>저장 코드 복사</button> <span id="cmsg" class="sub"></span></p>
   <textarea id="imp" placeholder="저장 코드 붙여 넣기"></textarea><p><button class="btn g" data-imp>불러오기</button> <span id="imsg" class="sub"></span></p>
   <h2>처음부터 다시</h2><button class="btn g" data-reset>${resetArm?'정말? 한 번 더 누르면 초기화':'진행 초기화'}</button>`}
@@ -1049,6 +1051,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button')||e.targ
   if(d.pcv){const g=+d.pcv;if(g<6&&st.shard[g]>=PCV){st.shard[g]-=PCV;st.shard[g+1]++;st.rec.sx++;addLog(`조각 교환: ${R[g][0]} ${PCV}개 → <b class="${R[g+1][1]}">${R[g+1][0]}</b> 1개`)}chk();save();render();return}
   if(d.pnew){const g=+d.pnew,un=PETS.filter(p=>p.g===g&&!st.pets[p.id]);if(un.length&&st.shard[g]>=PXN){st.shard[g]-=PXN;const p=pick(un);st.pets[p.id]=1;if(!st.pet)st.pet=p.id;st.rec.sx++;dirty();
     addLog(`조각 교환: 새 펫 <b class="${R[p.g][1]}">${p.n}</b>`,p.g);chk();save();render();showGacha([{p,note:'new',lv:1}])}else{save();render()}return}
+  if('cresume' in d){cloudResume();return}
+  if('cpush' in d){cloudPush();return}
   if('pet' in d){st.pet=st.pets[d.pet]?d.pet:'';cb.pa=0;dirty();if(st.pet)addLog(`펫 <b class="${R[PTM[st.pet].g][1]}">${PTM[st.pet].n}</b> 동행`);save();render();return}
   if('ttl' in d){st.title=TS.has(d.ttl)?d.ttl:'';dirty();if(st.title)addLog(`칭호 장착: <b>${tq(TTM[st.title])}</b>`);chk();save();render();return}
   if(d.up){const u=UPM[d.up],lv=st.up[d.up]||0,c=upCost(d.up);if(u&&lv<u[4]&&st.ess>=c){st.ess-=c;st.up[d.up]=lv+1;dirty();addLog(`환생 강화: ${u[1]} ${lv+1}단계`)}chk();save();render();return}
@@ -1075,6 +1079,33 @@ document.addEventListener('click',e=>{const t=e.target.closest('button')||e.targ
   chk();save();render()});
 if(!st.log.length)addLog('탑의 1층 진입. 전투를 시작해 장비를 모으고 위층으로.');else hot=st.log.length;
 {const s0={ach:[],tt:[],un:[]};chk(s0);if(s0.un.length)addLog(`<b class="r4">열린 콘텐츠</b> · ${s0.un.join(', ')}`,4);if(s0.ach.length||s0.tt.length)addLog(`지금까지의 기록으로 업적 ${s0.ach.length}개 · 칭호 ${s0.tt.length}개 획득`)}
+// ===== 클라우드 저장: claude.ai 계정마다 개인 저장(db의 data/users/<계정 id>/game, 본인만 읽고 씀) =====
+// 어느 기기든 같은 계정으로 열면 이어서 진행. 저장 시각(last)이 남아 있어서 자리 비운 시간만큼 방치 보상도 들어옴.
+// 시작할 때: 이 브라우저에 저장이 없거나 클라우드 쪽이 더 최근이면 클라우드를 불러옴, 아니면 이 브라우저 것을 올림.
+// 두 기기에서 동시에 열면 나중에 연 쪽이 이어 가고 먼저 연 쪽은 멈춤(덮어쓰기 방지). 1분마다 + 창을 숨길 때 업로드.
+const hadLocal=(()=>{try{return!!localStorage.getItem(KEY)}catch(e){return false}})(),bootLast=st.last,SID=Math.random().toString(36).slice(2);
+let cref=null,cst='wait',cT=0,cBoot=Date.now(),cBusy=false;
+function cloudMsg(){return cst==='on'?`claude.ai 계정에 자동 저장 중${cT?` · 마지막 업로드 ${new Date(cT).toLocaleTimeString('ko-KR')}`:''}.<br><small>다른 기기에서도 같은 계정으로 이 페이지를 열면 그대로 이어서 진행(자리 비운 시간만큼 방치 보상 포함). 두 기기에서 동시에 열면 나중에 연 쪽만 진행.</small>`
+  :cst==='wait'?'클라우드 연결 확인 중':cst==='full'?'<span class="r5">클라우드 저장 공간 부족 · 이 브라우저에만 저장 중</span>'
+  :cst==='err'?'<span class="r5">클라우드 연결 실패 · 이 브라우저에만 저장 중</span>':'클라우드 저장 꺼짐 · claude.ai에 로그인한 상태에서 열어야 사용 가능. 지금은 이 브라우저에만 저장.'}
+function cloudPack(){const o={...st};let j=JSON.stringify(o);if(j.length>240000){o.log=[];j=JSON.stringify(o)}return j}
+async function cloudPush(){if(!cref||cPaused||cBusy)return;cBusy=true;const t=Date.now();
+  try{await cref.set({s:cloudPack(),sid:SID,b:cBoot,t,v:1});cT=t;cst='on'}catch(e){cst=e&&e.code==='quota_exceeded'?'full':e&&e.code==='revoked'?'off':'err'}
+  cBusy=false;if(view==='settings')ev=true}
+function cloudAdopt(x){let o;try{o=JSON.parse(x.s)}catch(e){return false}st=clean(o);syncS();cb.m=null;cb.dead=0;dirty();save();addLog('클라우드 저장 불러옴');render(true);return true}
+function cloudPause(){cPaused=true;document.getElementById('mbody').innerHTML=`<h2 style="margin-top:0">다른 기기에서 접속함</h2><p>같은 계정으로 다른 곳에서 게임을 열어서 이 화면은 멈춤(진행 덮어쓰기 방지).</p><button class="btn" data-cresume>여기서 이어 하기</button>`;
+  document.getElementById('modal').classList.add('show')}
+async function cloudResume(){if(!cref)return;try{const sn=await cref.get(),x=sn.exists&&sn.data();cBoot=Date.now();cPaused=false;if(x&&typeof x.s==='string')cloudAdopt(x)}catch(e){cPaused=false}
+  document.getElementById('modal').classList.remove('show');cloudPush();render(true)}
+(async()=>{const C=window.claude;if(!C||!C.use){cst='off';return}
+  const tm=setTimeout(()=>{if(cst==='wait'){cst='err';ev=true}},10000);
+  try{const db=await C.use('db'),U=db&&await C.use('user'),id=U&&await U.id();if(!db||!id){clearTimeout(tm);cst='off';ev=true;return}
+    cref=db.collection('data/users/'+id).doc('game');const sn=await cref.get();clearTimeout(tm);const x=sn.exists&&sn.data();
+    if(x&&typeof x.s==='string'){let cl=null;try{cl=JSON.parse(x.s)}catch(e){}if(cl&&(!hadLocal||(+cl.last||0)>bootLast+2000))cloudAdopt(x)}
+    cst='on';await cloudPush();
+    cref.onSnapshot(s2=>{const y=s2.exists&&s2.data();if(!y||y.sid===SID||cPaused)return;if((+y.b||0)>cBoot)cloudPause()},()=>{cst='err';ev=true});
+    setInterval(cloudPush,60000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')cloudPush()});addEventListener('pagehide',cloudPush);
+  }catch(e){clearTimeout(tm);cst='err'}ev=true})();
 // 시험 스크립트(tools/sim-test.js)용 읽기 창구
 window.__T={get st(){return st},stats,power,cmpW,cmpItem,gi,terList,isU,BF,bLv,bCost,tLv,tCost,BMX,PETS,rrCost,potCost,makeItem,iname,enhC,prC,PTM,pst,awC,PMAX,PSTAR};
 render();tick();setInterval(tick,100);setInterval(save,10000);addEventListener('visibilitychange',save);addEventListener('pagehide',save);

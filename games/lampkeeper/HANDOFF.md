@@ -29,7 +29,7 @@ Melvor Idle의 "방치형 + 숫자 성장" 느낌만 가져온 **텍스트 기�
 | 밸런스 시험 스크립트 | `games/lampkeeper/tools/sim-test.js` (Playwright) |
 | 브랜치 | `claude/magical-archimedes-dswdbx` (이전: `claude/admiring-ritchie-of68hi`, PR 없음) |
 | 게시된 페이지 (claude.ai 아티팩트) | https://claude.ai/artifact/T5vRHD7HBLCPumyN6p6hYU |
-| 아티팩트 slug | `d33d8029-337f-4454-940e-5b6217efecd9` (마지막 버전 `1796370618-90a1`, 비공개) |
+| 아티팩트 slug | `d33d8029-337f-4454-940e-5b6217efecd9` (마지막 버전 `1796408325-88e7`, 비공개) |
 
 다시 게시하기: `publish_files`에 `slug` + `base_version`(먼저 `get_artifact`로 최신 버전 확인) + `files=[{as:"index.html", path:".../games/lampkeeper/index.html"}]`.
 
@@ -122,6 +122,13 @@ Melvor Idle의 "방치형 + 숫자 성장" 느낌만 가져온 **텍스트 기�
   - 던전 탭 안내문과 방치 요약 창에 「전투 속도 ×1.5」 표시.
   - 전체 시뮬레이션(50시간)은 Lv 94 · 65층. 시험의 접속 1시간 구간은 대부분 벽 층에서 막혀 끝나서 최고 층은 별로 안 바뀜(실행마다 64~73층으로 흔들림). 접속 보너스는 같은 층 파밍량에서 드러남.
 - **저장**: `localStorage` 키 `lampkeeper-rpg-v1`, 10초마다 자동 저장. Base64 저장 코드로 내보내기·불러오기. 불러온 데이터는 `clean()`으로 검증함.
+- **클라우드 저장** (아티팩트 capability `db`+`user` 선언됨, `// ===== 클라우드 저장` 구역): claude.ai 계정마다 `data/users/<계정 id>/game` 문서 1개(본인만 읽고 씀, 주인도 못 봄). 본문 `{s: st JSON 문자열, sid, b: 세션 시작 시각, t: 업로드 시각, v:1}`. 240KB 넘으면 기록(log)을 빼고 올림(한도 256KiB).
+  - 시작: 이 브라우저에 저장이 없거나(`hadLocal`) 클라우드 `last`가 더 최근이면 클라우드를 불러옴(`cloudAdopt`) → `last` 기준으로 방치 보상 계산됨. 아니면 이 브라우저 것을 올림.
+  - 업로드: 처음 연결 때, 1분마다, 창을 숨길 때·닫을 때(`cloudPush`). 10초 안에 연결 안 되면 '연결 실패'로 표시하고 로컬만 씀.
+  - 두 기기 동시 접속: `onSnapshot`으로 다른 세션이 더 늦게 시작한 것(`b`)을 보면 이 화면을 멈춤(`cPaused`, `tick`·`save` 정지) + 「여기서 이어 하기」(`cloudResume`: 클라우드 최신본 불러오고 세션 시작 시각을 지금으로).
+  - 로그인 안 했거나 로컬 파일로 열면 `window.claude`가 없거나 `db`가 null → 「클라우드 저장 꺼짐」, 예전처럼 로컬만.
+  - 다른 사람에게 공유하면: 각자 자기 계정에 따로 저장됨. 단 공유 권한이 Contributor 이상이어야 쓰기 가능(Viewer·Commenter는 클라우드 저장 불가 → 로컬만).
+  - 점검: `node games/lampkeeper/tools/cloud-check.js`(가짜 db로 새 기기 불러오기·먼저 연 기기 멈춤·이어 하기·3시간 방치 보상 확인).
 - **화면 탭**: 던전 / 캐릭터(능력치 전체 + 장착 + 강화) / 가방 / 상점 / 도감·밸런스(모든 수치 표) / 저장·설정.
   - 화면 너비별 배치: 3단 → 1000px 이하 2단 → 640px 이하 상단 탭.
 
