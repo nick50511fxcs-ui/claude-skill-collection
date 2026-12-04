@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>등불지기의 연대기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 조용한 방치형 작업 일지, 숫자가 차오르는 손맛
+   IDEA: 등불지기의 작업 장부 — 왼쪽 목차, 가운데 작업대, 오른쪽 기록
+   PICTURE: 작업 카드와 진행 바 자체가 화면의 그림, 목차 머리에 작은 등불
+   COLOUR: 흰 종이 + 숯색 목차, 등급색은 사용자 지정(노말 검정 ~ 불멸 초록)이라 밝은 바탕 고정
+   TYPE: Do Hyeon 제목 + Noto Sans KR 본문 / LAYOUT: 3단 → 1000px 이하 2단 → 640px 이하 상단 탭 */
+:root{color-scheme:light;--bg:#fff;--ink:#1a1a1a;--sub:#6b6862;--line:#e7e4de;--side:#23211e;--sideink:#eee8dd;--card:#faf9f7;--sk:#555}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+h1{font-size:36px}h2{font-size:24px;margin:24px 0 10px}h3{font-size:19px;margin:20px 0 8px}
+small,.sub{color:var(--sub);font-size:13px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #1f6feb;outline-offset:2px}
+.r0{color:#1a1a1a}.r1{color:#1f6feb}.r2{color:#8a3ffc}.r3{color:#d39e00;text-shadow:0 0 1px rgba(90,60,0,.45)}
+.r4{color:#f07800}.r5{color:#e01b24}.r6{color:#12a150;text-shadow:0 0 6px rgba(18,161,80,.35)}
+.r1,.r2,.r3,.r4,.r5,.r6{font-weight:700}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr) 300px;min-height:100vh}
+nav{background:var(--side);color:var(--sideink);padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;gap:10px;align-items:center;padding:0 6px 14px;border-bottom:1px solid #3a3733;margin-bottom:8px}
+.brand b{font:22px/1.1 "Do Hyeon",sans-serif}
+.grp{font-size:13px;color:#a39d92;padding:12px 8px 4px}
+.nb{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;padding:0 10px;border:0;border-radius:8px;background:none;color:inherit;text-align:left}
+.nb:hover{background:#2f2c28}.nb.on{background:#f4efe6;color:var(--ink)}
+.nb .d{width:8px;height:8px;border-radius:50%;background:#ffb547;margin-left:6px;display:inline-block;animation:pulse 1.2s infinite}
+main{padding:20px clamp(16px,3vw,36px) 40px}
+aside{border-left:1px solid var(--line);padding:18px 16px;height:100vh;position:sticky;top:0;overflow:auto;background:#fcfbf9}
+aside ol{list-style:none;margin:8px 0 0;padding:0;font-size:14px}
+aside li{padding:5px 6px;border-bottom:1px dashed var(--line);border-radius:4px}
+aside li.hot{animation:flash 1.6s ease-out}
+.top{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:10px;margin-bottom:18px;background:var(--card)}
+.top .grow{flex:1 1 200px}
+.bar{height:8px;background:#ebe7e0;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--sk)}
+.bar.big{height:12px;margin:8px 0 4px}
+.head{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--card);display:flex;flex-direction:column;gap:6px}
+.card.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}.card.lock{opacity:.55}
+.card b.t{font-size:16px}.card ul{margin:0;padding-left:18px;font-size:14px}.lack{color:#e01b24}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:#fff;font-weight:700}
+.btn.g{background:transparent;color:var(--ink)}.btn:disabled{opacity:.4;cursor:not-allowed}.btn.s{min-height:36px;padding:0 10px;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+.row .nm{flex:1 1 180px}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}th{font-weight:500;color:var(--sub)}
+td.num,th.num{text-align:right}
+.scroll{overflow-x:auto}
+.xpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:2px 12px;font-size:13px;font-variant-numeric:tabular-nums}
+textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,monospace;padding:8px;border:1px solid var(--line);border-radius:8px}
+#modal{position:fixed;inset:0;background:rgba(20,18,15,.5);display:none;place-items:center;padding:16px;z-index:20}
+#modal.show{display:grid}#modal>div{background:#fff;border-radius:14px;padding:22px;max-width:460px;width:100%;max-height:85vh;overflow:auto}
+@keyframes flash{from{background:#fff1c9}to{background:transparent}}
+@keyframes pulse{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){aside li.hot,.nb .d{animation:none}}
+@media(max-width:1000px){.app{grid-template-columns:200px minmax(0,1fr)}aside{grid-column:1/-1;height:auto;max-height:340px;position:static;border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:640px){.app{grid-template-columns:minmax(0,1fr)}nav{height:auto;display:flex;gap:4px;overflow-x:auto;padding:8px;z-index:5}
+ .brand,.grp{display:none}.nb{flex:none;width:auto;gap:6px}h1{font-size:30px}}
+</style></head><body>
+<div class="app">
+<nav id="nav" aria-label="메뉴"></nav>
+<main id="main"><h1>등불지기의 연대기</h1><p>불러오는 중…</p></main>
+<aside><h3 style="margin:0">기록</h3><ol id="log"></ol></aside>
+</div>
+<div id="modal" role="dialog" aria-modal="true"><div id="mbody"></div></div>
+<script>
+{
+const R=[['노말','r0'],['레어','r1'],['에픽','r2'],['유니크','r3'],['전설','r4'],['신화','r5'],['불멸','r6']];
+const RM=[1,1.3,1.7,2.2,3,4.5,7];            // 장비 등급별 능력치·가격 배수
+const RW=[0,2000,700,220,70,9,1];             // 장비 제작 등급 기본 가중치 (/10000, 나머지는 노말)
+const SK={wood:{n:'벌목',c:'#8a5a2b'},mine:{n:'채광',c:'#5b6b7a'},smelt:{n:'제련',c:'#c2410c'},smith:{n:'대장',c:'#3f4a5a'}};
+const I={};const def=(id,n,r,p,cat,src)=>I[id]={id,n,r,p,cat,src};
+const LOG=[['oak','참나무',1],['willow','버드나무',4],['maple','단풍나무',10],['yew','주목',22],['ash','잿빛나무',45],['lamp','등불나무',90]];
+const ORE=[['copper','구리 광석',2],['tin','주석 광석',2],['iron','철광석',6],['silver','은광석',14],['mithril','미스릴 광석',30],['adamant','아다만 광석',60],['star','성광석',120]];
+const BAR=[['bronze','청동',6],['iron','철',16],['silver','은',36],['mithril','미스릴',75],['adamant','아다만',150],['star','성광',300]];
+LOG.forEach(([k,n,p])=>def('log_'+k,n+' 목재',0,p,'목재','벌목'));
+ORE.forEach(([k,n,p])=>def('ore_'+k,n,0,p,'광석','채광'));
+BAR.forEach(([k,n,p])=>def('bar_'+k,n+' 주괴',0,p,'주괴','제련'));
+const WRARE=[['nest','새 둥지',1,50,1/150],['sap','정령의 수액',2,300,1/1500],['acorn','황금 도토리',3,1500,1/6000]];
+WRARE.forEach(([k,n,r,p])=>def(k,n,r,p,'희귀품','벌목 중 낮은 확률'));
+const GEM_CH=1/80;
+const GEM=[['sapphire','사파이어',1,100,5000],['amethyst','자수정',2,300,2500],['topaz','황옥',3,900,1300],['amber','불꽃호박',4,3000,800],['ruby','핏빛 루비',5,12000,350],['emerald','영원의 에메랄드',6,60000,50]];
+GEM.forEach(([k,n,r,p])=>def('gem_'+k,n,r,p,'보석','채광 중 낮은 확률'));
+const MET=[['bronze',1,'oak',12,3],['iron',15,'willow',25,6],['silver',30,'maple',40,10],['mithril',50,'yew',65,16],['adamant',70,'ash',100,24],['star',85,'lamp',155,36]];
+const KIND=[['dagger','단검',1,1,0,1,0],['helm','투구',2,0,3,0,1],['sword','검',3,1,6,2.2,0],['body','갑옷',5,0,9,0,2.6]];
+const A={wood:[],mine:[],smelt:[],smith:[]};
+[['oak',1,3,10],['willow',15,3.5,22],['maple',30,4,40],['yew',45,5,70],['ash',60,6,110],['lamp',80,7,175]].forEach(([k,lv,t,xp])=>A.wood.push({id:'w_'+k,sk:'wood',n:I['log_'+k].n.replace(' 목재',''),lv,t,xp,out:'log_'+k}));
+[['copper',1,3,7],['tin',1,3,7],['iron',15,4,18],['silver',30,5,32],['mithril',50,6,60],['adamant',70,7.5,95],['star',85,9,150]].forEach(([k,lv,t,xp])=>A.mine.push({id:'m_'+k,sk:'mine',n:I['ore_'+k].n,lv,t,xp,out:'ore_'+k}));
+[['bronze',1,2.5,6,{ore_copper:1,ore_tin:1}],['iron',15,3,13,{ore_iron:2}],['silver',30,3,22,{ore_silver:2}],['mithril',50,3.5,38,{ore_mithril:2}],['adamant',70,4,58,{ore_adamant:2}],['star',85,4.5,90,{ore_star:2}]]
+ .forEach(([k,lv,t,xp,inp])=>A.smelt.push({id:'s_'+k,sk:'smelt',n:I['bar_'+k].n,lv,t,xp,in:inp,out:'bar_'+k}));
+MET.forEach(([m,lv,log,bx,pw])=>KIND.forEach(([k,kn,bars,logs,off,a,d])=>{
+  const id='eq_'+m+'_'+k,mn=I['bar_'+m].n.replace(' 주괴','');
+  I[id]={id,n:mn+' '+kn,r:0,p:Math.round(I['bar_'+m].p*bars*1.25+(logs?I['log_'+log].p:0)),cat:'장비',src:'대장',eq:1,atk:Math.round(pw*a),def:Math.round(pw*d)};
+  const inp={['bar_'+m]:bars};if(logs)inp['log_'+log]=logs;
+  A.smith.push({id:'b_'+m+'_'+k,sk:'smith',n:I[id].n,metal:m,lv:lv+off,t:2+bars*.5,xp:bx*bars,in:inp,out:id,craft:1});
+}));
+const AL={};Object.values(A).flat().forEach(a=>AL[a.id]=a);
+const XPT=[0,0];{let acc=0;for(let l=1;l<99;l++){acc+=Math.floor(l+300*2**(l/7));XPT[l+1]=Math.floor(acc/4)}}
+const lvl=x=>{let l=1;while(l<99&&x>=XPT[l+1])l++;return l};
+const ml=c=>Math.min(99,1+Math.floor(Math.sqrt(c||0)*1.5));
+const fmt=n=>Math.floor(n).toLocaleString('ko-KR');
+const KEY='lampkeeper-v1',OFF=300000,CAP=12*3600000;
+const fresh=()=>({xp:{wood:0,mine:0,smelt:0,smith:0},bank:{},gold:0,slots:24,m:{},cur:null,prog:0,last:Date.now(),log:[]});
+const clean=s=>{const f=fresh();if(!s||typeof s!=='object')return f;
+  for(const k in f.xp)f.xp[k]=Math.max(0,+(s.xp||{})[k]||0);
+  for(const [k,q] of Object.entries(s.bank||{})){const [id,r]=k.split('#');if(I[id]&&R[+r]&&(I[id].eq||I[id].r==r)&&q>0)f.bank[id+'#'+(+r)]=Math.floor(q)}
+  for(const [k,c] of Object.entries(s.m||{}))if(AL[k])f.m[k]=Math.max(0,Math.floor(+c||0));
+  f.gold=Math.max(0,Math.floor(+s.gold||0));f.slots=Math.max(24,Math.floor(+s.slots||24));
+  f.cur=AL[s.cur]?s.cur:null;f.prog=Math.max(0,+s.prog||0);f.last=+s.last||Date.now();return f};
+let st=fresh();try{st=clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+let view='wood',hot=0,resetArm=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const nm=(id,r=I[id].r)=>`<span class="${R[r][1]}">${r>0?'['+R[r][0]+'] ':''}${I[id].n}</span>`;
+const have=id=>st.bank[id+'#'+I[id].r]||0;
+const used=()=>Object.keys(st.bank).length;
+const room=(id,r)=>!!st.bank[id+'#'+r]||used()<st.slots;
+const price=(id,r)=>I[id].eq?Math.round(I[id].p*RM[r]):I[id].p;
+const timeOf=a=>a.t*1000*(1-ml(st.m[a.id])*.002);
+const sub=(id,q)=>{const k=id+'#'+I[id].r;st.bank[k]-=q;if(st.bank[k]<=0)delete st.bank[k]};
+function give(id,r,q,res){if(!room(id,r))return false;const k=id+'#'+r;st.bank[k]=(st.bank[k]||0)+q;res.push([id,r,q]);return true}
+function rollR(a){const luck=1+Math.min(.5,(lvl(st.xp.smith)-a.lv)*.01)+ml(st.m[a.id])*.005;let x=Math.random()*10000,acc=0;
+  for(let r=6;r>0;r--){acc+=RW[r]*luck;if(x<acc)return r}return 0}
+function addLog(h,r=0){st.log.unshift([h,r]);st.log.length=Math.min(st.log.length,80);hot++}
+function doAct(a,sum){
+  if(lvl(st.xp[a.sk])<a.lv)return'lv';
+  for(const [k,q] of Object.entries(a.in||{}))if(have(k)<q)return'mat';
+  const r=a.craft?rollR(a):I[a.out].r;if(!room(a.out,r))return'full';
+  for(const [k,q] of Object.entries(a.in||{}))sub(k,q);
+  const m=ml(st.m[a.id]),res=[];
+  give(a.out,r,!a.craft&&Math.random()<m*.001?2:1,res);
+  if(a.sk==='wood')for(const [k] of WRARE)if(Math.random()<WRARE.find(w=>w[0]===k)[4])give(k,I[k].r,1,res);
+  if(a.sk==='mine'&&Math.random()<GEM_CH){let x=Math.random()*10000;for(const g of GEM){x-=g[4];if(x<0){give('gem_'+g[0],g[2],1,res);break}}}
+  const L0=lvl(st.xp[a.sk]);st.xp[a.sk]+=a.xp;st.m[a.id]=(st.m[a.id]||0)+1;const L1=lvl(st.xp[a.sk]);
+  if(sum){sum.xp[a.sk]=(sum.xp[a.sk]||0)+a.xp;sum.n++;res.forEach(([id,r,q])=>{const k=id+'#'+r;sum.it[k]=(sum.it[k]||0)+q})}
+  else res.forEach(([id,r,q])=>addLog(`${nm(id,r)} +${q}${id===a.out?` <small>· ${SK[a.sk].n} XP +${a.xp}</small>`:' <small>· 희귀 획득!</small>'}`,r));
+  if(L1>L0)addLog(`<b>${SK[a.sk].n} 레벨 ${L1} 달성!</b>`,0);
+  return res}
+const why={mat:'재료가 부족해 작업을 멈췄어요.',full:'은행이 가득 차서 작업을 멈췄어요. 아이템을 팔거나 칸을 늘려 주세요.',lv:'레벨이 부족해요.'};
+function stop(reason){if(reason)addLog(`<span class="r5">${why[reason]}</span>`);st.cur=null;st.prog=0}
+function run(dt,sum){const a=AL[st.cur];st.prog+=dt;let n=0;
+  while(st.cur&&st.prog>=timeOf(a)){st.prog-=timeOf(a);const res=doAct(a,sum);n++;if(typeof res==='string'){stop(sum?null:res);if(sum)sum.stop=why[res]}}
+  return n}
+function offline(dt){const cut=dt>CAP;dt=Math.min(dt,CAP);const sum={xp:{},it:{},n:0},name=AL[st.cur].n;run(dt,sum);
+  const h=Math.floor(dt/3600000),mi=Math.floor(dt%3600000/60000);
+  const items=Object.entries(sum.it).sort((a,b)=>b[0].split('#')[1]-a[0].split('#')[1]).map(([k,q])=>{const [id,r]=k.split('#');return`<li>${nm(id,+r)} +${fmt(q)}</li>`}).join('');
+  document.getElementById('mbody').innerHTML=`<h2 style="margin-top:0">자리 비운 동안</h2><p>${h}시간 ${mi}분 동안 <b>${name}</b> 작업을 ${fmt(sum.n)}번 했어요.${cut?' <small>(최대 12시간까지만 인정돼요)</small>':''}</p>
+   ${Object.entries(sum.xp).map(([s,x])=>`<p>${SK[s].n} XP +${fmt(x)}</p>`).join('')}<ul>${items||'<li>얻은 것이 없어요.</li>'}</ul>
+   ${sum.stop?`<p class="r5">${sum.stop}</p>`:''}<button class="btn" data-close>확인</button>`;
+  document.getElementById('modal').classList.add('show');addLog(`자리 비운 동안 ${name} ${fmt(sum.n)}회 진행`);save()}
+function tick(){const now=Date.now();let dt=Math.max(0,now-st.last);st.last=now;if(!st.cur)return;
+  if(dt>OFF){offline(dt);render();return}
+  if(run(dt))render();else upd()}
+function upd(){const a=st.cur&&AL[st.cur],w=a?Math.min(100,st.prog/timeOf(a)*100)+'%':'0';
+  for(const id of['pb','pb2']){const e=document.getElementById(id);if(e)e.style.width=w}}
+function navBtn(v,label,extra=''){return`<button class="nb${view===v?' on':''}" data-v="${v}"><span>${label}${st.cur&&AL[st.cur].sk===v?'<i class="d" aria-label="진행 중"></i>':''}</span><small>${extra}</small></button>`}
+function renderNav(){const sk=k=>navBtn(k,SK[k].n,'Lv '+lvl(st.xp[k]));
+  document.getElementById('nav').innerHTML=`<div class="brand"><svg width="30" height="38" viewBox="0 0 30 38" aria-hidden="true"><path d="M9 4h12l-2 4H11z" fill="#8d877c"/><rect x="6" y="8" width="18" height="24" rx="4" fill="#3a3631" stroke="#8d877c" stroke-width="2"/><path d="M15 12c4 5 4 9 0 13-4-4-4-8 0-13z" fill="#ffb547"/><path d="M15 17c2 3 2 5 0 7-2-2-2-4 0-7z" fill="#fff4d6"/><rect x="4" y="32" width="22" height="4" rx="2" fill="#8d877c"/></svg><b>등불지기의<br>연대기</b></div>
+  <div class="grp">채집</div>${sk('wood')}${sk('mine')}<div class="grp">생산</div>${sk('smelt')}${sk('smith')}
+  <div class="grp">관리</div>${navBtn('bank','은행',used()+'/'+st.slots)}${navBtn('shop','상점')}${navBtn('codex','도감·밸런스')}${navBtn('settings','저장·설정')}`}
+function card(a){const L=lvl(st.xp[a.sk]),lock=L<a.lv,on=st.cur===a.id,o=I[a.out];
+  const ins=Object.entries(a.in||{}).map(([k,q])=>`<li class="${have(k)<q?'lack':''}">${I[k].n} ×${q} <small>(보유 ${fmt(have(k))})</small></li>`).join('');
+  return`<div class="card${on?' on':''}${lock?' lock':''}"><b class="t">${a.n}</b>
+   <div>→ ${a.craft?`${o.n} <small>(등급 무작위)</small>`:nm(a.out)}</div>
+   ${a.craft?`<small>기본 공격 ${o.atk} · 방어 ${o.def}</small>`:''}${ins?`<ul>${ins}</ul>`:''}
+   <small>${(timeOf(a)/1000).toFixed(2)}초 · ${a.xp} XP · 숙련 ${ml(st.m[a.id])} <span>(${fmt(st.m[a.id]||0)}회)</span></small>
+   ${on?'<div class="bar"><i id="pb"></i></div>':''}
+   <button class="btn${on?' g':''}" data-act="${a.id}" ${lock?'disabled':''}>${lock?`Lv ${a.lv} 필요`:on?'중지':'시작'}</button></div>`}
+function skillView(k){const x=st.xp[k],L=lvl(x),a=XPT[L],b=XPT[L+1]||a,pct=L>=99?100:(x-a)/(b-a)*100;
+  let body;if(k==='smith')body=MET.map(([m])=>`<h3>${I['bar_'+m].n.replace(' 주괴','')}</h3><div class="grid">${A.smith.filter(c=>c.metal===m).map(card).join('')}</div>`).join('');
+  else body=`<div class="grid">${A[k].map(card).join('')}</div>`;
+  const tip={wood:'나무를 베면 목재와 함께 아주 가끔 희귀품이 나와요.',mine:'광석을 캐다 보면 80번에 1번꼴로 보석을 발견해요. 보석 등급은 무작위예요.',smelt:'광석 2개(청동은 구리+주석)를 녹여 주괴를 만들어요.',smith:'주괴(와 목재)로 장비를 만들어요. 레벨과 숙련도가 높을수록 높은 등급이 잘 나와요.'}[k];
+  return`<div class="head"><h1>${SK[k].n}</h1><span>레벨 <b>${L}</b> / 99</span></div>
+   <div class="bar big" style="--sk:${SK[k].c}"><i style="width:${pct}%"></i></div>
+   <small>${fmt(x)} XP${L<99?` · 다음 레벨까지 ${fmt(b-x)}`:' · 최고 레벨'}</small><p class="sub">${tip}</p><div style="--sk:${SK[k].c}">${body}</div>`}
+function bankView(){const ks=Object.keys(st.bank),cats=['장비','보석','희귀품','주괴','광석','목재'];
+  ks.sort((p,q)=>{const [a,ar]=p.split('#'),[b,br]=q.split('#');return cats.indexOf(I[a].cat)-cats.indexOf(I[b].cat)||br-ar||I[a].n.localeCompare(I[b].n)});
+  const total=ks.reduce((s,k)=>{const [id,r]=k.split('#');return s+price(id,+r)*st.bank[k]},0);
+  return`<div class="head"><h1>은행</h1><span>${used()} / ${st.slots}칸 · 전체 가치 ${fmt(total)} 은화</span></div>
+   ${ks.length?ks.map(k=>{const [id,r]=k.split('#'),o=I[id],q=st.bank[k];return`<div class="row"><span class="nm">${nm(id,+r)}<br><small>${o.cat}${o.eq?` · 공격 ${Math.round(o.atk*RM[r])} · 방어 ${Math.round(o.def*RM[r])}`:''}</small></span>
+   <span class="num">×${fmt(q)}</span><span class="num sub">개당 ${fmt(price(id,+r))}</span>
+   <button class="btn s g" data-sell="${k}" data-q="1">1개 판매</button><button class="btn s g" data-sell="${k}" data-q="${q}">전부 판매</button></div>`}).join('')
+   :'<p class="sub">아직 아무것도 없어요. 벌목이나 채광부터 시작해 보세요.</p>'}`}
+const slotCost=()=>Math.round(100*1.15**(st.slots-24));
+function shopView(){const c=slotCost();return`<h1>상점</h1><p class="sub">은화는 은행에서 아이템을 팔아 모아요.</p>
+  <div class="card" style="max-width:360px"><b class="t">은행 칸 +1</b><small>현재 ${st.slots}칸 · 칸이 늘수록 가격이 15%씩 올라요.</small>
+  <div>${fmt(c)} 은화</div><button class="btn" data-buy ${st.gold<c?'disabled':''}>구매</button></div>`}
+function codexView(){
+  const rt=`<table><thead><tr><th>등급</th><th class="num">제작 기본 확률</th><th class="num">능력치·가격</th></tr></thead><tbody>${R.map(([n,c],r)=>`<tr><td class="${c}">${n}</td><td class="num">${r?(RW[r]/100).toFixed(2):(100-RW.reduce((a,b)=>a+b)/100).toFixed(2)}%</td><td class="num">×${RM[r]}</td></tr>`).join('')}</tbody></table>`;
+  const gt=`<table><thead><tr><th>보석</th><th class="num">발견 시 비율</th><th class="num">채광 1회당</th><th class="num">가격</th></tr></thead><tbody>${GEM.map(([k,,r,p,w])=>`<tr><td>${nm('gem_'+k)}</td><td class="num">${w/100}%</td><td class="num">1/${fmt(1/(GEM_CH*w/10000))}</td><td class="num">${fmt(p)}</td></tr>`).join('')}
+   ${WRARE.map(([k,,r,p,ch])=>`<tr><td>${nm(k)} <small>(벌목)</small></td><td class="num">—</td><td class="num">1/${fmt(1/ch)}</td><td class="num">${fmt(p)}</td></tr>`).join('')}</tbody></table>`;
+  const act=k=>`<table><thead><tr><th>작업</th><th class="num">Lv</th><th class="num">시간</th><th class="num">XP</th><th class="num">XP/초</th></tr></thead><tbody>${A[k].map(a=>`<tr><td>${a.n}</td><td class="num">${a.lv}</td><td class="num">${a.t}초</td><td class="num">${a.xp}</td><td class="num">${(a.xp/a.t).toFixed(1)}</td></tr>`).join('')}</tbody></table>`;
+  const it=['목재','광석','주괴'].map(c=>`<h3>${c}</h3><div class="xpg">${Object.values(I).filter(o=>o.cat===c).map(o=>`<span>${o.n} <small>${o.p}</small></span>`).join('')}</div>`).join('');
+  return`<h1>도감 · 밸런스</h1><p class="sub">게임에 들어간 수치 전부예요. 숫자는 은화 판매가예요.</p>
+  <h2>등급</h2><div class="scroll">${rt}</div><p class="sub">대장 레벨이 요구 레벨보다 1 높을 때마다 노말 외 확률 +1%(최대 +50%), 숙련도 1당 +0.5%.</p>
+  <h2>희귀 드롭</h2><div class="scroll">${gt}</div>
+  <h2>작업표</h2>${['wood','mine','smelt'].map(k=>`<h3>${SK[k].n}</h3><div class="scroll">${act(k)}</div>`).join('')}
+  <h3>대장</h3><p class="sub">금속별 요구 레벨: 청동 1 · 철 15 · 은 30 · 미스릴 50 · 아다만 70 · 성광 85. 단검 +0 · 투구 +3 · 검 +6 · 갑옷 +9. 필요 주괴: 단검 1(+목재 1) · 투구 2 · 검 3(+목재 1) · 갑옷 5.</p>
+  <h2>숙련도</h2><p>같은 작업을 n번 하면 숙련 레벨 = 1 + ⌊√n × 1.5⌋ (최대 99, 약 4,300회). 숙련 1당 작업 시간 −0.2%, 채집·제련 2배 획득 +0.1%.</p>
+  <h2>아이템 가격</h2>${it}
+  <h2>레벨별 누적 경험치</h2><div class="xpg">${XPT.slice(2).map((x,i)=>`<span>Lv ${i+2} · ${fmt(x)}</span>`).join('')}</div>`}
+function settingsView(){return`<h1>저장 · 설정</h1><p>10초마다 이 브라우저에 자동 저장돼요. 다른 기기로 옮기거나 백업하려면 아래 저장 코드를 복사해 두세요.</p>
+  <h3>저장 코드 내보내기</h3><textarea id="exp" readonly></textarea><p><button class="btn" data-copy>복사</button> <span id="cmsg" class="sub"></span></p>
+  <h3>저장 코드 불러오기</h3><textarea id="imp" placeholder="저장 코드를 붙여 넣으세요"></textarea><p><button class="btn g" data-imp>불러오기</button> <span id="imsg" class="sub"></span></p>
+  <h3>처음부터 다시</h3><button class="btn g" data-reset>${resetArm?'정말요? 한 번 더 누르면 초기화돼요':'진행 초기화'}</button>`}
+function renderMain(){const a=st.cur&&AL[st.cur];
+  const top=`<div class="top"><span>은화 <b>${fmt(st.gold)}</b></span><span>은행 ${used()}/${st.slots}</span>
+   <span class="grow">${a?`진행 중: <b>${a.n}</b> <small>(${SK[a.sk].n})</small><div class="bar" style="--sk:${SK[a.sk].c}"><i id="pb2"></i></div>`:'<span class="sub">쉬는 중 · 작업을 골라 시작하세요</span>'}</span>
+   ${a?`<button class="btn s g" data-act="${a.id}">중지</button>`:''}</div>`;
+  const v=SK[view]?skillView(view):{bank:bankView,shop:shopView,codex:codexView,settings:settingsView}[view]();
+  const m=document.getElementById('main'),ex=document.getElementById('exp');
+  if(view==='settings'&&ex){m.querySelector('.top').outerHTML=top;return}
+  m.innerHTML=top+v;if(view==='settings')document.getElementById('exp').value=btoa(unescape(encodeURIComponent(JSON.stringify(st))))}
+function renderLog(){if(!hot)return;const n=hot;hot=0;document.getElementById('log').innerHTML=st.log.map(([h,r],i)=>`<li class="${i<n&&r>=4?'hot':''}">${h}</li>`).join('')}
+function render(){renderNav();renderMain();renderLog();upd()}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.v){view=d.v;resetArm=false;document.getElementById('main').innerHTML='';render();window.scrollTo(0,0);return}
+  if(d.act){if(st.cur===d.act){addLog(`${AL[d.act].n} 작업을 멈췄어요.`);stop()}else{st.cur=d.act;st.prog=0;st.last=Date.now();addLog(`${AL[d.act].n} 작업을 시작했어요.`)}}
+  else if(d.sell){const [id,r]=d.sell.split('#'),q=Math.min(+d.q,st.bank[d.sell]||0);st.gold+=price(id,+r)*q;st.bank[d.sell]-=q;if(st.bank[d.sell]<=0)delete st.bank[d.sell];addLog(`${nm(id,+r)} ${fmt(q)}개 판매 · 은화 +${fmt(price(id,+r)*q)}`,0)}
+  else if('buy' in d){const c=slotCost();if(st.gold>=c){st.gold-=c;st.slots++;addLog(`은행 칸이 ${st.slots}칸이 됐어요.`)}}
+  else if('copy' in d){const s=document.getElementById('exp').value;navigator.clipboard.writeText(s).then(()=>document.getElementById('cmsg').textContent='복사했어요.',()=>{document.getElementById('exp').select();document.getElementById('cmsg').textContent='자동 복사가 막혔어요. 선택된 코드를 직접 복사해 주세요.'});return}
+  else if('imp' in d){try{st=clean(JSON.parse(decodeURIComponent(escape(atob(document.getElementById('imp').value.trim())))));st.last=Date.now();save();addLog('저장 코드를 불러왔어요.');document.getElementById('main').innerHTML=''}catch(err){document.getElementById('imsg').textContent='코드를 읽을 수 없어요. 전체를 복사했는지 확인해 주세요.';return}}
+  else if('reset' in d){if(!resetArm){resetArm=true}else{st=fresh();resetArm=false;save();addLog('새로운 등불지기의 이야기가 시작됐어요.');view='wood'}document.getElementById('main').innerHTML=''}
+  else if('close' in d){document.getElementById('modal').classList.remove('show');return}
+  save();render()});
+if(!st.log.length)addLog('잿빛 마을에 온 것을 환영해요. 벌목이나 채광부터 시작해 보세요.');else hot=st.log.length;
+render();tick();setInterval(tick,100);setInterval(save,10000);
+addEventListener('visibilitychange',save);addEventListener('pagehide',save);
+}
+</script></body></html>
