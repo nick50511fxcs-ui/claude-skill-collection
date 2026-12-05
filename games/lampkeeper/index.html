@@ -311,7 +311,7 @@ function mon(f){const b=isBoss(f),z=zoneOf(f),m=gm(f)*rbMul(),sp=b?z[2]:pick(z[1
   const hm=(b?10:1)*(el?2.5:1)*(ruleOn(5)?1.5:1)*(ar.hp||1),am=(b?1.5:1)*(el?1.3:1)*(ruleOn(3)?1.25:1)*(ar.atk||1),rw=(b?10:el?3:1)*(1+.3*st.rb);
   return{n:(el?'정예 ':'')+(f>MAXF?'심연의 ':'')+sp[0],b,el,tr,hp:Math.round(40*m*hm),atk:8*m*am,def:3*m*(b?1.3:1)*(tr.includes('armor')?2.5:1)*(ruleOn(1)?1.5:1)*(ar.df||1),int:b?2400:2000,xp:Math.round(6*1.15**(f-1)*rw),gold:Math.round(3*1.13**(f-1)*rw)}}
 const fmt=n=>Math.floor(n).toLocaleString('ko-KR'),f1=n=>(+n).toFixed(1).replace(/\.0$/,''),f2=n=>(+n).toFixed(2).replace(/\.?0+$/,'');
-const fresh=()=>({lv:1,xp:0,hp:100,gold:0,stones:0,pot:5,potAt:40,potBuy:0,uid:1,inv:[],bag:30,eq:{},floor:1,cleared:0,fp:0,fighting:false,autoUp:true,auto:-1,autoMode:'sell',color:false,rec:RECF(),abs:0,oath:[],oathSel:[],cst:{},cinf:0,pstar:{},tix:{h10:0,h24:0},mail:[],shard:[0,0,0,0,0,0,0],ach:[],tit:[],title:'',rb:0,rbF:0,rbAt:0,ess:0,up:{},coin:0,pets:{},pet:'',mas:{},base:{},labT:0,ter:{},terT:0,terAcc:{g:0,s:0,c:0},rel:{},rq:[],bm:null,unl:[],kills:0,retry:0,last:Date.now(),log:[]});
+const fresh=()=>({lv:1,xp:0,hp:100,gold:0,stones:0,pot:5,potAt:40,potBuy:0,autoEq:true,uid:1,inv:[],bag:30,eq:{},floor:1,cleared:0,fp:0,fighting:false,autoUp:true,auto:-1,autoMode:'sell',color:false,rec:RECF(),abs:0,oath:[],oathSel:[],cst:{},cinf:0,pstar:{},tix:{h10:0,h24:0},mail:[],shard:[0,0,0,0,0,0,0],ach:[],tit:[],title:'',rb:0,rbF:0,rbAt:0,ess:0,up:{},coin:0,pets:{},pet:'',mas:{},base:{},labT:0,ter:{},terT:0,terAcc:{g:0,s:0,c:0},rel:{},rq:[],bm:null,unl:[],kills:0,retry:0,last:Date.now(),log:[]});
 const okItem=i=>i&&SLM[i.s]&&(i.s!=='weapon'||WTM[i.w]&&(i.r<5?!i.u:MYM[i.u]&&MYM[i.u][1]===i.w))&&R[i.r]&&Number.isInteger(i.r)&&i.il>=1&&i.il<=AMAX&&i.en>=0&&i.en<=EMAX&&isFinite(i.mv)&&Array.isArray(i.af)&&i.af.every(a=>AFM[a[0]]&&isFinite(a[1]));
 function mig(i){if(i&&typeof i==='object'&&i.s==='weapon'){if(!WTM[i.w])i.w=pick(WT)[0];if(i.r>=5){if(!(MYM[i.u]&&MYM[i.u][1]===i.w))i.u=pick(MY.filter(x=>x[1]===i.w))[0]}else delete i.u}return i}
 function clean(s){const f=fresh();if(!s||typeof s!=='object')return f;
@@ -319,7 +319,7 @@ function clean(s){const f=fresh();if(!s||typeof s!=='object')return f;
   f.lv=Math.max(1,Math.floor(f.lv));f.cleared=Math.min(AMAX,Math.max(0,Math.floor(f.cleared)));f.floor=Math.min(f.cleared+1,AMAX,Math.max(1,Math.floor(f.floor)));
   f.bag=Math.max(30,Math.floor(f.bag));f.auto=Math.min(3,Math.max(-1,Math.floor(f.auto)));
   f.inv=(Array.isArray(s.inv)?s.inv:[]).map(mig).filter(okItem);for(const k in s.eq||{})if(SLM[k]&&okItem(mig(s.eq[k]))&&s.eq[k].s===k)f.eq[k]=s.eq[k];
-  f.potBuy=PBV.includes(+s.potBuy)?+s.potBuy:0;f.fighting=!!s.fighting;f.autoUp=s.autoUp!==false;f.autoMode=s.autoMode==='dis'?'dis':'sell';f.color=s.color===true;
+  f.potBuy=PBV.includes(+s.potBuy)?+s.potBuy:0;f.autoEq=s.autoEq===true;f.fighting=!!s.fighting;f.autoUp=s.autoUp!==false;f.autoMode=s.autoMode==='dis'?'dis':'sell';f.color=s.color===true;
   f.uid=Math.max(f.uid,...f.inv.map(i=>i.id+1),...Object.values(f.eq).map(i=>i.id+1));
   const sr=s.rec&&typeof s.rec==='object'?s.rec:{};for(const k in f.rec)if(typeof f.rec[k]==='number'&&isFinite(+sr[k]))f.rec[k]=Math.max(0,+sr[k]);
   f.rec.wt=(Array.isArray(sr.wt)?sr.wt:[]).filter(k=>WTM[k]);f.rec.my=(Array.isArray(sr.my)?sr.my:[]).filter(k=>MYM[k]);
@@ -806,8 +806,13 @@ function fx(it){const e=document.getElementById('fx'),sk=itemSk(it);clearTimeout
   e.innerHTML=`<div class="fxin"><small class="fxk">${R[it.r][0]} 등급 획득</small><i class="fxl"></i><b class="fxn ${R[it.r][1]}">${iname(it)}</b>
    <span>${it.u?MYM[it.u][2]:''}</span>${sk?`<em>${it.u?'고유 스킬':'스킬'} · ${sk.n}</em><small>${skDesc(sk,skM(it))}</small>`:''}<i class="fxl"></i><small class="fxc">눌러서 닫기</small></div>`;
   e.className='show g'+it.r;e.offsetWidth;e.classList.add('on');fxT=setTimeout(()=>e.className='',6000)}
-function addItem(it,sum){st.rec['i'+it.r]!==undefined&&st.rec['i'+it.r]++;if(it.u&&!st.rec.my.includes(it.u))st.rec.my.push(it.u);let how=null;if(it.r<=st.auto)how=st.autoMode;else if(st.inv.length>=st.bag&&it.r<5)how='sell';
+// 자동 장착(st.autoEq): 새 장비가 비교 종합 +3% 이상이면 바로 끼고, 빼낸 장비가 아래 처리(자동 판매·가방)를 대신 거침
+function addItem(it,sum){st.rec['i'+it.r]!==undefined&&st.rec['i'+it.r]++;if(it.u&&!st.rec.my.includes(it.u))st.rec.my.push(it.u);let back=false;
+  if(st.autoEq&&cmpItem(it).t>=.03){const old=st.eq[it.s];st.eq[it.s]=it;dirty();if(sum)sum.ae=(sum.ae||0)+1;else{if(it.r>=5)fx(it);addLog(`자동 장착: ${ih(it)}`,it.r)}
+    if(!old)return;it=old;back=true;if(it.lk){st.inv.push(it);return}}
+  let how=null;if(it.r<=st.auto)how=st.autoMode;else if(st.inv.length>=st.bag&&it.r<5)how='sell';
   if(how==='sell'){st.gold+=price(it);st.rec.gold+=price(it);st.rec.sold++}else if(how==='dis'){st.stones+=dust(it);st.rec.dis++}else st.inv.push(it);
+  if(back)return;
   if(sum){if(!how)sum.items.push(it);else{sum.auto++;if(it.r>=5)sum.myth.push(it)}}
   else{if(it.r>=5)fx(it);if(!how||it.r>=2)addLog(`${how?'(자동 '+(how==='sell'?'판매':'분해')+') ':'획득: '}${ih(it)}`,it.r)}}
 function gainXp(x,sum){st.xp+=x;while(st.xp>=need(st.lv)){st.xp-=need(st.lv);st.lv++;st.rec.lv=Math.max(st.rec.lv,st.lv);dirty();st.hp=stats().hp;sum?sum.lv=st.lv:addLog(`<b>레벨 업! Lv ${st.lv}</b>`)}}
@@ -904,7 +909,7 @@ function offline(dt,tk){const bf=isBoss(st.floor)?st.floor:0;if(bf){st.floor=bf-
    <p><b>${st.floor}층</b>에서 사냥.<br>XP +${fmt(sum.xp)}${st.lv>lv0?` · <b>Lv ${lv0} → ${st.lv}</b>`:''}<br>은화 +${fmt(sum.gold)} · 강화석 +${fmt(sum.st)} · 물약 ${sum.pot}개 사용${sum.pb?` (자동 구매 ${sum.pb}개)`:''}${sum.coin?` · <b>소환 주화 +${sum.coin}</b>`:''}${sum.abs?` · <b>심연석 +${sum.abs}</b>`:''}${sum.sk?` · 무기 스킬 ${fmt(sum.sk)}번`:''}<br><small>자리를 비운 동안에는 위층으로 올라가지 않고 ${st.floor}층에서만 사냥. 창을 켜 두면 전투 속도 ×${ONS}.</small>${bf?`<br><b class="r5">${bf}층은 보스 층이라 방치 사냥 불가 → ${bf-1}층에서 사냥.</b>`:''}${sum.ud||sum.rv?`<br>불사 ${sum.ud}번 · 부활 ${sum.rv}번 발동`:''}${sum.d?`<br><span class="r5">${sum.d}번 쓰러짐.</span>`:''}${sum.dn?`<br><b class="r5">${sum.dn}층에서 자주 쓰러짐 → ${st.floor}층으로 내려가 사냥.</b>`:''}</p>
    ${sum.ach.length||sum.tt.length?`<p><b>업적 ${sum.ach.length}개 달성</b>${sum.ach.length?' · '+sum.ach.slice(0,6).join(', ')+(sum.ach.length>6?' 외':''):''}${sum.tt.length?`<br><b>새 칭호</b> · ${sum.tt.join(', ')}`:''}</p>`:''}
    ${sum.rel?`<p><b>유물</b> · ${sum.rel.join(', ')}</p>`:''}${bLv('train')?`<p class="sub">훈련장 덕분에 경험치 +${bLv('train')*10}%</p>`:''}
-   <p>가방에 들어온 장비 ${sum.items.length}개${sum.auto?` · 자동 처리 ${sum.auto}개`:''}</p><ul>${items}</ul><button class="btn" data-close>확인</button>`;
+   <p>가방에 들어온 장비 ${sum.items.length}개${sum.auto?` · 자동 처리 ${sum.auto}개`:''}${sum.ae?` · <b>자동 장착 ${sum.ae}번</b>`:''}</p><ul>${items}</ul><button class="btn" data-close>확인</button>`;
   document.getElementById('modal').classList.add('show');addLog(`${tk?tk+' 사용 · ':'자리 비운 동안 '}${st.floor}층에서 ${fmt(sum.k)}마리 처치`);
   const best=sum.items.concat(sum.myth).sort((a,b)=>b.r-a.r)[0];if(best&&best.r>=5)fx(best)}
 function tick(){if(cPaused)return;const now=Date.now();let dt=Math.max(0,now-st.last);st.last=now;baseTick(now);if(st.bm&&now>=st.bm.t&&isU('bm')){bmRefresh();if(view==='shop')ev=true}
@@ -1059,7 +1064,7 @@ function codexView(){const m1=f=>{const b=isBoss(f),m=gm(f)*rbMul();return{hp:40
    <tr><td>은화 (Lv 1 기준)</td>${R.slice(0,5).map((_,i)=>`<td class="num">${kn(3000*PRM[i])}</td>`).join('')}</tr><tr><td>강화석</td>${R.slice(0,5).map((_,i)=>`<td class="num">${30*(i+1)**2}</td>`).join('')}</tr></tbody></table></div>
   <p class="sub">은화는 장비 Lv마다 ×1.12. 확정 성공. 신화 → 불멸은 은화로 불가(불멸은 드롭으로만). 주 능력치 × (새 등급 배수 ÷ 이전 등급 배수), 옵션 수 ${AFN.join('→')}.</p>
   <h2>성장</h2><p>레벨 L에서 다음 레벨까지 XP = 40 × 1.16^(L−1) + 20L. 레벨마다 HP +12 · 공격 +2 · 방어 +1. 기본 공격 간격 1.6초 × 무기군 배수, 치명타 5% · 150%. 모든 피해 = 공격² ÷ (공격 + 방어) × 0.9~1.1.</p>`}
-function settingsView(){return`<h1>저장 · 설정</h1><h2>자동 처리</h2><p>낮은 등급 장비는 가방에 넣지 않고 바로 처리. 가방이 가득 차면 새 장비는 자동 판매.</p>
+function settingsView(){return`<h1>저장 · 설정</h1><h2>자동 장착</h2><div class="ctl"><label><input type="checkbox" data-autoeq ${st.autoEq?'checked':''}> 더 좋은 장비(비교 종합 +3% 이상)가 나오면 바로 장착 · 빼낸 장비는 가방으로</label></div><h2>자동 처리</h2><p>낮은 등급 장비는 가방에 넣지 않고 바로 처리. 가방이 가득 차면 새 장비는 자동 판매.</p>
   <div class="ctl"><label>대상 <select data-auto>${[[-1,'끄기'],[0,'노말'],[1,'레어 이하'],[2,'에픽 이하']].map(([v,n])=>`<option value="${v}" ${st.auto===v?'selected':''}>${n}</option>`).join('')}</select></label>
   <label>방식 <select data-amode><option value="sell" ${st.autoMode==='sell'?'selected':''}>판매</option><option value="dis" ${st.autoMode==='dis'?'selected':''}>분해</option></select></label></div>
   <h2>화면</h2><div class="ctl"><label>색 <select data-color><option value="0" ${st.color?'':'selected'}>흑백 · 텍스트 위주 (기본)</option><option value="1" ${st.color?'selected':''}>컬러 (지역색 무대)</option></select></label></div>
@@ -1145,7 +1150,7 @@ function render(full=true){document.body.classList.toggle('color',st.color);rend
   if(hot){const n=hot;hot=0;document.getElementById('log').innerHTML=st.log.map(([h,r],i)=>`<li class="${i<n&&r>=4?'hot':''}">${h}</li>`).join('')}upd()}
 const take=id=>{const i=st.inv.findIndex(x=>x.id===+id);return i<0?null:st.inv.splice(i,1)[0]};
 document.addEventListener('change',e=>{const d=e.target.dataset,v=e.target.value;
-  if('autoup' in d)st.autoUp=e.target.checked;else if('potat' in d)st.potAt=+v;else if('potbuy' in d){st.potBuy=PBV.includes(+v)?+v:0;potRefill()}else if('auto' in d)st.auto=+v;else if('amode' in d)st.autoMode=v;else if('color' in d)st.color=v==='1';else if('lock' in d){lockSel[d.lock]=+v;render();return}else if('bulksel' in d){bulkSel=Math.min(4,Math.max(0,+v));bulkArm='';render();return}else return;save();render()});
+  if('autoup' in d)st.autoUp=e.target.checked;else if('autoeq' in d)st.autoEq=e.target.checked;else if('potat' in d)st.potAt=+v;else if('potbuy' in d){st.potBuy=PBV.includes(+v)?+v:0;potRefill()}else if('auto' in d)st.auto=+v;else if('amode' in d)st.autoMode=v;else if('color' in d)st.color=v==='1';else if('lock' in d){lockSel[d.lock]=+v;render();return}else if('bulksel' in d){bulkSel=Math.min(4,Math.max(0,+v));bulkArm='';render();return}else return;save();render()});
 document.getElementById('fx').addEventListener('click',()=>{clearTimeout(fxT);document.getElementById('fx').className=''});
 document.addEventListener('click',e=>{const t=e.target.closest('button')||e.target.closest('[data-gskip]');if(!t)return;const d=t.dataset;
   if(d.sf){slotF=d.sf;render();return}
@@ -1264,6 +1269,8 @@ async function mailStart(db,U){mailDb=db;try{mailOwner=!!(U&&await U.isOwner())}
   try{db.collection('mail').orderBy('t','desc').limit(100).onSnapshot(q=>{mailBox=q.docs.filter(d=>d.exists).map(d=>{const x=d.data()||{};return{id:d.id,title:String(x.title||'우편').slice(0,60),body:String(x.body||'').slice(0,500),its:mailItems(x.items),t:+x.t||0,until:+x.until||0}}).filter(m=>m.its.length);const a=document.activeElement;if(view==='mail'&&!(a&&a.closest&&a.closest('.gbox')))render(true);else ev=true},()=>{})}catch(e){}ev=true}   // 우편함이 실패해도 게임·클라우드 저장에는 영향 없음
 // 시험 스크립트(tools/sim-test.js)용 읽기 창구
 window.__T={get st(){return st},get cb(){return cb},offline,ACH,TTL,RLS,WT,chk,mon,update,spawn,dirty,stats,power,cmpW,cmpItem,gi,terList,isU,BF,bLv,bCost,tLv,tCost,BMX,PETS,rrCost,potCost,makeItem,iname,enhC,prC,PTM,pst,awC,PMAX,PSTAR};
+// 새 게임: 맨손이면 1층에서 몇 번씩 쓰러져서 노말 롱소드 하나를 쥐여 줌
+if(!st.rb&&!st.rec.k&&!st.eq.weapon&&!st.inv.length&&st.lv===1){let w=null;for(let i=0;i<200&&!w;i++){const it=makeItem(1,0,0);if(it.s==='weapon'&&it.r===0)w=it}if(w){w.w='sword';st.eq.weapon=w;dirty();st.hp=stats().hp;addLog(`시작 장비: ${ih(w)}`)}}
 render();tick();setInterval(tick,100);setInterval(save,10000);addEventListener('visibilitychange',save);addEventListener('pagehide',save);
 }
 </script></body></html>
