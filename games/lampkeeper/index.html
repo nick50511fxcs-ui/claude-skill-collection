@@ -921,9 +921,9 @@ function offline(dt,tk){const bf=isBoss(st.floor)?st.floor:0;if(bf){st.floor=bf-
   const best=sum.items.concat(sum.myth).sort((a,b)=>b.r-a.r)[0];if(best&&best.r>=5)fx(best)}
 function tick(){if(cPaused)return;const now=Date.now();let dt=Math.max(0,now-st.last);st.last=now;baseTick(now);if(st.bm&&now>=st.bm.t&&isU('bm')){bmRefresh();if(view==='shop')ev=true}
   if(dt>OFF&&st.fighting){offline(dt);save()}else while(dt>0){const s=Math.min(dt,250);update(s*ONS);dt-=s}   // 접속 중에는 전투 시간이 ONS배로 흐름
-  if(ev&&!ptr){ev=false;render(false)}else upd()}
-// 누르는 동안엔 다시 그리지 않음(누름과 뗌 사이에 버튼이 바뀌면 click이 부모로 가서 사라짐 — 빠른 사냥 중 버튼 절반이 안 눌리던 문제)
-let ptr=0;addEventListener('pointerdown',()=>ptr=1,true);for(const k of['pointerup','pointercancel'])addEventListener(k,()=>setTimeout(()=>ptr=0,0),true);
+  if(ev&&Date.now()-ptr>1000){ev=false;render(false)}else upd()}
+// 누르는 동안엔(최대 1초) 다시 그리지 않음(누름과 뗌 사이에 버튼이 바뀌면 click이 부모로 가서 사라짐 — 빠른 사냥 중 버튼 절반이 안 눌리던 문제)
+let ptr=0;addEventListener('pointerdown',()=>ptr=Date.now(),true);for(const k of['pointerup','pointercancel'])addEventListener(k,()=>setTimeout(()=>ptr=0,0),true);
 const W=(id,p)=>{const e=document.getElementById(id);if(e)e.style.width=Math.max(0,Math.min(100,p))+'%'},T=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t};
 let lastFx=0;
 function upd(){const S=stats();W('php',st.hp/S.hp*100);W('php2',st.hp/S.hp*100);T('phpt',`${fmt(Math.max(0,st.hp))} / ${fmt(S.hp)}`);T('phpt2',`HP ${fmt(Math.max(0,st.hp))}/${fmt(S.hp)}`);
