@@ -947,10 +947,15 @@ function anLine(S,f){if(f>TOPF())return'';const bs=isBoss(f),{k,d,x}=anX(S,f),se
   // 보스 실측(boss-check)과 맞춤: 비율 1 안팎 승률 약 90%, 1.8 약 50%, 2.4 이상 거의 0% (물약·상태이상이 어림에 빠져 있어 비관적으로 나옴)
   const v=x<=.7?'<b class="up">여유</b>':x<=1.3?'<b class="up">이길 만함</b>':x<=2?'<b class="dn">아슬아슬</b> · 공격이나 생존 ×'+f2(x/1.3)+' 필요':'<b class="dn">부족</b> · 공격이나 생존 ×'+f2(x/1.3)+' 필요 · 아래층 파밍·강화 추천';
   return`<p class="sub an" style="margin:2px 0 0" title="도전 층 기준 몬스터(${bs?'보스':'일반'}) 상대 어림값. 보호막·부활·정예·기믹 일부는 빠짐">전력 분석 · ${f}층${bs?' 보스':''}: 처치 약 ${sec(k)} · 버팀 약 ${sec(d)} → ${v}</p>`}
+// 성장 추천: 전력 분석이 아슬아슬·부족이면 지금 돈으로 할 수 있는 강화 1단계 중 비율을 가장 많이 낮추는 부위(성공 확률 반영). 장비·돈 바뀔 때만 다시 계산
+let RCK='',RCV='';
+function recLine(S,f,x){if(x<=1.3)return'';const k=f+'|'+Object.values(st.eq).map(i=>i?i.id+'.'+i.en:'').join()+'|'+Math.floor(Math.log2(st.gold+1))+'|'+Math.floor(Math.log2(st.stones+1));if(k===RCK)return RCV;
+  let b=null;for(const [sk,it] of Object.entries(st.eq)){const c=it&&enhC(it);if(!c||st.gold<c.g||st.stones<c.s)continue;it.en++;SC=null;const x1=anX(stats(),f).x;it.en--;SC=null;const g=(x/x1-1)*c.p/100;if(g>0&&(!b||g>b.g))b={sk,g,x1,c,it}}
+  stats();RCK=k;RCV=b?`<p class="sub" style="margin:2px 0 0">추천 강화 · ${SL.find(z=>z[0]===b.sk)[1]} +${b.it.en+1} (성공 ${b.c.p}%, 은화 ${fmt(b.c.g)}) → 필요 배수 ×${f2(x/1.3)} → ×${f2(Math.max(1,b.x1/1.3))} <button class="btn s" data-enh="${b.sk}">강화</button></p>`:'';return RCV}
 function dPart(){const f=st.floor,z=zoneOf(f),S=stats(),front=st.cleared+1,m=cb.m;
   const prog=f===front?`돌파 진행 <b>${st.fp} / ${isBoss(f)?1:NEED}</b>${isBoss(f)?' · 보스 처치 시 다음 지역 개방':''}`:'이미 돌파한 층 · 반복 사냥 중';
   const ar=arOf(f);
-  return`<div class="head"><h1>${f}층${isBoss(f)?' · 보스':''}</h1><span>${z[0]}</span><small>최고 돌파 ${st.cleared}층</small></div><p style="margin:6px 0 0">${prog}${ar?` · <b class="r5">심연 규칙 「${ar.n}」</b> <small>${ar.d}</small>`:''}${oOn(8)?' · <small>서약: 물약 봉인</small>':''}</p>${anLine(S,front)}
+  return`<div class="head"><h1>${f}층${isBoss(f)?' · 보스':''}</h1><span>${z[0]}</span><small>최고 돌파 ${st.cleared}층</small></div><p style="margin:6px 0 0">${prog}${ar?` · <b class="r5">심연 규칙 「${ar.n}」</b> <small>${ar.d}</small>`:''}${oOn(8)?' · <small>서약: 물약 봉인</small>':''}</p>${anLine(S,front)}${front<=TOPF()?recLine(S,front,anX(S,front).x):''}
   <div class="stage" style="--zc:${z[3]}"><div class="fighter"><span class="nm">${st.title?ttag(TTM[st.title])+' ':''}나</span><small>Lv ${st.lv} · 공격 ${fmt(S.atk)} · 방어 ${fmt(S.def)}</small>
    <div class="bar hp"><i id="php"></i></div><small id="phpt"></small><div class="bar t"><i id="pat"></i></div>${(()=>{const w=st.eq.weapon,sk=itemSk(w);return sk?`<small>${w.u?'고유 스킬':'스킬'} · <b title="${skDesc(sk,skM(w))}">${sk.n}</b></small><div class="bar t sk"><i id="psk"></i></div>`:'<small>무기를 끼면 무기 스킬 자동 발동</small>'})()}${st.pet?(()=>{const P=PTM[st.pet];return`<small class="petl"><span class="${R[P.g][1]}">${pic(P.id,'pt sm')}</span>펫 <b class="${R[P.g][1]}">${P.n}</b> Lv ${st.pets[st.pet]} <span id="phit"></span></small>${P.act?'<div class="bar t pa"><i id="ppa"></i></div>':''}`})():''}<div class="chips" id="pst"></div><span class="hit" id="got"></span></div>
    <span class="vs">VS</span>
