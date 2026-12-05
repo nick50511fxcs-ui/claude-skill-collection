@@ -4,7 +4,7 @@
 // 실행: HS=1,2,4,8,16 [HER=1] node games/lampkeeper/tools/rebirth-wall.js <프로필: fresh|v1|v3|v6>
 //  fresh = 영구 보너스 없는 1회차(비교 기준) · v1 = 1회차 끝(환생 1회째) · v3 = 환생 3회째 · v6 = 환생 6회째
 const {chromium}=require('playwright');const K='lampkeeper-rpg-v1';
-const URL='file://'+require('path').resolve(__dirname,'../index.html');
+const URL='file://'+require('path').resolve(process.env.IDX||require('path').resolve(__dirname,'../index.html'));
 const PROF={
  v1:{rb:0,up:{str:3,vit:3,grd:3,skl:2},pets:22,plv:3,mas:{sword:75000,dagger:20000},masO:2000,rel:12,rlv:2,k:80000},
  v3:{rb:2,up:{str:8,vit:8,grd:7,skl:5,gre:3,luk:3,wis:3},pets:28,plv:6,mas:{sword:75000,dagger:75000,axe:40000},masO:8000,rel:16,rlv:3,k:250000},
