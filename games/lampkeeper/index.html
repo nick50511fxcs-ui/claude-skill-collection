@@ -270,6 +270,9 @@ const Z=[['이끼 낀 지하수로',[['초록 슬라임',['regen']],['하수 쥐
  ['빛을 삼킨 자의 옥좌',[['어둠의 사도',['curse','poison','burn']],['검은 불꽃',['burn','thorns','enrage']],['몰락한 탑지기',['block','revive','crit','bleed']]],['빛을 삼킨 자',['shield','revive','enrage','curse','crit','burn']],'#1d1a1a']];
 const PRE=['낡은','고블린','망자의','서리','화염','그림자','천공의','심연의','시간의','어둠의'];
 // ONS: 접속 보너스 — 창을 켜 둔 동안 전투가 1.5배 빠르게 진행(방치 보상 < 접속 보상). 방치 계산(offline)에는 적용 안 함
+// 방치권·우편 보상 종류(저장 데이터 검증 clean()에서 쓰므로 위쪽에 둠)
+const TIX={h10:['10시간 방치권',10],h24:['24시간 방치권',24]};
+const MITEM={h10:['10시간 방치권',5],h24:['24시간 방치권',5],coin:['소환 주화',1000],stn:['강화석',1e6],gold:['은화',1e12],pot:['물약',1000]};   // [이름, 한 우편당 최대 개수]
 const ONS=1.5,MAXF=100,NEED=10,OFF=300000,CAP=12*3600000,KEY='lampkeeper-rpg-v1';
 const ENR=[100,95,90,80,70,60,50,40,30,20,25,20,18,15,12,10,8,7,6,5],EMAX=20;
 // 강화 비용: +10까지는 예전 그대로, +11~+20(한계 돌파)은 강화석 (단계)×4 + 은화 200×(단계−10)×장비 Lv 배수×등급 배수
@@ -285,7 +288,7 @@ function mon(f){const b=isBoss(f),z=zoneOf(f),m=gm(f)*(1+.15*st.rb),sp=b?z[2]:pi
   const hm=(b?10:1)*(el?2.5:1)*(ruleOn(5)?1.5:1),am=(b?1.5:1)*(el?1.3:1)*(ruleOn(3)?1.25:1),rw=(b?10:el?3:1)*(1+.3*st.rb);
   return{n:(el?'정예 ':'')+sp[0],b,el,tr,hp:Math.round(40*m*hm),atk:8*m*am,def:3*m*(b?1.3:1)*(tr.includes('armor')?2.5:1)*(ruleOn(1)?1.5:1),int:b?2400:2000,xp:Math.round(6*1.15**(f-1)*rw),gold:Math.round(3*1.13**(f-1)*rw)}}
 const fmt=n=>Math.floor(n).toLocaleString('ko-KR'),f1=n=>(+n).toFixed(1).replace(/\.0$/,''),f2=n=>(+n).toFixed(2).replace(/\.?0+$/,'');
-const fresh=()=>({lv:1,xp:0,hp:100,gold:0,stones:0,pot:5,potAt:40,uid:1,inv:[],bag:30,eq:{},floor:1,cleared:0,fp:0,fighting:false,autoUp:true,auto:-1,autoMode:'sell',color:false,rec:RECF(),pstar:{},shard:[0,0,0,0,0,0,0],ach:[],tit:[],title:'',rb:0,ess:0,up:{},coin:0,pets:{},pet:'',mas:{},base:{},labT:0,ter:{},terT:0,terAcc:{g:0,s:0,c:0},rel:{},rq:[],bm:null,unl:[],kills:0,retry:0,last:Date.now(),log:[]});
+const fresh=()=>({lv:1,xp:0,hp:100,gold:0,stones:0,pot:5,potAt:40,uid:1,inv:[],bag:30,eq:{},floor:1,cleared:0,fp:0,fighting:false,autoUp:true,auto:-1,autoMode:'sell',color:false,rec:RECF(),pstar:{},tix:{h10:0,h24:0},mail:[],shard:[0,0,0,0,0,0,0],ach:[],tit:[],title:'',rb:0,ess:0,up:{},coin:0,pets:{},pet:'',mas:{},base:{},labT:0,ter:{},terT:0,terAcc:{g:0,s:0,c:0},rel:{},rq:[],bm:null,unl:[],kills:0,retry:0,last:Date.now(),log:[]});
 const okItem=i=>i&&SLM[i.s]&&(i.s!=='weapon'||WTM[i.w]&&(i.r<5?!i.u:MYM[i.u]&&MYM[i.u][1]===i.w))&&R[i.r]&&Number.isInteger(i.r)&&i.il>=1&&i.il<=MAXF&&i.en>=0&&i.en<=EMAX&&isFinite(i.mv)&&Array.isArray(i.af)&&i.af.every(a=>AFM[a[0]]&&isFinite(a[1]));
 function mig(i){if(i&&typeof i==='object'&&i.s==='weapon'){if(!WTM[i.w])i.w=pick(WT)[0];if(i.r>=5){if(!(MYM[i.u]&&MYM[i.u][1]===i.w))i.u=pick(MY.filter(x=>x[1]===i.w))[0]}else delete i.u}return i}
 function clean(s){const f=fresh();if(!s||typeof s!=='object')return f;
@@ -300,7 +303,7 @@ function clean(s){const f=fresh();if(!s||typeof s!=='object')return f;
   for(const k of['nowpn','lowhp','nopot'])if(sr.f&&sr.f[k]===true)f.rec.f[k]=true;
   f.ach=[...new Set(Array.isArray(s.ach)?s.ach:[])].filter(k=>ACM[k]);f.tit=[...new Set(Array.isArray(s.tit)?s.tit:[])].filter(k=>TTM[k]);f.title=f.tit.includes(s.title)?s.title:'';
   f.rb=Math.max(0,Math.floor(+s.rb||0));f.ess=Math.max(0,Math.floor(+s.ess||0));for(const k in s.up||{})if(UPM[k])f.up[k]=Math.min(UPM[k][4],Math.max(0,Math.floor(+s.up[k]||0)));
-  f.coin=Math.max(0,Math.floor(+s.coin||0));for(const k in s.pstar||{})if(PTM[k])f.pstar[k]=Math.min(PSTAR,Math.max(0,Math.floor(+s.pstar[k]||0)));f.shard=f.shard.map((_,g)=>Math.max(0,Math.floor(+(Array.isArray(s.shard)?s.shard[g]:0)||0)));for(const k in s.pets||{})if(PTM[k])f.pets[k]=Math.min(PMAX,Math.max(1,Math.floor(+s.pets[k]||1)));f.pet=f.pets[s.pet]?s.pet:'';
+  f.coin=Math.max(0,Math.floor(+s.coin||0));for(const k in TIX)f.tix[k]=Math.max(0,Math.floor(+(s.tix&&s.tix[k])||0));f.mail=(Array.isArray(s.mail)?s.mail:[]).filter(x=>typeof x==='string'&&x.length<200).slice(-500);for(const k in s.pstar||{})if(PTM[k])f.pstar[k]=Math.min(PSTAR,Math.max(0,Math.floor(+s.pstar[k]||0)));f.shard=f.shard.map((_,g)=>Math.max(0,Math.floor(+(Array.isArray(s.shard)?s.shard[g]:0)||0)));for(const k in s.pets||{})if(PTM[k])f.pets[k]=Math.min(PMAX,Math.max(1,Math.floor(+s.pets[k]||1)));f.pet=f.pets[s.pet]?s.pet:'';
   f.rec.rb=f.rb;f.rec.top=Math.max(f.rec.top,f.cleared);f.rec.lv=Math.max(f.rec.lv,f.lv);
   for(const k in s.mas||{})if(WTM[k]&&isFinite(+s.mas[k]))f.mas[k]=Math.max(0,Math.floor(+s.mas[k]));
   for(const b of BF)if(s.base&&isFinite(+s.base[b[0]]))f.base[b[0]]=Math.min(BMX,Math.max(0,Math.floor(+s.base[b[0]])));
@@ -832,16 +835,16 @@ function update(dt,sum){const S=stats();if(st.hp>S.hp)st.hp=S.hp;cb.phcd=(cb.phc
   while(cb.pt>=S.int){cb.pt-=S.int;pAtk(S,false,sum);if(resolve(S,sum))return;if(Math.random()*100<S.multi){pAtk(S,false,sum);cb.hit='연속 '+cb.hit;if(resolve(S,sum))return}}
   while(cb.mt>=cb.mi){cb.mt-=cb.mi;mAtk(S,sum);if(resolve(S,sum))return;if(has('multi')&&Math.random()<.25){mAtk(S,sum);if(resolve(S,sum))return}}
   if(st.hp/S.hp*100<st.potAt&&st.pot>0&&cb.pcd<=0){st.pot--;st.rec.pot++;cb.potUsed=1;healP(S.hp*.4,S);cb.pcd=4000;sum?sum.pot++:0;ev=true}}
-function offline(dt){const bf=isBoss(st.floor)?st.floor:0;if(bf){st.floor=bf-1;cb.m=null}   // 보스 층에서는 방치 사냥 불가 → 한 층 아래에서 사냥
-  const cut=dt>capT();dt=Math.min(dt,capT());const sum={k:0,fk:0,fd:0,dn:0,gold:0,xp:0,st:0,items:[],auto:0,d:0,pot:0,lv:0,cl:0,ud:0,rv:0,sk:0,myth:[],ach:[],tt:[]},lv0=st.lv;st.rec.off+=dt/3600000;
-  for(let t=0;t<dt;t+=100)update(100,sum);   // 접속 중(0.1초마다 tick)과 같은 계산 단위chk(sum);
+function offline(dt,tk){const bf=isBoss(st.floor)?st.floor:0;if(bf){st.floor=bf-1;cb.m=null}   // 보스 층에서는 방치 사냥 불가 → 한 층 아래에서 사냥
+  const cut=!tk&&dt>capT();if(!tk)dt=Math.min(dt,capT());const sum={k:0,fk:0,fd:0,dn:0,gold:0,xp:0,st:0,items:[],auto:0,d:0,pot:0,lv:0,cl:0,ud:0,rv:0,sk:0,myth:[],ach:[],tt:[]},lv0=st.lv;if(!tk)st.rec.off+=dt/3600000;
+  for(let t=0;t<dt;t+=100)update(100,sum);chk(sum);   // 접속 중(0.1초마다 tick)과 같은 계산 단위
   const items=sum.items.sort((a,b)=>b.r-a.r).slice(0,12).map(i=>`<li>${ih(i)}</li>`).join('');
-  document.getElementById('mbody').innerHTML=`<h2 style="margin-top:0">자리 비운 동안</h2><p>${Math.floor(dt/3600000)}시간 ${Math.floor(dt%3600000/60000)}분 동안 몬스터 <b>${fmt(sum.k)}</b>마리 처치.${cut?` <small>(최대 ${capT()/3600000}시간까지만 인정)</small>`:''}</p>
+  document.getElementById('mbody').innerHTML=`<h2 style="margin-top:0">${tk?tk+' 사용':'자리 비운 동안'}</h2><p>${Math.floor(dt/3600000)}시간 ${Math.floor(dt%3600000/60000)}분 동안 몬스터 <b>${fmt(sum.k)}</b>마리 처치.${cut?` <small>(최대 ${capT()/3600000}시간까지만 인정)</small>`:''}</p>
    <p><b>${st.floor}층</b>에서 사냥.<br>XP +${fmt(sum.xp)}${st.lv>lv0?` · <b>Lv ${lv0} → ${st.lv}</b>`:''}<br>은화 +${fmt(sum.gold)} · 강화석 +${fmt(sum.st)} · 물약 ${sum.pot}개 사용${sum.coin?` · <b>소환 주화 +${sum.coin}</b>`:''}${sum.sk?` · 무기 스킬 ${fmt(sum.sk)}번`:''}<br><small>자리를 비운 동안에는 위층으로 올라가지 않고 ${st.floor}층에서만 사냥. 창을 켜 두면 전투 속도 ×${ONS}.</small>${bf?`<br><b class="r5">${bf}층은 보스 층이라 방치 사냥 불가 → ${bf-1}층에서 사냥.</b>`:''}${sum.ud||sum.rv?`<br>불사 ${sum.ud}번 · 부활 ${sum.rv}번 발동`:''}${sum.d?`<br><span class="r5">${sum.d}번 쓰러짐.</span>`:''}${sum.dn?`<br><b class="r5">${sum.dn}층에서 자주 쓰러짐 → ${st.floor}층으로 내려가 사냥.</b>`:''}</p>
    ${sum.ach.length||sum.tt.length?`<p><b>업적 ${sum.ach.length}개 달성</b>${sum.ach.length?' · '+sum.ach.slice(0,6).join(', ')+(sum.ach.length>6?' 외':''):''}${sum.tt.length?`<br><b>새 칭호</b> · ${sum.tt.join(', ')}`:''}</p>`:''}
    ${sum.rel?`<p><b>유물</b> · ${sum.rel.join(', ')}</p>`:''}${bLv('train')?`<p class="sub">훈련장 덕분에 경험치 +${bLv('train')*10}%</p>`:''}
    <p>가방에 들어온 장비 ${sum.items.length}개${sum.auto?` · 자동 처리 ${sum.auto}개`:''}</p><ul>${items}</ul><button class="btn" data-close>확인</button>`;
-  document.getElementById('modal').classList.add('show');addLog(`자리 비운 동안 ${st.floor}층에서 ${fmt(sum.k)}마리 처치`);
+  document.getElementById('modal').classList.add('show');addLog(`${tk?tk+' 사용 · ':'자리 비운 동안 '}${st.floor}층에서 ${fmt(sum.k)}마리 처치`);
   const best=sum.items.concat(sum.myth).sort((a,b)=>b.r-a.r)[0];if(best&&best.r>=5)fx(best)}
 function tick(){if(cPaused)return;const now=Date.now();let dt=Math.max(0,now-st.last);st.last=now;baseTick(now);if(st.bm&&now>=st.bm.t&&isU('bm')){bmRefresh();if(view==='shop')ev=true}
   if(dt>OFF&&st.fighting){offline(dt);save()}else while(dt>0){const s=Math.min(dt,250);update(s*ONS);dt-=s}   // 접속 중에는 전투 시간이 ONS배로 흐름
@@ -858,7 +861,7 @@ function upd(){const S=stats();W('php',st.hp/S.hp*100);W('php2',st.hp/S.hp*100);
   const a=document.getElementById('pst'),b=document.getElementById('mst');if(a)a.innerHTML=sc(cb.ps)+Object.entries(cb.bf).map(([k,v])=>`<span class="chip b">${BFN[k]} +${v.v}%</span>`).join('');if(b)b.innerHTML=sc(cb.ms)}
 function navBtn(v,l,x=''){return`<button class="nb${view===v?' on':''}" data-v="${v}"><span>${l}${v==='dungeon'&&st.fighting?'<i class="dot" aria-label="전투 중"></i>':''}</span><small>${x}</small></button>`}
 function renderNav(){document.getElementById('nav').innerHTML=`<div class="brand"><svg width="30" height="38" viewBox="0 0 30 38" aria-hidden="true"><path d="M15 2l5 7H10z" fill="#ffb547"/><rect x="9" y="9" width="12" height="27" fill="#3a3631" stroke="#8d877c" stroke-width="2"/><rect x="13" y="13" width="4" height="5" rx="2" fill="#ffb547"/><rect x="13" y="22" width="4" height="5" rx="2" fill="#fff4d6"/><rect x="4" y="34" width="22" height="3" rx="1.5" fill="#8d877c"/></svg><b>무한의<br>탑</b></div>
- ${navBtn('dungeon','던전',st.floor+'층')}${navBtn('char','캐릭터','Lv '+st.lv)}${navBtn('bag','가방',st.inv.length+'/'+st.bag)}${navBtn('pet','펫','주화 '+st.coin)}${isU('mast')?navBtn('mast','숙련',st.eq.weapon?WTM[st.eq.weapon.w][1]+' '+mRank(masLv(st.mas[st.eq.weapon.w]||0)):''):''}${isU('relic')?navBtn('relic','유물',st.rq.length+'/'+rlSlots()):''}${isU('base')?navBtn('base','거점',terList().length?'영지 '+terList().length:''):''}${navBtn('ach','업적',st.ach.length+'/'+ACH.length)}${navBtn('title','칭호',st.tit.length+'/'+TTL.length)}${navBtn('rebirth','환생',st.rb?st.rb+'회':st.cleared>=MAXF?'가능':'')}${navBtn('shop','상점')}${navBtn('codex','도감·밸런스')}${navBtn('settings','저장·설정')}`}
+ ${navBtn('dungeon','던전',st.floor+'층')}${navBtn('char','캐릭터','Lv '+st.lv)}${navBtn('bag','가방',st.inv.length+'/'+st.bag)}${navBtn('pet','펫','주화 '+st.coin)}${isU('mast')?navBtn('mast','숙련',st.eq.weapon?WTM[st.eq.weapon.w][1]+' '+mRank(masLv(st.mas[st.eq.weapon.w]||0)):''):''}${isU('relic')?navBtn('relic','유물',st.rq.length+'/'+rlSlots()):''}${isU('base')?navBtn('base','거점',terList().length?'영지 '+terList().length:''):''}${navBtn('ach','업적',st.ach.length+'/'+ACH.length)}${navBtn('title','칭호',st.tit.length+'/'+TTL.length)}${navBtn('rebirth','환생',st.rb?st.rb+'회':st.cleared>=MAXF?'가능':'')}${navBtn('mail','우편함',mailNew()?'새 우편 '+mailNew():'')}${navBtn('shop','상점')}${navBtn('codex','도감·밸런스')}${navBtn('settings','저장·설정')}`}
 function topBar(){const S=stats();return`<div class="top"><span><b>Lv ${st.lv}</b></span><span class="grow"><small>XP ${fmt(st.xp)} / ${fmt(need(st.lv))}</small><div class="bar xp"><i style="width:${st.xp/need(st.lv)*100}%"></i></div></span>
  <span class="grow"><small id="phpt2"></small><div class="bar hp"><i id="php2"></i></div></span><span>은화 <b>${fmt(st.gold)}</b></span><span>강화석 <b>${fmt(st.stones)}</b></span><span>물약 <b>${st.pot}</b></span><span>주화 <b>${st.coin}</b></span></div>`}
 function dungeonView(){
@@ -1026,7 +1029,7 @@ function rebirthView(){const can=st.cleared>=MAXF,n=Math.min(st.rb,RU.length);
   <h2>기억의 정수로 영구 강화</h2><p class="sub">환생할 때 얻는 기억의 정수로 구매. 강화는 영구 유지. 정수 = 10 + 환생 횟수×5 + 레벨÷10.</p>
   ${UP.map(([k,nm,key,per,mx,d])=>{const lv=st.up[k]||0,c=upCost(k);return`<div class="row"><span class="rowic">${ica(k==='her'?'enh':'level')}</span><span class="nm"><b>${nm}</b> <small>${lv} / ${mx}단계</small><br><small>${key?`${d} +${per}% / 단계 · 지금 +${lv*per}%`:d}</small></span>
    <button class="btn s" data-up="${k}" ${lv>=mx||st.ess<c?'disabled':''}>${lv>=mx?'최대':`강화 · 정수 ${c}`}</button></div>`}).join('')}`}
-const VIEWS={mast:masView,relic:relicView,base:baseView,pet:petView,ach:achView,title:titleView,rebirth:rebirthView,dungeon:dungeonView,char:charView,bag:bagView,shop:shopView,codex:codexView,settings:settingsView};
+const VIEWS={mail:mailView,mast:masView,relic:relicView,base:baseView,pet:petView,ach:achView,title:titleView,rebirth:rebirthView,dungeon:dungeonView,char:charView,bag:bagView,shop:shopView,codex:codexView,settings:settingsView};
 function render(full=true){document.body.classList.toggle('color',st.color);renderNav();const m=document.getElementById('main');
   if(full||!m.querySelector('.top')){m.innerHTML=topBar()+VIEWS[view]();if(view==='settings')document.getElementById('exp').value=btoa(unescape(encodeURIComponent(JSON.stringify(st))))}
   else{m.querySelector('.top').outerHTML=topBar();const dp=document.getElementById('dpart');if(dp)dp.innerHTML=dPart()}
@@ -1052,6 +1055,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('button')||e.targ
   if(d.pnew){const g=+d.pnew,un=PETS.filter(p=>p.g===g&&!st.pets[p.id]);if(un.length&&st.shard[g]>=PXN){st.shard[g]-=PXN;const p=pick(un);st.pets[p.id]=1;if(!st.pet)st.pet=p.id;st.rec.sx++;dirty();
     addLog(`조각 교환: 새 펫 <b class="${R[p.g][1]}">${p.n}</b>`,p.g);chk();save();render();showGacha([{p,note:'new',lv:1}])}else{save();render()}return}
   if('cresume' in d){cloudResume();return}
+  if(d.mget){mailClaim(d.mget);return}
+  if('mgetall' in d){for(const m of mailBox)if(!st.mail.includes(m.id))mailClaim(m.id,true);save();cloudPush(true);render();return}
+  if(d.tix){useTix(d.tix);return}
+  if('msend' in d){mailSend();return}
   if('cpush' in d){cloudPush();return}
   if('pet' in d){st.pet=st.pets[d.pet]?d.pet:'';cb.pa=0;dirty();if(st.pet)addLog(`펫 <b class="${R[PTM[st.pet].g][1]}">${PTM[st.pet].n}</b> 동행`);save();render();return}
   if('ttl' in d){st.title=TS.has(d.ttl)?d.ttl:'';dirty();if(st.title)addLog(`칭호 장착: <b>${tq(TTM[st.title])}</b>`);chk();save();render();return}
@@ -1103,10 +1110,39 @@ async function cloudResume(){if(!cref)return;try{const sn=await cref.get(),x=sn.
   try{const db=await C.use('db'),U=db&&await C.use('user'),id=U&&await U.id();if(!db||!id){clearTimeout(tm);cst='off';ev=true;return}
     cref=db.collection('data/users/'+id).doc('game');const sn=await cref.get();clearTimeout(tm);const x=sn.exists&&sn.data();
     if(x&&typeof x.s==='string'){let cl=null;try{cl=JSON.parse(x.s)}catch(e){}if(cl&&(!hadLocal||(+cl.last||0)>bootLast+2000&&(+(cl.rec&&cl.rec.k)||0)>=st.rec.k))cloudAdopt(x)}   // 진행(누적 처치)이 이 브라우저보다 적은 클라우드 저장은 안 불러옴
-    cst='on';await cloudPush();
+    cst='on';await cloudPush();mailStart(db,U);
     cref.onSnapshot(s2=>{const y=s2.exists&&s2.data();if(!y||y.sid===SID||cPaused)return;if((+y.b||0)>cBoot)cloudPause()},()=>{cst='err';ev=true});
     setInterval(cloudPush,30000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')cloudPush()});addEventListener('pagehide',cloudPush);
   }catch(e){clearTimeout(tm);cst='err'}ev=true})();
+// ===== 우편함: 주인이 보낸 이벤트 우편(db의 mail 컬렉션, 모두 읽기·주인만 쓰기)을 계정마다 1번씩 받음 =====
+// 우편 문서 {title, body, items:{h10,h24,coin,stn,gold,pot}, t:보낸 시각, until:받기 마감(없으면 0)}. 받은 우편 id는 st.mail(저장·클라우드와 함께 이동)
+// 방치권: 쓰면 그 자리에서 N시간 방치한 것과 같은 보상(지금 층에서 사냥, 위층으로 안 올라감, 12시간 제한 없음)
+const escH=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+let mailBox=[],mailDb=null,mailOwner=false,mailMsg='';
+const mailNew=()=>mailBox.filter(m=>!st.mail.includes(m.id)&&!(m.until&&Date.now()>m.until)).length;
+function mailItems(o){const out=[];if(o&&typeof o==='object')for(const k in MITEM){const n=Math.floor(+o[k]||0);if(n>0)out.push([k,Math.min(n,MITEM[k][1])])}return out}
+const itxt=its=>its.map(([k,n])=>MITEM[k][0]+' '+(k==='gold'?kn(n):fmt(n))+(k in TIX?'장':'개')).join(' · ');
+function mailClaim(id,bulk){const m=mailBox.find(x=>x.id===id);if(!m||st.mail.includes(id)||(m.until&&Date.now()>m.until))return;st.mail.push(id);
+  for(const[k,n] of m.its){if(k in TIX)st.tix[k]+=n;else if(k==='coin'){st.coin+=n;st.rec.coin+=n}else if(k==='stn')st.stones+=n;else if(k==='gold'){st.gold+=n;st.rec.gold+=n}else if(k==='pot')st.pot+=n}
+  addLog(`우편 받음 · <b>${escH(m.title)}</b> <small>· ${itxt(m.its)}</small>`,3);if(!bulk){toast('coin','우편 받음',escH(itxt(m.its)));save();cloudPush(true);render()}}
+function useTix(k){if(!TIX[k]||st.tix[k]<1)return;st.tix[k]--;const f=st.fighting;st.fighting=true;cb.m=null;cb.dead=0;
+  offline(TIX[k][1]*3600000,TIX[k][0]);st.fighting=f;cb.m=null;cb.wait=400;st.last=Date.now();save();cloudPush(true);render()}
+async function mailSend(){if(!mailDb||!mailOwner)return;const v=id=>document.getElementById(id),title=v('mt').value.trim().slice(0,60),body=v('mb').value.trim().slice(0,500),items={};
+  for(const k in MITEM){const n=Math.floor(+v('mi-'+k).value||0);if(n>0)items[k]=Math.min(n,MITEM[k][1])}const days=Math.floor(+v('md').value||0);
+  const msg=t=>{mailMsg=t;const e=document.getElementById('mmsg');if(e)e.textContent=t};if(!title||!Object.keys(items).length){msg('제목과 보상 1개 이상 필요');return}
+  try{await mailDb.collection('mail').add({title,body,items,t:Date.now(),until:days>0?Date.now()+days*86400000:0});mailMsg='보냄 · 모든 유저가 1번씩 받기 가능';render()}catch(e){msg('보내기 실패 · '+(e&&e.code||''))}}
+function mailView(){const L=mailBox.filter(m=>!(m.until&&Date.now()>m.until)||st.mail.includes(m.id)),n=mailNew();
+  return`<div class="head"><h1>우편함</h1><span>${n?`새 우편 <b>${n}</b>`:'새 우편 없음'}</span></div>
+  <p class="sub">이벤트 보상이 오는 곳. 우편마다 계정당 1번 받기. ${cst==='on'?'':'<span class="r5">claude.ai에 로그인해야 우편 확인 가능.</span>'}</p>
+  <h2>방치권</h2><p class="sub">쓰면 바로 그 시간만큼 방치한 보상(지금 층에서 사냥, 위층으로는 안 올라감, 보물창고 제한 없음).</p>
+  <div class="grid">${Object.entries(TIX).map(([k,[nm]])=>`<div class="card"><b>${nm}</b><small>보유 ${st.tix[k]}장</small><button class="btn s" data-tix="${k}" ${st.tix[k]<1?'disabled':''}>사용</button></div>`).join('')}</div>
+  <h2>받은 우편</h2>${n>1?'<p><button class="btn s" data-mgetall>모두 받기</button></p>':''}${L.length?L.map(m=>{const got=st.mail.includes(m.id);return`<div class="row"><span class="rowic">${ica('coin')}</span><span class="nm"><b>${escH(m.title)}</b> <small>${new Date(m.t).toLocaleDateString('ko-KR')}${m.until?` · ${new Date(m.until).toLocaleDateString('ko-KR')}까지`:''}</small>${m.body?`<br><small>${escH(m.body)}</small>`:''}<br><small>보상 · ${escH(itxt(m.its))}</small></span>
+   <button class="btn s${got?' g':''}" data-mget="${escH(m.id)}" ${got?'disabled':''}>${got?'받음':'받기'}</button></div>`}).join(''):'<p class="sub">우편 없음</p>'}
+  ${mailOwner?`<h2>우편 보내기 <small>(주인 전용)</small></h2><div class="gbox" style="display:block"><p><input id="mt" placeholder="제목" maxlength="60" style="width:100%"></p><p><textarea id="mb" placeholder="내용 (선택)" maxlength="500"></textarea></p>
+   <div class="ctl">${Object.entries(MITEM).map(([k,[nm,mx]])=>`<label>${nm} <input id="mi-${k}" type="number" min="0" max="${mx}" value="0" style="width:7em"></label>`).join('')}<label>받기 기한(일, 0 = 없음) <input id="md" type="number" min="0" value="0" style="width:5em"></label></div>
+   <p><button class="btn" data-msend>모든 유저에게 보내기</button> <span class="sub" id="mmsg">${escH(mailMsg)}</span></p></div>`:''}`}
+async function mailStart(db,U){mailDb=db;try{mailOwner=!!(U&&await U.isOwner())}catch(e){}
+  try{db.collection('mail').orderBy('t','desc').limit(100).onSnapshot(q=>{mailBox=q.docs.filter(d=>d.exists).map(d=>{const x=d.data()||{};return{id:d.id,title:String(x.title||'우편').slice(0,60),body:String(x.body||'').slice(0,500),its:mailItems(x.items),t:+x.t||0,until:+x.until||0}}).filter(m=>m.its.length);const a=document.activeElement;if(view==='mail'&&!(a&&a.closest&&a.closest('.gbox')))render(true);else ev=true},()=>{})}catch(e){}ev=true}   // 우편함이 실패해도 게임·클라우드 저장에는 영향 없음
 // 시험 스크립트(tools/sim-test.js)용 읽기 창구
 window.__T={get st(){return st},stats,power,cmpW,cmpItem,gi,terList,isU,BF,bLv,bCost,tLv,tCost,BMX,PETS,rrCost,potCost,makeItem,iname,enhC,prC,PTM,pst,awC,PMAX,PSTAR};
 render();tick();setInterval(tick,100);setInterval(save,10000);addEventListener('visibilitychange',save);addEventListener('pagehide',save);

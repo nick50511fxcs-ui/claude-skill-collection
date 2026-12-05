@@ -29,7 +29,7 @@ Melvor Idle의 "방치형 + 숫자 성장" 느낌만 가져온 **텍스트 기�
 | 밸런스 시험 스크립트 | `games/lampkeeper/tools/sim-test.js` (Playwright) |
 | 브랜치 | `claude/magical-archimedes-dswdbx` (이전: `claude/admiring-ritchie-of68hi`, PR 없음) |
 | 게시된 페이지 (claude.ai 아티팩트) | https://claude.ai/artifact/T5vRHD7HBLCPumyN6p6hYU |
-| 아티팩트 slug | `d33d8029-337f-4454-940e-5b6217efecd9` (마지막 버전 `1796430725-1c81`, 비공개) |
+| 아티팩트 slug | `d33d8029-337f-4454-940e-5b6217efecd9` (마지막 버전 `1796431618-5fa4`, 비공개) |
 
 다시 게시하기: `publish_files`에 `slug` + `base_version`(먼저 `get_artifact`로 최신 버전 확인) + `files=[{as:"index.html", path:".../games/lampkeeper/index.html"}]`.
 
@@ -242,6 +242,14 @@ Melvor Idle의 "방치형 + 숫자 성장" 느낌만 가져온 **텍스트 기�
   - 신화·불멸: 신화·전설 속 방어구·장신구 이름(하데스의 투구, 네메아 사자 가죽, 야른그레이프르, 탈라리아, 드라우프니르, 브리싱가멘 등 부위마다 2~5개).
   - 수식어는 「~의」로 끝나지 않게 함(접두어 「망자의」 등과 겹치지 않게).
   - 무기 이름은 그대로(접두어 + 무기군, 신화 이상은 전승 무기).
+- **우편함** (`// ===== 우편함` 구역, 메뉴 「우편함」, 새 우편 수 표시): db `mail/<id>` 문서 = `{title, body, items:{h10,h24,coin,stn,gold,pot}, t, until}`. capability 규칙 `{path:"mail", read:"view", write:"owner"}`(모두 읽고 주인만 씀).
+  - 계정마다 우편 1번 받기. 받은 id는 `st.mail`(세이브에 포함, 클라우드로 함께 이동). 보상 종류·개수는 `MITEM`으로 제한(남이 쓴 데이터로 보고 검증·이스케이프 `escH`).
+  - 주인(`user.isOwner()`)에게만 우편함 아래 「우편 보내기」 양식이 보임: 제목·내용·보상 개수·받기 기한(일). Claude가 보낼 때는 `db_write`로 `mail/<id>`에 같은 모양으로 씀.
+  - 보낸 우편: `mail/open-2026-12` 「우편함 오픈 기념」 10시간·24시간 방치권 각 1장, 기한 없음.
+  - 약점: 받기 전에 만든 저장 코드를 다시 불러오면 또 받을 수 있음(1인용이라 허용).
+- **방치권** (`TIX`, `st.tix{h10,h24}`, `useTix`): 쓰면 `offline(시간, 이름)`을 그 자리에서 돌림(12시간 제한 없음, 방치 기록 `rec.off`에는 안 넣음, 지금 층·보스 층 규칙·자주 쓰러지면 내려가기 그대로). 10시간 계산 약 0.4초.
+  - `TIX`·`MITEM`은 `clean()`이 쓰므로 반드시 `let st=` 위쪽에 둘 것(아래에 두면 TDZ 오류로 저장 불러오기가 실패해 새 게임이 됨 — 실제로 한 번 겪음). `ui-check.js`가 「저장 불러오기: 정상/실패」를 출력함.
+  - 점검: `node games/lampkeeper/tools/mail-check.js`(가짜 db로 주인 보내기 → 유저 받기 → 10시간 방치권 → 새로고침 뒤 다시 받기 불가).
 - **시험 창구** `window.__T`: 게임 코드가 블록 안에 있어서 시험 스크립트가 `st`·`stats`·`power`·`cmpItem` 등을 읽도록 열어 둔 창구. 게임 동작에는 영향 없음.
 - **텍스트 말투**: 기록·토스트·안내문·버튼 모두 단답형(`~함`, `~불가`, `~완료`, 명사형). `ui-check.js`가 화면 속 `요/니다/세요` 잔여를 출력함.
 
