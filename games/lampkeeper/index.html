@@ -303,7 +303,7 @@ const arOf=f=>f>MAXF?AR[(Math.imul(Math.floor((f-MAXF-1)/10)+7,2654435761)>>>0)%
 const gm=f=>1.14**(f-1),gi=l=>1.12**(l-1),afScale=(r,il)=>(1+r*.2)*(1+(il-1)*.015);
 const need=l=>Math.floor(40*1.16**(l-1)+l*20);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-function mon(f){const b=isBoss(f),z=zoneOf(f),m=gm(f)*rbMul(),sp=b?z[2]:pick(z[1]),el=!b&&Math.random()<.12*(ruleOn(2)?2:1),tr=[...sp[1]];
+function mon(f){const b=isBoss(f),z=zoneOf(f),m=gm(f)*rbAt(f),sp=b?z[2]:pick(z[1]),el=!b&&Math.random()<.12*(ruleOn(2)?2:1),tr=[...sp[1]];
   const extra=(el?1:0)+(!b&&f>50&&Math.random()<(f-50)/100?1:0);
   for(let i=0;i<extra;i++)tr.push(pick(TRK.filter(k=>!tr.includes(k))));
   [[0,'regen'],[4,'shield'],[6,'enrage'],[7,'curse']].forEach(([i,t])=>{if(ruleOn(i)&&!tr.includes(t))tr.push(t)});
@@ -805,7 +805,7 @@ function keepOf(){const h=st.up.her||0,keep={};
   if(h>=1&&st.eq.weapon)keep.weapon=st.eq.weapon;if(h>=2)for(const k of['helm','armor'])if(st.eq[k])keep[k]=st.eq[k];if(h>=3)Object.assign(keep,st.eq);return keep}
 function rebirth(){if(st.cleared<MAXF)return;const g=essGain(),keep=keepOf();for(const it of Object.values(keep))it.lg=1;
   st.rb++;st.rec.rb=st.rb;st.ess+=g;st.oath=st.oathSel.filter(i=>!(i<RU.length&&st.rb>i));st.terAcc={g:0,s:0,c:st.terAcc.c};st.terT=0;Object.assign(st,{lv:1,xp:0,gold:0,stones:0,pot:5,inv:[],eq:keep,floor:1,cleared:0,fp:0,retry:0,fighting:false});
-  st.rbF=memF(Object.values(keep));st.rbAt=Date.now();cb.m=null;cb.dead=0;cb.sk=0;cb.bf={};dirty();st.hp=stats().hp;addLog(`<b class="r6">환생!</b> ${st.rb}번째 삶 시작. 기억의 정수 +${g}${st.rb<=RU.length?` · 탑에 「${RU[st.rb-1][0]}」 규칙 추가`:''}${st.oath.length?` · 서약 ${st.oath.length}개`:''}${st.rb===ABRB?' · <b>심연 개방</b>':''} · 탑이 지난 삶의 힘을 기억함: 몬스터 ×${f2(rbMul())}`,6);chk()}
+  st.rbF=memF(Object.values(keep));st.rbAt=Date.now();cb.m=null;cb.dead=0;cb.sk=0;cb.bf={};dirty();if(!st.eq.weapon)starter();st.hp=stats().hp;addLog(`<b class="r6">환생!</b> ${st.rb}번째 삶 시작. 기억의 정수 +${g}${st.rb<=RU.length?` · 탑에 「${RU[st.rb-1][0]}」 규칙 추가`:''}${st.oath.length?` · 서약 ${st.oath.length}개`:''}${st.rb===ABRB?' · <b>심연 개방</b>':''} · 탑이 지난 삶의 힘을 기억함: 몬스터 ×${f2(rbMul())}`,6);chk()}
 let fxT=0;
 function fx(it){const e=document.getElementById('fx'),sk=itemSk(it);clearTimeout(fxT);
   e.innerHTML=`<div class="fxin"><small class="fxk">${R[it.r][0]} 등급 획득</small><i class="fxl"></i><b class="fxn ${R[it.r][1]}">${iname(it)}</b>
@@ -946,7 +946,7 @@ function dungeonView(){
    <label>물약 자동 사용: HP <select data-potat>${[0,20,30,40,50,60,70].map(v=>`<option value="${v}" ${v===st.potAt?'selected':''}>${v?v+'% 미만':'사용 안 함'}</option>`).join('')}</select></label> ${potBuySel()}</div>
   <p class="sub">${nextU()?nextU()+'<br>':''}<b>접속 보너스</b>: 창을 켜 둔 동안 전투 속도 ×${ONS} (방치보다 빠름).<br>몬스터를 잡으면 20% 확률로 장비 드롭(정예 60%, 보스는 확정·레어 이상). 몬스터 기믹 이름에 마우스를 올리면 효과 표시. 쓰러지면 한 층 아래로 후퇴. 장비를 바꿔 끼우고 재도전.<br>창을 닫거나 자리를 비운 동안에는 위층으로 올라가지 않고 지금 층에서만 사냥(쓰러져도 층 유지).${isBoss(st.floor)?'<br><b class="r5">보스 층은 방치 사냥 불가.</b> 이 층에서 자리를 비우면 한 층 아래에서 사냥.':''}</p>`}
 // 전력 분석: 도전할 층(최전선)의 기준 몬스터를 상대로 처치 시간과 버티는 시간을 어림(보호막·부활·정예는 빼고). 벽에서 뭘 올려야 할지 알려 줌
-function anX(S,f){const bs=isBoss(f),P=power(S,st.eq.weapon,bs?1:0,0,f),a=arOf(f),hp=40*gm(f)*rbMul()*(bs?10:1)*(ruleOn(5)?1.5:1)*(a&&a.hp||1),tr=bs?mon(f).tr:[],net=P.o-(tr.includes('regen')?hp*.015:0),k=net>0?hp/net:Infinity;return{k,d:P.d,x:Math.min(99,k/P.d),rg:net<=0}}
+function anX(S,f){const bs=isBoss(f),P=power(S,st.eq.weapon,bs?1:0,0,f),a=arOf(f),hp=40*gm(f)*rbAt(f)*(bs?10:1)*(ruleOn(5)?1.5:1)*(a&&a.hp||1),tr=bs?mon(f).tr:[],net=P.o-(tr.includes('regen')?hp*.015:0),k=net>0?hp/net:Infinity;return{k,d:P.d,x:Math.min(99,k/P.d),rg:net<=0}}
 function anLine(S,f){if(f>TOPF())return'';const bs=isBoss(f),{k,d,x,rg}=anX(S,f),sec=v=>v>=600?'10분+':v>=60?Math.round(v/60)+'분':Math.max(1,Math.round(v))+'초';
   // 보스 실측(boss-check)과 맞춤: 비율 1 안팎 승률 약 90%, 1.8 약 50%, 2.4 이상 거의 0% (물약·상태이상이 어림에 빠져 있어 비관적으로 나옴)
   const v=rg?'<b class="dn">재생을 못 넘김</b> · 보스가 초당 최대 HP 1.5% 회복 · 공격력 강화 필요':x<=.7?'<b class="up">여유</b>':x<=1.3?'<b class="up">이길 만함</b>':x<=2?'<b class="dn">아슬아슬</b> · 공격이나 생존 ×'+f2(x/1.3)+' 필요':'<b class="dn">부족</b> · 공격이나 생존 ×'+f2(x/1.3)+' 필요 · 아래층 파밍·강화 추천';
@@ -994,7 +994,7 @@ function rrUI(it){if(!it.af.length)return'';const lk=lockSel[it.id]??-1,g=rrCost
 // ===== 장비 비교: 바꿔 낀 뒤의 능력치를 다시 계산해 공격(초당 피해)·생존(버티는 시간)으로 비교 =====
 // 일반 = 지금 층의 일반 몬스터, 보스 = 다음 보스 층의 보스(공격 ×1.5 · 방어 ×1.3 · 공격 간격 2.4초 · 상태이상 50% 무시, 보스 피해 옵션 전부 반영)
 // 종합 = 공격^0.6 × 생존^0.4. 일반·보스 종합을 보스 비중(cmpW)으로 섞음: 다음 도전이 보스 층이면 70%, 아니면 20%
-function power(S,wp,bs,mm,ff){const f=ff||(bs?Math.min(TOPF(),Math.ceil(Math.max(1,cmpF())/10)*10):Math.max(1,st.floor)),g=gm(f)*(mm||rbMul()),ma=8*g*(bs?1.5:1),md=3*g*(bs?1.3:1)*(1-Math.min(100,S.pen)/100),sr=bs?.5:1;
+function power(S,wp,bs,mm,ff){const f=ff||(bs?Math.min(TOPF(),Math.ceil(Math.max(1,cmpF())/10)*10):Math.max(1,st.floor)),g=gm(f)*(mm||rbAt(f)),ma=8*g*(bs?1.5:1),md=3*g*(bs?1.3:1)*(1-Math.min(100,S.pen)/100),sr=bs?.5:1;
   const hit=a=>a*a/(a+md),cf=1+Math.min(100,S.crit)/100*(S.cdmg/100-1);
   let o=hit(S.atk)*cf*(1+S.multi/100)*1000/S.int;const sk=itemSk(wp);
   if(sk)o+=hit(S.atk)*(sk.cr?S.cdmg/100:cf)*sk.p*sk.h*skM(wp)/100*(1+S.skd/100)*(1+S.sk2/100)*(bs?sk.bo||1:1)/(skCd(sk,S)/1000);
@@ -1006,6 +1006,8 @@ function power(S,wp,bs,mm,ff){const f=ff||(bs?Math.min(TOPF(),Math.ceil(Math.max
 // 영구 힘이 있는 쪽이 몬스터를 몇 배로 키워야 없는 쪽과 같은 효율(처치 속도^0.6 × 생존^0.4)이 되는지 이분 탐색으로 구함. 서약은 빼고 잼
 const hm=h=>h>=48?Math.round(h/24*10)/10+'일':h>=1?Math.floor(h)+'시간 '+Math.round(h%1*60)+'분':Math.max(1,Math.round(h*60))+'분';
 const nextMul=()=>{const ks=Object.values(keepOf());st.rb++;try{return(1+RBM*st.rb)*memF(ks)**RBK}finally{st.rb--}};
+// 환생 직후 맨손으로 1층부터 못 잡는 일이 없도록 1~9층은 배수를 층/10만큼만(10층부터 전부)
+const RBR=10,rbAt=f=>{const r=rbMul();return f>=RBR?r:1+(r-1)*Math.max(.1,f/RBR)};
 function rbMul(){if(st.rb&&!st.rbF)st.rbF=memF();return st.rb?(1+RBM*st.rb)*Math.max(1,st.rbF||1)**RBK:1}
 // 유산 장비(it.lg)도 기억함(무기 스킬 포함, 일반 몬스터·보스 상대 효율의 평균): 환생 직후(1층) 봉인 상태 그대로 끼운 쪽과, 같은 장비를 옵션 없는 유니크(PFR)로 바꿔 끼운 쪽을 비교.
 // 그래서 추가 옵션 전부와 높은 등급의 주 능력치 차이가 기억에 들어감. 무기 공격 간격 차이는 뺌
@@ -1053,7 +1055,7 @@ const potCost=()=>20+st.lv*4,bagCost=()=>Math.round(500*1.5**((st.bag-30)/5));
 function shopView(){const p=potCost(),b=bagCost();return`<h1>상점</h1><p class="sub">은화는 몬스터 처치와 장비 판매로 획득.</p><div class="grid">
   <div class="card"><b>체력 물약</b><small>최대 HP의 40% 회복 · 재사용 4초 · 보유 ${st.pot}개</small><div>${potBuySel()}</div><div>개당 ${fmt(p)} 은화</div><div class="ctl">${[1,10,50].map(n=>`<button class="btn s" data-pot="${n}" ${st.gold<p*n?'disabled':''}>${n}개</button>`).join('')}</div></div>
   <div class="card"><b>가방 확장 +5칸</b><small>현재 ${st.bag}칸</small><div>${fmt(b)} 은화</div><button class="btn s" data-bagup ${st.gold<b?'disabled':''}>구매</button></div></div>${bmView()}`}
-function codexView(){const m1=f=>{const b=isBoss(f),m=gm(f)*rbMul();return{hp:40*m*(b?10:1),atk:8*m*(b?1.5:1)}},pct=r=>r?(RW[r]/100).toFixed(2):(100-RW.reduce((a,b)=>a+b)/100).toFixed(2);
+function codexView(){const m1=f=>{const b=isBoss(f),m=gm(f)*rbAt(f);return{hp:40*m*(b?10:1),atk:8*m*(b?1.5:1)}},pct=r=>r?(RW[r]/100).toFixed(2):(100-RW.reduce((a,b)=>a+b)/100).toFixed(2);
   return`<h1>도감 · 밸런스</h1><p class="sub">게임에 들어간 수치 전부.</p>
   <h2>장비 등급</h2><div class="scroll"><table><thead><tr><th>등급</th><th class="num">기본 드롭 비율</th><th class="num">주 능력치</th><th class="num">추가 옵션</th><th class="num">분해 시 강화석</th></tr></thead><tbody>
    ${R.map(([n,c],r)=>`<tr><td class="${c}">${n}</td><td class="num">${pct(r)}%</td><td class="num">×${RM[r]}</td><td class="num">${AFN[r]}개</td><td class="num">${DUST[r]}</td></tr>`).join('')}</tbody></table></div>
@@ -1298,8 +1300,9 @@ async function mailStart(db,U){mailDb=db;try{mailOwner=!!(U&&await U.isOwner())}
   try{db.collection('mail').orderBy('t','desc').limit(100).onSnapshot(q=>{mailBox=q.docs.filter(d=>d.exists).map(d=>{const x=d.data()||{};return{id:d.id,title:String(x.title||'우편').slice(0,60),body:String(x.body||'').slice(0,500),its:mailItems(x.items),t:+x.t||0,until:+x.until||0}}).filter(m=>m.its.length);const a=document.activeElement;if(view==='mail'&&!(a&&a.closest&&a.closest('.gbox')))render(true);else ev=true},()=>{})}catch(e){}ev=true}   // 우편함이 실패해도 게임·클라우드 저장에는 영향 없음
 // 시험 스크립트(tools/sim-test.js)용 읽기 창구
 window.__T={get st(){return st},get cb(){return cb},bmRefresh,offline,ACH,TTL,RLS,WT,chk,mon,update,spawn,dirty,stats,power,cmpW,cmpItem,gi,terList,isU,BF,bLv,bCost,tLv,tCost,BMX,PETS,rrCost,potCost,makeItem,iname,enhC,prC,PTM,pst,awC,PMAX,PSTAR};
-// 새 게임: 맨손이면 1층에서 몇 번씩 쓰러져서 노말 롱소드 하나를 쥐여 줌
-if(!st.rb&&!st.rec.k&&!st.eq.weapon&&!st.inv.length&&st.lv===1){let w=null;for(let i=0;i<200&&!w;i++){const it=makeItem(1,0,0);if(it.s==='weapon'&&it.r===0)w=it}if(w){w.w='sword';st.eq.weapon=w;dirty();st.hp=stats().hp;addLog(`시작 장비: ${ih(w)}`)}}
+// 새 게임: 맨손이면 1층에서 몇 번씩 쓰러져서 노말 롱소드 하나를 쥐여 줌(환생 직후 무기가 없을 때도 rebirth()에서 같은 함수)
+function starter(){let w=null;for(let i=0;i<200&&!w;i++){const it=makeItem(1,0,0);if(it.s==='weapon'&&it.r===0)w=it}if(w){w.w='sword';st.eq.weapon=w;dirty();st.hp=stats().hp;addLog(`시작 장비: ${ih(w)}`)}}
+if(!st.rb&&!st.rec.k&&!st.eq.weapon&&!st.inv.length&&st.lv===1){starter()}
 render();tick();setInterval(tick,100);setInterval(save,10000);addEventListener('visibilitychange',save);addEventListener('pagehide',save);
 }
 </script></body></html>
