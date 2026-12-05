@@ -310,6 +310,8 @@ function mon(f){const b=isBoss(f),z=zoneOf(f),m=gm(f)*rbAt(f),sp=b?z[2]:pick(z[1
   const ar=arOf(f)||{};if(ar.t&&!tr.includes(ar.t))tr.push(ar.t);
   const hm=(b?10:1)*(el?2.5:1)*(ruleOn(5)?1.5:1)*(ar.hp||1),am=(b?1.5:1)*(el?1.3:1)*(ruleOn(3)?1.25:1)*(ar.atk||1),rw=(b?10:el?3:1)*(1+.3*st.rb);
   return{n:(el?'정예 ':'')+(f>MAXF?'심연의 ':'')+sp[0],b,el,tr,hp:Math.round(40*m*hm),atk:8*m*am,def:3*m*(b?1.3:1)*(tr.includes('armor')?2.5:1)*(ruleOn(1)?1.5:1)*(ar.df||1),int:b?2400:2000,xp:Math.round(6*1.15**(f-1)*rw),gold:Math.round(3*1.13**(f-1)*rw)}}
+// 받침 따라 조사 고르기: jo('리치','이','가') → '가'
+const jo=(w,a,b)=>{const c=(w||'').charCodeAt((w||'').length-1)-0xAC00;return c>=0&&c<11172&&c%28?a:b};
 // 1억 이상은 억·조·경… 단위로 줄여 표시(심연 후반 숫자가 모바일 화면을 넘던 문제)
 const KU=[[1e44,'재'],[1e40,'정'],[1e36,'간'],[1e32,'구'],[1e28,'양'],[1e24,'자'],[1e20,'해'],[1e16,'경'],[1e12,'조'],[1e8,'억']],
   fmt=n=>{n=Math.floor(n);const a=Math.abs(n);if(a<1e8||!isFinite(a))return n.toLocaleString('ko-KR');const [u,k]=KU.find(x=>a>=x[0])||KU[0],v=n/u;return(Math.abs(v)>=1000?Math.floor(v).toLocaleString('ko-KR'):Math.abs(v)>=100?v.toFixed(1).replace(/\.0$/,''):v.toFixed(2).replace(/\.?0+$/,''))+k},f1=n=>(+n).toFixed(1).replace(/\.0$/,''),f2=n=>(+n).toFixed(2).replace(/\.?0+$/,'');
@@ -894,7 +896,7 @@ function die(sum,to){if(to)st.rec.to=(st.rec.to||0)+1;else st.rec.d++;chk(sum);c
   if(sum&&++sum.fd>=3&&sum.fk<sum.fd*30&&st.floor>1){if(!sum.dn)sum.dn=st.floor;st.floor--;sum.fd=sum.fk=0}
   if(sum)sum.d++;else{const x=f===st.cleared+1?anX(stats(),f).x:0;addLog(`<span class="r5">${f}층에서 ${to?`${FTL[km&&km.b?1:0]/60000}분 안에 못 쓰러뜨림`:'쓰러짐'}${km?' · '+km.n:''}.</span> 5초 뒤 ${st.floor}층에서 재전투.${x>1.3?` <small>· 전력 분석: 공격이나 생존 ×${f2(x/1.3)} 필요</small>`:''}`)}ev=true}
 function resolve(S,sum){if(cb.pd){die(sum);return true}
-  if(cb.mhp<=0){if(has('revive')&&!cb.rev){cb.rev=1;cb.mhp=Math.round(cb.m.hp*.4);cb.ms={};cb.hit='되살아났다!';if(!sum)addLog(`${cb.m.n}이(가) 불멸의 의지로 부활!`);ev=true;return false}
+  if(cb.mhp<=0){if(has('revive')&&!cb.rev){cb.rev=1;cb.mhp=Math.round(cb.m.hp*.4);cb.ms={};cb.hit='되살아났다!';if(!sum)addLog(`${cb.m.n}${jo(cb.m.n,'이','가')} 불멸의 의지로 부활!`);ev=true;return false}
     kill(S,sum);return true}return false}
 function update(dt,sum){const S=stats();if(st.hp>S.hp)st.hp=S.hp;cb.phcd=(cb.phcd||0)-dt;cb.pcd-=dt;cb.ucd-=dt;cb.rcd-=dt;
   if(cb.dead>0){cb.dead-=dt;st.hp=Math.min(S.hp,st.hp+S.hp*dt/5000);if(cb.dead<=0){cb.dead=0;st.hp=S.hp;ev=true}return}
