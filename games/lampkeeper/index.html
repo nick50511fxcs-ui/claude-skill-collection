@@ -1009,12 +1009,15 @@ function permF(items){const K0=['eq','lv','oath','ach','title','pets','pet','mas
     let lo=1,hi=1e6;if(E(A,1)<=eb)return 1;st.eq=eq;for(let i=0;i<60;i++){const mid=Math.sqrt(lo*hi);E(A,mid)>eb?lo=mid:hi=mid}return +lo.toFixed(3)}
   finally{Object.assign(st,sv);SC=null}}
 const cmpF=()=>st.autoUp?Math.min(st.cleared+1,TOPF()):st.floor,cmpW=()=>isBoss(cmpF())?.7:.2;
-function cmpItem(it){const k=it.s,old=st.eq[k],S0=stats(),P0=power(S0,st.eq.weapon),B0=power(S0,st.eq.weapon,1);st.eq[k]=it;SC=null;const S1=stats(),P1=power(S1,st.eq.weapon),B1=power(S1,st.eq.weapon,1);
-  if(old)st.eq[k]=old;else delete st.eq[k];SC=null;const o=P1.o/P0.o,d=P1.d/P0.d,b=(B1.o/B0.o)**.6*(B1.d/B0.d)**.4,w=cmpW();
+function cmpItem(it){const k=it.s,old=st.eq[k];return cmpWith(()=>{st.eq[k]=it},()=>{if(old)st.eq[k]=old;else delete st.eq[k]})}
+// 칭호 비교: 지금 장착한 칭호 대신 id를 꼈을 때
+function cmpTitle(id){const old=st.title;return cmpWith(()=>{st.title=id},()=>{st.title=old})}
+function cmpWith(on,off){const S0=stats(),P0=power(S0,st.eq.weapon),B0=power(S0,st.eq.weapon,1);on();SC=null;const S1=stats(),P1=power(S1,st.eq.weapon),B1=power(S1,st.eq.weapon,1);
+  off();SC=null;const o=P1.o/P0.o,d=P1.d/P0.d,b=(B1.o/B0.o)**.6*(B1.d/B0.d)**.4,w=cmpW();
   return{t:(o**.6*d**.4)**(1-w)*b**w-1,o:o-1,d:d-1,b:b-1,u:Object.keys(P0.u).map(x=>[x,P1.u[x]-P0.u[x]]).filter(([,v])=>Math.abs(v)>=.05)}}
 const pc=v=>(v>=0?'+':'−')+f1(Math.abs(v*100))+'%';
-function cmpLine(c,cur){const up=c.t>=.01,dn=c.t<=-.01;
-  return`<small class="cmp" title="일반 = 지금 층 일반 몬스터 기준 · 보스전 = 다음 보스 기준(보스 피해 옵션 포함) · 종합은 보스전 비중 ${Math.round(cmpW()*100)}% · 공격 = 초당 피해(치명타·공격 속도·연속 공격·무기 스킬·관통·상태이상 등 포함) · 생존 = 버티는 시간(HP·방어·피해 감소·회피·막기·재생·흡혈·부활 등 포함)">${cur?'장착 중 대비':'빈 슬롯 대비'} <b class="${up?'up':dn?'dn':''}">${up?'▲ 더 좋음':dn?'▼ 더 나쁨':'≈ 비슷함'} ${up||dn?pc(c.t):''}</b> · 공격 <span class="${c.o>=.005?'up':c.o<=-.005?'dn':''}">${pc(c.o)}</span> · 생존 <span class="${c.d>=.005?'up':c.d<=-.005?'dn':''}">${pc(c.d)}</span> · 보스전 <span class="${c.b>=.005?'up':c.b<=-.005?'dn':''}">${pc(c.b)}</span>${c.u.map(([k,v])=>` · ${AFM[k][1]} <span class="${v>0?'up':'dn'}">${v>0?'+':'−'}${f1(Math.abs(v))}%p</span>`).join('')}</small>`}
+function cmpLine(c,cur,lab){const up=c.t>=.01,dn=c.t<=-.01;
+  return`<small class="cmp" title="일반 = 지금 층 일반 몬스터 기준 · 보스전 = 다음 보스 기준(보스 피해 옵션 포함) · 종합은 보스전 비중 ${Math.round(cmpW()*100)}% · 공격 = 초당 피해(치명타·공격 속도·연속 공격·무기 스킬·관통·상태이상 등 포함) · 생존 = 버티는 시간(HP·방어·피해 감소·회피·막기·재생·흡혈·부활 등 포함)">${lab||(cur?'장착 중 대비':'빈 슬롯 대비')} <b class="${up?'up':dn?'dn':''}">${up?'▲ 더 좋음':dn?'▼ 더 나쁨':'≈ 비슷함'} ${up||dn?pc(c.t):''}</b> · 공격 <span class="${c.o>=.005?'up':c.o<=-.005?'dn':''}">${pc(c.o)}</span> · 생존 <span class="${c.d>=.005?'up':c.d<=-.005?'dn':''}">${pc(c.d)}</span> · 보스전 <span class="${c.b>=.005?'up':c.b<=-.005?'dn':''}">${pc(c.b)}</span>${c.u.map(([k,v])=>` · ${AFM[k][1]} <span class="${v>0?'up':'dn'}">${v>0?'+':'−'}${f1(Math.abs(v))}%p</span>`).join('')}</small>`}
 function bagView(){const cnt=k=>st.inv.filter(i=>i.s===k).length,V=new Map(st.inv.map(i=>[i.id,cmpItem(i)])),ups=k=>st.inv.filter(i=>(k==='all'||i.s===k)&&V.get(i.id).t>=.01).length;
   const tab=(k,label,n)=>`<button class="tab${slotF===k?' on':''}" data-sf="${k}">${k==='all'?'':ic(k)}${label} <small>${n}</small>${ups(k)?`<small class="up">▲${ups(k)}</small>`:''}</button>`;
   const groups=SL.filter(s=>slotF==='all'||s[0]===slotF).map(([k,n])=>{const list=st.inv.filter(i=>i.s===k).sort((a,b)=>V.get(b.id).t-V.get(a.id).t),cur=st.eq[k];
@@ -1080,11 +1083,12 @@ function achView(){const tot={};for(const id of st.ach)for(const[k,v] of ACM[id]
   <p>업적을 달성하면 보너스가 <b>영구</b> 누적. 환생해도 유지. 미달성 업적은 목록에 표시 안 됨. 달성 조건은 직접 찾기.</p>
   <p class="sub">지금까지 받은 보너스: ${Object.keys(tot).length?bns(Object.entries(tot)):'없음'}</p>
   <div class="agrid">${ACH.filter(a=>AS.has(a.id)).sort((a,b)=>b.g-a.g).map(a=>`<div class="acard g${a.g}"><span class="abadge ${R[a.g][1]}">${ica(a.ic)}</span><span>${gtag(a.g)}<b class="${R[a.g][1]} gx${a.g}">${a.n}</b><small>${a.d}</small><small class="ab">${bns(a.b)}</small></span></div>`).join('')}</div>`}
-function titleView(){const t=st.title&&TTM[st.title];
+const bestTitle=()=>{let b=null,bt=.005;for(const id of st.tit){if(id===st.title)continue;const v=cmpTitle(id).t;if(v>bt){bt=v;b=id}}return b};
+function titleView(){const t=st.title&&TTM[st.title],bt=bestTitle();
   return`<div class="head"><h1>칭호</h1><span>${st.tit.length} / ${TTL.length} 획득</span></div>
   <p>칭호와 업적에도 장비처럼 등급(노말~불멸) 존재. 등급이 높을수록 글자색과 효과가 화려함.<br>칭호는 한 번 얻으면 <b>영구</b> 보유, 환생해도 유지. 효과가 큰 대신 <b>하나만</b> 장착 가능. 장착한 칭호는 「나」 앞에 표시. 얻지 못한 칭호는 목록에 표시 안 됨.</p>
-  <div class="card" style="margin:12px 0"><small>지금 이름</small><b style="font:26px 'Do Hyeon',sans-serif">${t?ttag(t)+' ':''}나</b><small>${t?R[t.g][0]+' · '+bns(t.b):'장착한 칭호 없음'}</small></div>
-  <div class="agrid">${TTL.filter(x=>TS.has(x.id)).sort((a,b)=>b.g-a.g).map(x=>`<div class="acard tcard g${x.g}${st.title===x.id?' on':''}"><span class="abadge ${R[x.g][1]}">${ica(x.ic)}</span><span>${gtag(x.g)}<b>${tq(x)}</b><small>${x.d}</small><small class="ab">${bns(x.b)}</small>
+  <div class="card" style="margin:12px 0"><small>지금 이름</small><b style="font:26px 'Do Hyeon',sans-serif">${t?ttag(t)+' ':''}나</b><small>${t?R[t.g][0]+' · '+bns(t.b):'장착한 칭호 없음'}</small>${bt?`<p style="margin:8px 0 0"><button class="btn s" data-ttl="${bt}">가장 좋은 칭호 장착 · ${tq(TTM[bt])}</button></p>`:'<small class="up">지금 칭호가 전투에 가장 좋음</small>'}</div>
+  <div class="agrid">${TTL.filter(x=>TS.has(x.id)).sort((a,b)=>b.g-a.g).map(x=>`<div class="acard tcard g${x.g}${st.title===x.id?' on':''}"><span class="abadge ${R[x.g][1]}">${ica(x.ic)}</span><span>${gtag(x.g)}<b>${tq(x)}</b><small>${x.d}</small><small class="ab">${bns(x.b)}</small>${st.title===x.id?'':cmpLine(cmpTitle(x.id),st.title,st.title?'지금 칭호 대비':'칭호 없음 대비')}
     <button class="btn s${st.title===x.id?' g':''}" data-ttl="${st.title===x.id?'':x.id}">${st.title===x.id?'해제':'장착'}</button></span></div>`).join('')}</div>`}
 function petView(){const own=PETS.filter(p=>st.pets[p.id]).sort((a,b)=>b.g-a.g||a.n.localeCompare(b.n)),A=st.pet&&PTM[st.pet];
   return`<div class="head"><h1>펫</h1><span>${own.length} / ${PETS.length}종 · 소환 주화 <b>${st.coin}</b></span></div>
