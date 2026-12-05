@@ -247,7 +247,12 @@ const MY=[['엑스칼리버','sword','아서 왕 · 호수의 귀부인이 내�
  ['도깨비방망이','hammer','한국 설화 · 두드리면 원하는 것이 나오는 도깨비의 방망이',{n:'뚝딱',cd:9000,h:1,p:380,hl:20}]];
 const MYM=Object.fromEntries(MY.map(m=>[m[0],m])),RS=[1,1.15,1.3,1.5,1.75,2,2.5],BFN={atk:'공격력',dr:'피해 감소',dodge:'회피'};
 const itemSk=it=>it&&it.s==='weapon'?(it.u?MYM[it.u][3]:WTM[it.w][2]):null;
-const skM=it=>RS[it.r]*(1+(it.il-1)*.005)*(1+.05*it.en);
+// 탑의 봉인: 장비는 이번 회차 최전선(돌파 층+1)까지만 힘을 냄. 환생 때 들고 간 장비·암시장 장비가 저층을 쉽게 만드는 것 방지.
+// 등급·강화·옵션·고유 스킬은 그대로라 유산 장비는 여전히 이득. 층을 올리면 원래 힘을 되찾음
+// 봉인 중에는 강화 보너스·추가 옵션이 꺼짐(주 능력치는 쓸 수 있는 장비 Lv 기준, 등급·스킬은 그대로)
+const effIl=it=>Math.max(1,Math.min(it.il,st.cleared+1)),sealed=it=>it.il>st.cleared+1,enE=it=>sealed(it)?0:it.en,
+  afE=it=>sealed(it)?0:1;
+const skM=it=>RS[it.r]*(1+(effIl(it)-1)*.005)*(1+.05*enE(it));
 function skDesc(sk,m){const sc={};for(const[k,c] of sk.s||[]){const x=sc[k]||(sc[k]={c,n:0});x.n++}
   return[`재사용 ${sk.cd/1000}초`,`피해 ${Math.round(sk.p*m)}%${sk.h>1?' × '+sk.h+'회':''}`,sk.cr&&'치명타 확정',sk.pen&&'방어 무시',sk.bo&&`보스에게 ×${sk.bo}`,sk.ex&&`HP 30% 미만 적에게 ×${sk.ex}`,
    ...Object.entries(sc).map(([k,x])=>`${x.c<1?Math.round(x.c*100)+'% 확률로 ':''}${SN[k]}${k==='stun'?' '+(sk.sd||1000)/1000+'초':''}${k==='bleed'&&sk.bm?'(강)':''}${x.n>1?' '+x.n+'중첩':''}`),
@@ -275,6 +280,8 @@ const TIX={h10:['10시간 방치권',10],h24:['24시간 방치권',24]};
 const MITEM={h10:['10시간 방치권',5],h24:['24시간 방치권',5],coin:['소환 주화',1000],stn:['강화석',1e6],gold:['은화',1e12],pot:['물약',1000]};   // [이름, 한 우편당 최대 개수]
 // 심연: 환생 ABRB회부터 100층 위(101층~)로 계속 오를 수 있음. AMAX는 사실상 끝 없는 상한
 const ABRB=10,AMAX=1000;
+// 환생 1회마다 몬스터 능력치 +40%(예전 15%는 환생할수록 오히려 쉬워짐: 플레이어는 회당 +20%·보상 +30%·드롭 운·정수 강화까지 받음)
+const RBM=.4;
 const ONS=1.5,MAXF=100,NEED=10,OFF=300000,CAP=12*3600000,KEY='lampkeeper-rpg-v1';
 const ENR=[100,95,90,80,70,60,50,40,30,20,25,20,18,15,12,10,8,7,6,5],EMAX=20;
 // 강화 비용: +10까지는 예전 그대로, +11~+20(한계 돌파)은 강화석 (단계)×4 + 은화 200×(단계−10)×장비 Lv 배수×등급 배수
@@ -288,7 +295,7 @@ const arOf=f=>f>MAXF?AR[(Math.imul(Math.floor((f-MAXF-1)/10)+7,2654435761)>>>0)%
 const gm=f=>1.14**(f-1),gi=l=>1.12**(l-1),afScale=(r,il)=>(1+r*.2)*(1+(il-1)*.015);
 const need=l=>Math.floor(40*1.16**(l-1)+l*20);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-function mon(f){const b=isBoss(f),z=zoneOf(f),m=gm(f)*(1+.15*st.rb),sp=b?z[2]:pick(z[1]),el=!b&&Math.random()<.12*(ruleOn(2)?2:1),tr=[...sp[1]];
+function mon(f){const b=isBoss(f),z=zoneOf(f),m=gm(f)*(1+RBM*st.rb),sp=b?z[2]:pick(z[1]),el=!b&&Math.random()<.12*(ruleOn(2)?2:1),tr=[...sp[1]];
   const extra=(el?1:0)+(!b&&f>50&&Math.random()<(f-50)/100?1:0);
   for(let i=0;i<extra;i++)tr.push(pick(TRK.filter(k=>!tr.includes(k))));
   [[0,'regen'],[4,'shield'],[6,'enrage'],[7,'curse']].forEach(([i,t])=>{if(ruleOn(i)&&!tr.includes(t))tr.push(t)});
@@ -508,7 +515,7 @@ const oOn=i=>st.oath.includes(i),abyssOn=()=>st.rb>=ABRB,TOPF=()=>abyssOn()?AMAX
 // 환생 강화 (기억의 정수로 구매): [키, 이름, 옵션 키, 단계당 값, 최대 단계, 설명]
 const UP=[['str','근력의 기억','atkp',5,30,'공격력'],['vit','생명의 기억','hpp',5,30,'최대 HP'],['grd','수호의 기억','defp',5,30,'방어력'],
  ['skl','무예의 기억','skd',5,20,'스킬 피해'],['gre','탐욕의 기억','gf',10,20,'은화 획득'],['luk','행운의 기억','mf',5,20,'드롭 확률'],['wis','지혜의 기억','xpb',10,20,'경험치'],
- ['her','유산','',1,3,'환생할 때 장비를 지님 (1단계 무기 · 2단계 +투구·갑옷 · 3단계 전부)']];
+ ['her','유산','',1,3,'환생할 때 장비를 지님 (1단계 무기 · 2단계 +투구·갑옷 · 3단계 전부) · 지닌 장비는 그 장비 Lv 층을 다시 돌파할 때까지 봉인(최전선 Lv 기준, 강화·옵션 꺼짐)']];
 const UPM=Object.fromEntries(UP.map(u=>[u[0],u]));
 // 별자리: 정수 강화를 모두 채우면 열림. 7자리 × 별 10개. 별마다 기본 보너스, 7번째·10번째 별은 특수 효과(심연석도 필요)
 // 70개를 다 밝히면 무한 별(공격력·HP +0.5%씩, 끝 없음). 비용: 별 정수 40 + 2×(지금까지 밝힌 별 수)
@@ -606,7 +613,7 @@ function terCollect(){const A=st.terAcc,g=Math.floor(A.g),s=Math.floor(A.s),c=Ma
 
 // --- 암시장: 4시간마다 품목 교체, 품목마다 1번 구매
 const BMT=4*3600000,bp=it=>Math.round(5*gi(it.il)*RM[it.r]*(1+it.af.length*.1));
-function bmItem(r){const il=Math.max(1,Math.min(AMAX,st.rec.top));let it;for(let i=0;i<80;i++){it=makeItem(il,r,0);if(it.r===r)break}return it}
+function bmItem(r){const il=Math.max(1,Math.min(AMAX,st.cleared+1));let it;for(let i=0;i<80;i++){it=makeItem(il,r,0);if(it.r===r)break}return it}
 function bmRefresh(){const o=[];
   for(let i=0;i<3;i++){const x=Math.random()*100,r=x<8?6:x<40?5:4,it=bmItem(r);
     o.push(r===6?{k:'eq',it,c:'c',p:40+Math.floor(Math.random()*21)}:r===5&&Math.random()<.5?{k:'eq',it,c:'c',p:12+Math.floor(Math.random()*7)}:{k:'eq',it,c:'g',p:bp(it)*(r===5?300:120)})}
@@ -700,7 +707,7 @@ let cb={m:null,mhp:0,sh:0,rev:0,pt:0,mt:0,mi:2000,wait:500,dead:0,pcd:0,ucd:0,rc
 let cPaused=false;   // 클라우드: 다른 기기가 이어 가는 중이면 이 화면은 멈춤
 const save=()=>{if(cPaused)return;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const dirty=()=>{SC=null};
-const mainVal=it=>it.mv*(1+.1*it.en)*(it.w?WTM[it.w][3]:1);
+const mainVal=it=>it.mv*(sealed(it)?gi(effIl(it))/gi(it.il):1)*(1+.1*enE(it))*(it.w?WTM[it.w][3]:1);
 // 방어구·장신구 이름: 노말·레어 = 지역 접두어 + 부위 이름, 에픽~전설 = 가장 잘 뜬 옵션의 수식어 + 접두어 + 더 좋은 부위 이름,
 // 신화 이상 = 신화·전설 속 방어구·장신구 이름. 고르는 기준은 장비 id라서 저장된 장비 이름이 바뀌지 않음
 const GN={helm:[['두건','가죽 모자','투구'],['강철 투구','뿔 투구','기사 투구'],['용 비늘 투구','왕관','성기사 투구'],['하데스의 투구','에기스햘뮈르','봉시자금관']],
@@ -727,11 +734,11 @@ const ICP={weapon:'<path d="M19.5 4.5 9 15"/><path d="M14.5 4H20v5.5"/><path d="
 const ic=(k,c='ic')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[k]}</svg>`;
 const ih=(it,noi)=>`${noi?'':ic(it.s,'ic sm')}<span class="${R[it.r][1]}">${it.r?'['+R[it.r][0]+'] ':''}${iname(it)}</span> <small>Lv ${it.il}</small>`;
 const afv=(k,v)=>k==='regen'?`${f2(v)}%/초`:`${f1(v)}%`;
-const iline=it=>`<div class="afs"><span class="af m">${STN[SLM[it.s][3]]} ${fmt(mainVal(it))}</span>${it.af.map(([k,v])=>`<span class="af ${AFM[k][5]}" title="${AFM[k][6]}">${AFM[k][1]} +${afv(k,v)}</span>`).join('')}</div>${skLine(it)}`;
+const iline=it=>`<div class="afs"><span class="af m">${STN[SLM[it.s][3]]} ${fmt(mainVal(it))}${sealed(it)?` <small title="이번 회차 ${it.il}층까지 오르면 봉인 해제">(봉인 · Lv ${effIl(it)} 기준 · 강화·옵션 꺼짐 · ${it.il}층 돌파 시 해제)</small>`:''}</span>${it.af.map(([k,v])=>`<span class="af ${AFM[k][5]}" title="${AFM[k][6]}"${sealed(it)?' style="opacity:.4;text-decoration:line-through"':''}>${AFM[k][1]} +${afv(k,v)}</span>`).join('')}</div>${skLine(it)}`;
 const skLine=it=>{const sk=itemSk(it);return sk?`<div class="skl"><b>${it.u?'고유 스킬':'스킬'} · ${sk.n}</b> <small>${WTM[it.w][1]} · 공격 간격 ${f2(1.6*WTM[it.w][3])}초${it.u?' · '+MYM[it.u][2]:''}</small><br>${skDesc(sk,skM(it))}</div>`:''};
 const price=it=>Math.round(5*gi(it.il)*RM[it.r]*(1+it.en*.2)*(1+it.af.length*.1)*(1+.1*bLv('smith'))),dust=it=>Math.round((DUST[it.r]+it.en)*(1+.1*bLv('smith')));
 function stats(){if(SC)return SC;const s={hp:100+12*(st.lv-1),atk:6+2*(st.lv-1),def:2+(st.lv-1)};for(const a of AF)s[a[0]]=0;s.crit=5;s.cdmg=150;
-  s.skd=0;for(const k in st.eq){const it=st.eq[k];s[SLM[it.s][3]]+=mainVal(it);for(const [a,v] of it.af)s[a]+=v}
+  s.skd=0;for(const k in st.eq){const it=st.eq[k];s[SLM[it.s][3]]+=mainVal(it);const fe=afE(it);for(const [a,v] of it.af)s[a]+=v*fe}
   for(const id of st.ach)for(const[a,v] of ACM[id].b)s[a]+=v;if(st.title)for(const[a,v] of TTM[st.title].b)s[a]+=v;
   s.coinp=0;if(st.pet){const P=PTM[st.pet],m=pmul(st.pet);for(const[a,v] of P.b)s[a]+=v*m}
   for(const p of PETS)if(st.pets[p.id]){const[a,v]=pOwn(p);s[a]+=v}
@@ -783,7 +790,9 @@ function addItem(it,sum){st.rec['i'+it.r]!==undefined&&st.rec['i'+it.r]++;if(it.
 function gainXp(x,sum){st.xp+=x;while(st.xp>=need(st.lv)){st.xp-=need(st.lv);st.lv++;st.rec.lv=Math.max(st.rec.lv,st.lv);dirty();st.hp=stats().hp;sum?sum.lv=st.lv:addLog(`<b>레벨 업! Lv ${st.lv}</b>`)}}
 const has=t=>cb.m&&cb.m.tr.includes(t);
 const bfv=k=>cb.bf[k]?cb.bf[k].v:0,atkN=S=>S.atk*(1+bfv('atk')/100),skCd=(sk,S)=>sk.cd/(1+S.spd/100)*(1-(S.skcd||0)/100)*(oOn(9)?1.5:1);
-function spawn(){cb.potUsed=0;cb.m=mon(st.floor);cb.mhp=cb.m.hp;cb.sh=has('shield')?Math.round(cb.m.hp*.3):0;cb.rev=0;cb.pt=0;cb.mt=0;cb.ft=0;cb.an=0;cb.mi=cb.m.int;cb.hit='';cb.got='';cb.ps={};cb.ms={};ev=true}
+function spawn(){if(isBoss(st.floor)&&st.floor<=st.cleared){   // 이미 쓰러뜨린 보스는 다시 나오지 않음(보스 층 파밍 불가)
+    const f=st.floor;st.floor=st.autoUp&&f<Math.min(st.cleared+1,TOPF())?f+1:f-1;addLog(`${f}층 보스는 이미 쓰러뜨림 · 재도전 불가 → ${st.floor}층으로 이동`)}
+  cb.potUsed=0;cb.m=mon(st.floor);cb.mhp=cb.m.hp;cb.sh=has('shield')?Math.round(cb.m.hp*.3):0;cb.rev=0;cb.pt=0;cb.mt=0;cb.ft=0;cb.an=0;cb.mi=cb.m.int;cb.hit='';cb.got='';cb.ps={};cb.ms={};ev=true}
 const dmg=(a,d)=>a*a/(a+d)*(.9+Math.random()*.2);
 function applyS(o,k,v){if(k==='poison'){o.poison={s:Math.min(5,(o.poison?o.poison.s:0)+1),dps:v,t:4000}}else if(k==='bleed'||k==='burn')o[k]={dps:v,t:3000};else if(k==='stun')o.stun={t:v};else o.freeze={t:3000}}
 function tickS(o,dt){let d=0;for(const k in o){const e=o[k];if(e.dps)d+=e.dps*(e.s||1)*Math.min(dt,e.t)/1000;e.t-=dt;if(e.t<=0)delete o[k]}return d}
@@ -834,7 +843,7 @@ function kill(S,sum){const m=cb.m,f=st.floor,R0=st.rec;cb.m=null;cb.wait=700;st.
   gainXp(xp,sum);masGain(m,sum);relicDrop(m,sum);if(rlOn('soul'))healP(S.hp*.08*rlm('soul'),S);
   if(m.b||Math.random()<(m.el?.6:.2)*(1+S.mf/100))addItem(makeItem(f,m.b?1:0,S.mf+(m.el?50:0)),sum);
   if(m.b&&Math.random()<.3)addItem(makeItem(f,1,S.mf),sum);
-  if(sum){}else if(f===st.cleared+1&&f<=TOPF()){st.fp++;if(st.fp>=(isBoss(f)?1:NEED)){st.cleared=f;st.fp=0;R0.top=Math.max(R0.top,f);if(f>MAXF)R0.ab=Math.max(R0.ab,f);if(f===MAXF)R0.o100=Math.max(R0.o100,st.oath.length);
+  if(sum){}else if(f===st.cleared+1&&f<=TOPF()){st.fp++;if(st.fp>=(isBoss(f)?1:NEED)){st.cleared=f;st.fp=0;dirty();R0.top=Math.max(R0.top,f);if(f>MAXF)R0.ab=Math.max(R0.ab,f);if(f===MAXF)R0.o100=Math.max(R0.o100,st.oath.length);
     sum?sum.cl=f:addLog(f===MAXF?'<b class="r6">100층 정복! 빛을 삼킨 자 처치.</b>'+(abyssOn()?' <b>심연으로 계속.</b>':''):`<b>${f}층 돌파!</b>${isBoss(f+1)?' 다음 층: 보스 층':''}`,f===MAXF?6:0);
     if(st.autoUp&&f<TOPF())st.floor=f+1}}
   else if(st.autoUp&&f<Math.min(st.cleared+1,TOPF())&&++st.retry>=NEED){st.retry=0;st.floor=Math.min(st.cleared+1,TOPF());sum?0:addLog(`힘을 모음. ${st.floor}층 재도전.`)}
@@ -936,7 +945,7 @@ function rrUI(it){if(!it.af.length)return'';const lk=lockSel[it.id]??-1,g=rrCost
 // ===== 장비 비교: 바꿔 낀 뒤의 능력치를 다시 계산해 공격(초당 피해)·생존(버티는 시간)으로 비교 =====
 // 일반 = 지금 층의 일반 몬스터, 보스 = 다음 보스 층의 보스(공격 ×1.5 · 방어 ×1.3 · 공격 간격 2.4초 · 상태이상 50% 무시, 보스 피해 옵션 전부 반영)
 // 종합 = 공격^0.6 × 생존^0.4. 일반·보스 종합을 보스 비중(cmpW)으로 섞음: 다음 도전이 보스 층이면 70%, 아니면 20%
-function power(S,wp,bs){const f=bs?Math.min(TOPF(),Math.ceil(Math.max(1,cmpF())/10)*10):Math.max(1,st.floor),g=gm(f)*(1+.15*st.rb),ma=8*g*(bs?1.5:1),md=3*g*(bs?1.3:1)*(1-Math.min(100,S.pen)/100),sr=bs?.5:1;
+function power(S,wp,bs){const f=bs?Math.min(TOPF(),Math.ceil(Math.max(1,cmpF())/10)*10):Math.max(1,st.floor),g=gm(f)*(1+RBM*st.rb),ma=8*g*(bs?1.5:1),md=3*g*(bs?1.3:1)*(1-Math.min(100,S.pen)/100),sr=bs?.5:1;
   const hit=a=>a*a/(a+md),cf=1+Math.min(100,S.crit)/100*(S.cdmg/100-1);
   let o=hit(S.atk)*cf*(1+S.multi/100)*1000/S.int;const sk=itemSk(wp);
   if(sk)o+=hit(S.atk)*(sk.cr?S.cdmg/100:cf)*sk.p*sk.h*skM(wp)/100*(1+S.skd/100)*(1+S.sk2/100)*(bs?sk.bo||1:1)/(skCd(sk,S)/1000);
@@ -1057,7 +1066,7 @@ function rebirthView(){const can=st.cleared>=MAXF,n=Math.min(st.rb,RU.length);
   <p>100층을 돌파하면 1층부터 다시 시작하는 대신 <b>영구 보너스</b> 획득. 환생할수록 탑에 규칙이 하나씩 쌓여 어려워지지만, 보상도 증가.</p>
   <div class="grid"><div class="card"><b>${ica('rebirth')} 환생 보너스 (영구)</b><small>환생 1회마다 누적</small>
     <span>공격력·HP·방어력 ×${f2(1+.2*st.rb)} <small>(회당 +20%)</small></span><span>경험치·은화 보상 ×${f2(1+.3*st.rb)} <small>(회당 +30%)</small></span><span>높은 등급 드롭 +${st.rb*10}% <small>(회당 +10%)</small></span></div>
-   <div class="card"><b>${ica('floor')} 탑의 규칙</b><small>몬스터 능력치 ×${f2(1+.15*st.rb)} (회당 +15%)</small>${n?RU.slice(0,n).map(u=>`<span>· <b>${u[0]}</b> <small>${u[1]}</small></span>`).join(''):'<span class="sub">아직 없음</span>'}
+   <div class="card"><b>${ica('floor')} 탑의 규칙</b><small>몬스터 능력치 ×${f2(1+RBM*st.rb)} (회당 +${RBM*100}%)</small>${n?RU.slice(0,n).map(u=>`<span>· <b>${u[0]}</b> <small>${u[1]}</small></span>`).join(''):'<span class="sub">아직 없음</span>'}
     ${st.rb<RU.length?`<small>다음 환생: 「${RU[st.rb][0]}」 ${RU[st.rb][1]}</small>`:''}</div>
    <div class="card"><b>${ica('lock')} 유지되는 것</b><small>업적·칭호와 그 보너스 · 펫 · 무기 숙련 · 유물 · 거점과 영지 · 환생 횟수와 강화 · 기록 · 가방 크기 · 설정${st.up.her?' · 유산으로 지키는 장비':''}</small>
     <b>초기화되는 것</b><small>레벨 · 층 · 장비와 가방 속 장비 · 은화 · 강화석 · 물약</small></div></div>
