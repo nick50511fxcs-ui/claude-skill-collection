@@ -1,7 +1,7 @@
 // 환생 회차 벽 측정: 1회차를 마친(또는 여러 번 환생한) 캐릭터의 영구 보너스(업적·칭호·펫·숙련·유물·정수 강화)를 심고 환생시킨 뒤,
 // 접속 전투(자동 도전)만으로 시간마다 몇 층인지, 가장 오래 막힌 층과 시간을 출력함. 봇은 4분마다 장착·판매·강화·칭호 장착.
 // 유산: HER=1~3 이면 신화 100Lv +15 장비를 끼우고 유산 단계를 줌(1 무기 · 2 +투구·갑옷 · 3 전부)
-// SMART=1 이면 봇이 상점 강화석 구매(은화 30%까지)·합성도 씀
+// SMART=1 이면 봇이 상점 강화석 구매(은화 30%까지)·합성도 씀, SMART=2 는 합성만
 // 실행: HS=1,2,4,8,16 [HER=1] node games/lampkeeper/tools/rebirth-wall.js <프로필: fresh|v1|v3|v6>
 //  fresh = 영구 보너스 없는 1회차(비교 기준) · v1 = 1회차 끝(환생 1회째) · v3 = 환생 3회째 · v6 = 환생 6회째
 const {chromium}=require('playwright');const K='lampkeeper-rpg-v1';
@@ -17,7 +17,7 @@ const bot=p=>p.evaluate(smart=>{const {st,cmpItem,enhC,TTL}=window.__T;const C=(
  const cap=st.gold*.6;let sp=0;for(let n=0;n<500;n++){const k=Object.keys(st.eq).map(k=>[k,enhC(st.eq[k])]).filter(x=>x[1]&&st.stones>=x[1].s&&st.gold>=x[1].g&&sp+x[1].g<=cap).sort((a,b)=>a[1].g-b[1].g)[0];if(!k)break;sp+=k[1].g;C('enh',k[0])}
  const bt=TTL.filter(t=>st.tit.includes(t.id)).sort((a,b)=>b.g-a.g)[0];if(bt&&st.title!==bt.id)st.title=bt.id;
  if(smart){// SMART=1: 은화 30%로 상점 강화석 구매, 같은 등급 3개면 합성(노말~유니크)
-  const g0=st.gold;for(const n of [1000,100,10]){const B=document.createElement('button');B.dataset.stnbuy=n;document.body.appendChild(B);for(let k=0;k<200&&g0-st.gold<g0*.3;k++){const g=st.gold;B.click();if(st.gold>=g||g0-st.gold>g0*.3)break}B.remove()}
+  const g0=st.gold;if(smart===1)for(const n of [1000,100,10]){const B=document.createElement('button');B.dataset.stnbuy=n;document.body.appendChild(B);for(let k=0;k<200&&g0-st.gold<g0*.3;k++){const g=st.gold;B.click();if(st.gold>=g||g0-st.gold>g0*.3)break}B.remove()}
   for(let r=0;r<=3;r++){const S=document.createElement('select');S.dataset.synsel='';const o=document.createElement('option');o.value=r;S.appendChild(o);document.body.appendChild(S);S.value=r;S.dispatchEvent(new Event('change',{bubbles:true}));S.remove();for(let n=0;n<20;n++){const c=st.inv.length;C('syn');if(st.inv.length>=c)break}}}},+process.env.SMART||0);
 (async()=>{const name=process.argv[2]||'v1',P=PROF[name]&&{...PROF[name],her:+(process.env.HER||0)};const b=await chromium.launch();
  const c=await b.newContext();const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
