@@ -6,6 +6,7 @@
 // 5 빠른 사냥 중 버튼 클릭 손실(ptr): 150ms 누름 20번 중 대부분 성공
 // 6 큰 숫자 단위(fmt)
 // 7 새 게임 첫 실행 오류(저장 없이 열기)
+// 8 자동 합성(장착보다 나쁜 것만, 잠근 장비 제외, 방치에서도)
 const {chromium}=require('playwright');const path=require('path');const URL='file://'+path.join(__dirname,'..','index.html'),K='lampkeeper-rpg-v1';
 (async()=>{const b=await chromium.launch(),out=[],errs=[];let bad=0;const ok=(c,m)=>{out.push((c?'통과 ':'실패 ')+m);if(!c)bad++};
  const page=async(save,clock=true)=>{const c=await b.newContext();await c.addInitScript(([K,v])=>localStorage.getItem(K)||localStorage.setItem(K,v),[K,JSON.stringify({last:Date.now(),log:[],...save})]);const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));if(clock)await p.clock.install();await p.goto(URL);if(clock)await p.clock.runFor(500);else await p.waitForTimeout(400);return p};
@@ -38,4 +39,8 @@ const {chromium}=require('playwright');const path=require('path');const URL='fil
  // 7 새 게임(저장 없음): 오류 없이 열리고 시작 무기, 업데이트 소식은 안 뜸
  {const c=await b.newContext();const p=await c.newPage();const e0=errs.length;p.on('pageerror',e=>errs.push('새 게임: '+e.message));await p.goto(URL);await p.waitForTimeout(500);
   const r=await p.evaluate(()=>({w:!!window.__T.st.eq.weapon,n:window.__T.st.log.filter(l=>/업데이트/.test(l[0])).length}));ok(errs.length===e0&&r.w&&!r.n,`새 게임 → 오류 ${errs.length-e0} · 시작 무기 ${r.w} · 업데이트 소식 ${r.n}`);await c.close()}
+ // 8 자동 합성: 장착보다 나쁜 레어 이하만 재료, 방치에서도 작동, 저장 유지
+ {const p=await page({lv:60,floor:30,cleared:35,gold:1e8,auto:-1,autoSyn:1,rec:{top:35}});const r=await p.evaluate(()=>{const T=window.__T,s=T.st;for(let i=0;i<60;i++){const it=T.makeItem(35,3,0);s.eq[it.s]=it}T.dirty();
+   for(let i=0;i<6;i++)s.inv.push(T.makeItem(20,0,0));const lk=T.makeItem(20,0,0);lk.lk=1;s.inv.push(lk);s.fighting=true;const y0=s.rec.syn||0;T.offline(2*3600000);return{syn:(s.rec.syn||0)-y0,lk:s.inv.includes(lk),a:s.autoSyn}});
+  ok(r.syn>=2&&r.lk&&r.a===1,`자동 합성(레어까지) 2시간 방치 → 합성 ${r.syn}번 · 잠근 장비 남음 ${r.lk}`);await p.context().close()}
  console.log(out.join('\n'));console.log(bad?`실패 ${bad}개`:'모두 통과','errors',errs.slice(0,3));await b.close();process.exit(bad?1:0)})();
