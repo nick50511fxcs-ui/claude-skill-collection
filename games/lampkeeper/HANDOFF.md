@@ -29,7 +29,7 @@ Melvor Idle의 "방치형 + 숫자 성장" 느낌만 가져온 **텍스트 기�
 | 밸런스 시험 스크립트 | `games/lampkeeper/tools/sim-test.js` (Playwright) |
 | 브랜치 | `claude/magical-archimedes-dswdbx` (이전: `claude/admiring-ritchie-of68hi`, PR 없음) |
 | 게시된 페이지 (claude.ai 아티팩트) | https://claude.ai/artifact/T5vRHD7HBLCPumyN6p6hYU |
-| 아티팩트 slug | `d33d8029-337f-4454-940e-5b6217efecd9` (마지막 버전 `1796431618-5fa4`, 비공개) |
+| 아티팩트 slug | `d33d8029-337f-4454-940e-5b6217efecd9` (마지막 버전 `1796461809-d39f`, 비공개) |
 
 다시 게시하기: `publish_files`에 `slug` + `base_version`(먼저 `get_artifact`로 최신 버전 확인) + `files=[{as:"index.html", path:".../games/lampkeeper/index.html"}]`.
 
@@ -250,6 +250,8 @@ Melvor Idle의 "방치형 + 숫자 성장" 느낌만 가져온 **텍스트 기�
 - **방치권** (`TIX`, `st.tix{h10,h24}`, `useTix`): 쓰면 `offline(시간, 이름)`을 그 자리에서 돌림(12시간 제한 없음, 방치 기록 `rec.off`에는 안 넣음, 지금 층·보스 층 규칙·자주 쓰러지면 내려가기 그대로). 10시간 계산 약 0.4초.
   - `TIX`·`MITEM`은 `clean()`이 쓰므로 반드시 `let st=` 위쪽에 둘 것(아래에 두면 TDZ 오류로 저장 불러오기가 실패해 새 게임이 됨 — 실제로 한 번 겪음). `ui-check.js`가 「저장 불러오기: 정상/실패」를 출력함.
   - 점검: `node games/lampkeeper/tools/mail-check.js`(가짜 db로 주인 보내기 → 유저 받기 → 10시간 방치권 → 새로고침 뒤 다시 받기 불가).
+- **일괄 판매·분해** (`bulkUI`, `bulkSel`, `data-bulk`/`data-bulkdis`, `data-bulksel`): 가방 위쪽에서 등급(노말만~전설 이하) 고르고 모두 판매 또는 모두 분해. 버튼에 개수·은화·강화석 미리 표시. 유니크 이상은 두 번 눌러야 실행(`bulkArm`). 신화 이상은 대상 아님.
+- **뽑기 연출 하얀 화면 버그**: 기기의 「동작 줄이기」 설정이 켜져 있으면 `#gacha *{animation:none}` 때문에 흰 섬광(`.gflash`)이 사라지지 않고 화면을 덮었음. 동작 줄이기에서는 섬광을 숨기고, 어떤 경우든 0.95초 뒤 섬광 요소를 지움.
 - **시험 창구** `window.__T`: 게임 코드가 블록 안에 있어서 시험 스크립트가 `st`·`stats`·`power`·`cmpItem` 등을 읽도록 열어 둔 창구. 게임 동작에는 영향 없음.
 - **텍스트 말투**: 기록·토스트·안내문·버튼 모두 단답형(`~함`, `~불가`, `~완료`, 명사형). `ui-check.js`가 화면 속 `요/니다/세요` 잔여를 출력함.
 

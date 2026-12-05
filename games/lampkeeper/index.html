@@ -135,7 +135,7 @@ body.color .stage .ttl.r0{color:#fff}
 .tst{display:flex;gap:10px;align-items:center;padding:10px 14px;background:#111;color:#fff;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.25);animation:tin .35s cubic-bezier(.2,.8,.2,1)}#toast{flex-direction:column-reverse}
 .tst small{display:block;color:#bbb;font-size:12px}.tst b{display:block}@keyframes tin{from{opacity:0;transform:translateY(8px)}}
 @keyframes flash{from{background:#fff1c9}to{background:transparent}}@keyframes pulse{50%{opacity:.35}}
-@media(prefers-reduced-motion:reduce){aside li.hot,.dot,#fx.on,#fx.on *,.tst,.acard,.gx6,.ttl,.hit,.stage,#gacha *{animation:none!important}}
+@media(prefers-reduced-motion:reduce){aside li.hot,.dot,#fx.on,#fx.on *,.tst,.acard,.gx6,.ttl,.hit,.stage,#gacha *{animation:none!important}.gflash{display:none}}
 /* 흑백·텍스트 위주 (기본). 장비 등급 글자색만 남김. 설정에서 컬러로 바꿀 수 있음 */
 body:not(.color){--sub:#666;--line:#e2e2e2;--side:#111;--sideink:#eee;--card:#fafafa}
 body:not(.color) .nb.on{background:#fff}body:not(.color) .nb:hover:not(.on){background:#2a2a2a}body:not(.color) .dot{background:#fff}
@@ -929,7 +929,7 @@ function bagView(){const cnt=k=>st.inv.filter(i=>i.s===k).length,V=new Map(st.in
   return`<div class="head"><h1>가방</h1><span>${st.inv.length} / ${st.bag}칸</span></div>
   <div class="tabs" role="group" aria-label="부위">${tab('all','전체',st.inv.length)}${SL.map(s=>tab(s[0],s[1],cnt(s[0]))).join('')}</div>
   <p class="sub">장비를 바꿔 꼈을 때의 <b>공격</b>(초당 피해)과 <b>생존</b>(버티는 시간)을 추가 옵션까지 넣어 계산·비교. 지금 층 몬스터 기준, 부위마다 좋은 장비가 위로 정렬.</p>
-  <div class="ctl"><button class="btn s g" data-bulk="0">노말 모두 판매</button><button class="btn s g" data-bulk="1">레어 이하 모두 판매</button></div>
+  ${bulkUI()}
   ${st.inv.length?groups:'<p class="sub">가방 비어 있음. 던전에서 몬스터를 잡으면 장비 획득.</p>'}`}
 function bagRow(it,c){const cur=st.eq[it.s];c=c||cmpItem(it);
    return`<div class="row"><span class="rowic">${ic(it.s)}</span><span class="nm">${ih(it,1)}${iline(it)}${cmpLine(c,cur)}</span>
@@ -1010,12 +1010,18 @@ function gReveal(o){gClear();const e=document.getElementById('gacha'),p=o.p,g=p.
   e.innerHTML=`<div class="gst g${g} rev"><div class="rays on"></div><div class="gflash"></div>${g>=5?'<div class="parts">'+Array.from({length:18},(_,i)=>`<i style="--a:${i*20}deg;--d:${(i%3)*.15}s"></i>`).join('')+'</div>':''}
    <div class="gcard"><small class="gk ${R[g][1]}">${R[g][0]} 펫</small><span class="gico ${R[g][1]}">${pic(p.id)}</span><b class="gname ${R[g][1]} gx${g}">${p.n}</b>
    <small>${p.role} · ${o.note==='new'?'<b>NEW!</b>':o.note==='lv'?'Lv '+o.lv+'으로 성장':'최대 Lv · '+R[p.g][0]+' 조각 +1'}</small><small>${petDesc(p,pmul(p.id))}</small>
-   <button class="btn" data-gnext>${gRes.length>1?'전체 결과 보기':'확인'}</button></div></div>`}
+   <button class="btn" data-gnext>${gRes.length>1?'전체 결과 보기':'확인'}</button></div></div>`;
+  gT.push(setTimeout(()=>{const f=e.querySelector('.gflash');if(f)f.remove()},950))}   // 애니메이션이 꺼진 환경에서도 흰 섬광이 남지 않게
 function gGrid(){gClear();const e=document.getElementById('gacha'),out=gRes;
   e.innerHTML=`<div class="gst grid"><h2>${out.length>1?out.length+'회 뽑기 결과':'뽑기 결과'}</h2><div class="ggrid">${out.map((o,i)=>`<div class="gc g${o.p.g}" style="animation-delay:${i*90}ms"><span class="${R[o.p.g][1]}">${pic(o.p.id)}</span>
-   <small class="${R[o.p.g][1]}">${R[o.p.g][0]}</small><b class="${R[o.p.g][1]} gx${o.p.g}">${o.p.n}</b><small>${o.note==='new'?'<b>NEW!</b>':o.note==='lv'?'Lv '+o.lv:'강화석 +'+20*(o.p.g+1)}</small></div>`).join('')}</div>
+   <small class="${R[o.p.g][1]}">${R[o.p.g][0]}</small><b class="${R[o.p.g][1]} gx${o.p.g}">${o.p.n}</b><small>${o.note==='new'?'<b>NEW!</b>':o.note==='lv'?'Lv '+o.lv:'조각 +1'}</small></div>`).join('')}</div>
    <div class="ctl" style="justify-content:center;margin-top:16px"><button class="btn g" data-gclose>닫기</button>${st.coin>=out.length?`<button class="btn" data-pull="${out.length}">한 번 더 · 주화 ${out.length}</button>`:''}</div></div>`}
-let rbArm=false;
+let rbArm=false,bulkSel=1,bulkArm='';
+// 일괄 처리: 고른 등급 이하(노말~전설) 가방 장비를 한 번에 판매·분해. 유니크 이상은 두 번 눌러야 실행
+function bulkUI(){const L=st.inv.filter(i=>i.r<=bulkSel),g=L.reduce((a,i)=>a+price(i),0),d=L.reduce((a,i)=>a+dust(i),0),ask=k=>bulkArm===k+bulkSel;
+  return`<div class="ctl"><label>등급 <select data-bulksel>${R.slice(0,5).map(([n],i)=>`<option value="${i}" ${i===bulkSel?'selected':''}>${i?n+' 이하':n+'만'}</option>`).join('')}</select></label>
+   <button class="btn s g" data-bulk="${bulkSel}" ${L.length?'':'disabled'}>${ask('s')?'정말? 한 번 더':`모두 판매 · ${L.length}개 · 은화 ${kn(g)}`}</button>
+   <button class="btn s g" data-bulkdis="${bulkSel}" ${L.length?'':'disabled'}>${ask('d')?'정말? 한 번 더':`모두 분해 · 강화석 +${fmt(d)}`}</button></div>`}
 function rebirthView(){const can=st.cleared>=MAXF,n=Math.min(st.rb,RU.length);
   return`<div class="head"><h1>환생</h1><span>${st.rb}회 · 기억의 정수 <b>${st.ess}</b></span></div>
   <p>100층을 돌파하면 1층부터 다시 시작하는 대신 <b>영구 보너스</b> 획득. 환생할수록 탑에 규칙이 하나씩 쌓여 어려워지지만, 보상도 증가.</p>
@@ -1036,7 +1042,7 @@ function render(full=true){document.body.classList.toggle('color',st.color);rend
   if(hot){const n=hot;hot=0;document.getElementById('log').innerHTML=st.log.map(([h,r],i)=>`<li class="${i<n&&r>=4?'hot':''}">${h}</li>`).join('')}upd()}
 const take=id=>{const i=st.inv.findIndex(x=>x.id===+id);return i<0?null:st.inv.splice(i,1)[0]};
 document.addEventListener('change',e=>{const d=e.target.dataset,v=e.target.value;
-  if('autoup' in d)st.autoUp=e.target.checked;else if('potat' in d)st.potAt=+v;else if('auto' in d)st.auto=+v;else if('amode' in d)st.autoMode=v;else if('color' in d)st.color=v==='1';else if('lock' in d){lockSel[d.lock]=+v;render();return}else return;save();render()});
+  if('autoup' in d)st.autoUp=e.target.checked;else if('potat' in d)st.potAt=+v;else if('auto' in d)st.auto=+v;else if('amode' in d)st.autoMode=v;else if('color' in d)st.color=v==='1';else if('lock' in d){lockSel[d.lock]=+v;render();return}else if('bulksel' in d){bulkSel=Math.min(4,Math.max(0,+v));bulkArm='';render();return}else return;save();render()});
 document.getElementById('fx').addEventListener('click',()=>{clearTimeout(fxT);document.getElementById('fx').className=''});
 document.addEventListener('click',e=>{const t=e.target.closest('button')||e.target.closest('[data-gskip]');if(!t)return;const d=t.dataset;
   if(d.sf){slotF=d.sf;render();return}
@@ -1064,14 +1070,16 @@ document.addEventListener('click',e=>{const t=e.target.closest('button')||e.targ
   if('ttl' in d){st.title=TS.has(d.ttl)?d.ttl:'';dirty();if(st.title)addLog(`칭호 장착: <b>${tq(TTM[st.title])}</b>`);chk();save();render();return}
   if(d.up){const u=UPM[d.up],lv=st.up[d.up]||0,c=upCost(d.up);if(u&&lv<u[4]&&st.ess>=c){st.ess-=c;st.up[d.up]=lv+1;dirty();addLog(`환생 강화: ${u[1]} ${lv+1}단계`)}chk();save();render();return}
   if('rebirth' in d){if(!rbArm){rbArm=true}else{rbArm=false;rebirth();view='dungeon'}save();render();return}
-  if(d.v){view=d.v;resetArm=false;rbArm=false;render();window.scrollTo(0,0);return}
+  if(d.v){view=d.v;resetArm=false;rbArm=false;bulkArm="";render();window.scrollTo(0,0);return}
   if('fight' in d){st.fighting=!st.fighting;if(!st.fighting){cb.m=null;addLog('전투 중지')}else{cb.wait=400;addLog(`${st.floor}층 사냥 시작`)}}
   else if(d.floor){st.floor=Math.max(1,Math.min(+d.floor,st.cleared+1,MAXF));cb.m=null;cb.wait=400}
   else if(d.eq){const it=take(d.eq);if(it){const old=st.eq[it.s];st.eq[it.s]=it;if(old)st.inv.push(old);dirty();addLog(`장착: ${ih(it)}`,0)}}
   else if(d.uneq){if(st.inv.length>=st.bag){addLog('<span class="r5">가방 가득 참 · 해제 불가</span>')}else{st.inv.push(st.eq[d.uneq]);delete st.eq[d.uneq];dirty()}}
   else if(d.sell){const it=take(d.sell);if(it){st.gold+=price(it);st.rec.gold+=price(it);st.rec.sold++}}
   else if(d.dis){const it=take(d.dis);if(it){st.stones+=dust(it);st.rec.dis++}}
-  else if(d.bulk){const keep=[];let g=0,n=0;for(const it of st.inv)if(it.r<=+d.bulk){g+=price(it);n++}else keep.push(it);st.inv=keep;st.gold+=g;st.rec.gold+=g;st.rec.sold+=n;if(n)addLog(`장비 ${n}개 판매 · 은화 +${fmt(g)}`)}
+  else if((d.bulk||d.bulkdis)&&+(d.bulk||d.bulkdis)>=3&&bulkArm!==(d.bulk?'s':'d')+(d.bulk||d.bulkdis)){bulkArm=(d.bulk?'s':'d')+(d.bulk||d.bulkdis)}
+  else if(d.bulkdis){bulkArm='';const keep=[];let s2=0,n=0;for(const it of st.inv)if(it.r<=+d.bulkdis){s2+=dust(it);n++}else keep.push(it);st.inv=keep;st.stones+=s2;st.rec.dis+=n;if(n)addLog(`장비 ${n}개 분해 · 강화석 +${fmt(s2)}`)}
+  else if(d.bulk){bulkArm='';const keep=[];let g=0,n=0;for(const it of st.inv)if(it.r<=+d.bulk){g+=price(it);n++}else keep.push(it);st.inv=keep;st.gold+=g;st.rec.gold+=g;st.rec.sold+=n;if(n)addLog(`장비 ${n}개 판매 · 은화 +${fmt(g)}`)}
   else if(d.enh){const it=st.eq[d.enh],c=it&&enhC(it),s=c&&c.s,g=c&&c.g;if(c&&st.stones>=s&&st.gold>=g){st.stones-=s;st.gold-=g;
     if(Math.random()*100<ENR[it.en]){it.en++;st.rec.en++;if(it.en===10)st.rec.e10++;if(it.en===EMAX)st.rec.e20++;dirty();addLog(`강화 성공! ${ih(it)}`,it.en>=7?4:0)}else {st.rec.ef++;addLog(`<span class="r5">강화 실패…</span> ${ih(it)}`)}}}
   else if(d.rr){const it=Object.values(st.eq).concat(st.inv).find(x=>x.id===+d.rr),lk=lockSel[d.rr]??-1,g=rrCost(it,lk>=0);if(it&&st.gold>=g){st.gold-=g;reroll(it,lk);st.rec.rr++;if(lk>=0)lockSel[d.rr]=lk;dirty();addLog(`옵션 재설정: ${ih(it)} <small>· 은화 −${fmt(g)}</small>`)}}
