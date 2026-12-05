@@ -967,6 +967,10 @@ let RCK='',RCV='';
 function recLine(S,f,x){if(x<=1.3)return'';const k=f+'|'+Object.values(st.eq).map(i=>i?i.id+'.'+i.en:'').join()+'|'+Math.floor(Math.log2(st.gold+1))+'|'+Math.floor(Math.log2(st.stones+1));if(k===RCK)return RCV;
   let b=null;for(const [sk,it] of Object.entries(st.eq)){const c=it&&enhC(it);if(!c||st.gold<c.g||st.stones<c.s)continue;it.en++;SC=null;const x1=anX(stats(),f).x;it.en--;SC=null;const g=(x/x1-1)*c.p/100;if(g>0&&(!b||g>b.g))b={sk,g,x1,c,it}}
   stats();RCK=k;RCV=b?`<p class="sub" style="margin:2px 0 0">추천 강화 · ${SL.find(z=>z[0]===b.sk)[1]} +${b.it.en+1} (성공 ${b.c.p}% · 은화 ${fmt(b.c.g)}) → 필요 ×${f2(Math.max(1,b.x1/1.3))} <button class="btn s" style="padding:2px 10px;min-height:0;font-size:12px" data-enh="${b.sk}">강화</button></p>`:'';return RCV}
+// 다음 보스 미리 보기: 도전 층이 일반 층이면 다음 보스 층의 이름·기믹·짧은 판정
+function bossLine(S,f){const nb=Math.ceil(f/10)*10;if(isBoss(f)||nb>TOPF())return'';const m=mon(nb),{x,rg,k}=anX(S,nb);
+  const v=rg?'<b class="dn">재생을 못 넘김</b>':k*1000>FTL[1]&&anX(S,nb).d>k?'<b class="dn">시간 부족</b>':x<=.7?'<b class="up">여유</b>':x<=1.3?'<b class="up">이길 만함</b>':`<b class="dn">${x<=2?'아슬아슬':'부족'} ×${x>13?'10+':f2(x/1.3)}</b>`;
+  return`<p class="sub" style="margin:2px 0 0">다음 보스 · ${nb}층 <b>${m.n}</b> ${m.tr.map(t=>`<span class="chip" title="${TR[t][1]}">${TR[t][0]}</span>`).join(' ')} → ${v}</p>`}
 // 벽 공략 팁: 같은 층에서 30분 넘게 막혀 있고 분석이 부족이면, 열린 성장 수단 중 하나를 20초마다 돌려 보여 줌
 function tipLine(S,f){if(!st.clAt||Date.now()-st.clAt<1800000||anX(S,f).x<=1.3)return'';
   const t=['가방 맨 위 <b>합성</b>: 같은 등급 3개 → 한 등급 위','장비 <b>옵션 재설정</b>으로 공격·생존 옵션 맞추기','<b>칭호</b> 탭 「가장 좋은 칭호 장착」','펫 탭에서 <b>뽑기·성장</b>(보유 효과는 모든 펫 합산)','가방 「더 좋은 장비 모두 장착」 · 아래층에서 장비 파밍',
@@ -975,7 +979,7 @@ function tipLine(S,f){if(!st.clAt||Date.now()-st.clAt<1800000||anX(S,f).x<=1.3)r
 function dPart(){const f=st.floor,z=zoneOf(f),S=stats(),front=st.cleared+1,m=cb.m;
   const prog=f===front?`돌파 진행 <b>${st.fp} / ${isBoss(f)?1:NEED}</b>${isBoss(f)?' · 보스 처치 시 다음 지역 개방':''}`:'이미 돌파한 층 · 반복 사냥 중';
   const ar=arOf(f);
-  return`<div class="head"><h1>${f}층${isBoss(f)?' · 보스':''}</h1><span>${z[0]}</span><small>최고 돌파 ${st.cleared}층</small></div><p style="margin:6px 0 0">${prog}${ar?` · <b class="r5">심연 규칙 「${ar.n}」</b> <small>${ar.d}</small>`:''}${oOn(8)?' · <small>서약: 물약 봉인</small>':''}</p>${anLine(S,front)}${front<=TOPF()?recLine(S,front,anX(S,front).x)+tipLine(S,front):''}
+  return`<div class="head"><h1>${f}층${isBoss(f)?' · 보스':''}</h1><span>${z[0]}</span><small>최고 돌파 ${st.cleared}층</small></div><p style="margin:6px 0 0">${prog}${ar?` · <b class="r5">심연 규칙 「${ar.n}」</b> <small>${ar.d}</small>`:''}${oOn(8)?' · <small>서약: 물약 봉인</small>':''}</p>${anLine(S,front)}${front<=TOPF()?recLine(S,front,anX(S,front).x)+tipLine(S,front)+bossLine(S,front):''}
   <div class="stage" style="--zc:${z[3]}"><div class="fighter"><span class="nm">${st.title?ttag(TTM[st.title])+' ':''}나</span><small>Lv ${st.lv} · 공격 ${fmt(S.atk)} · 방어 ${fmt(S.def)}</small>
    <div class="bar hp"><i id="php"></i></div><small id="phpt"></small><div class="bar t"><i id="pat"></i></div>${(()=>{const w=st.eq.weapon,sk=itemSk(w);return sk?`<small>${w.u?'고유 스킬':'스킬'} · <b title="${skDesc(sk,skM(w))}">${sk.n}</b></small><div class="bar t sk"><i id="psk"></i></div>`:'<small>무기를 끼면 무기 스킬 자동 발동</small>'})()}${st.pet?(()=>{const P=PTM[st.pet];return`<small class="petl"><span class="${R[P.g][1]}">${pic(P.id,'pt sm')}</span>펫 <b class="${R[P.g][1]}">${P.n}</b> Lv ${st.pets[st.pet]} <span id="phit"></span></small>${P.act?'<div class="bar t pa"><i id="ppa"></i></div>':''}`})():''}<div class="chips" id="pst"></div><span class="hit" id="got"></span></div>
    <span class="vs">VS</span>
@@ -1331,9 +1335,9 @@ window.__T={get st(){return st},get cb(){return cb},bmRefresh,offline,ACH,TTL,RL
 // 새 게임: 맨손이면 1층에서 몇 번씩 쓰러져서 노말 롱소드 하나를 쥐여 줌(환생 직후 무기가 없을 때도 rebirth()에서 같은 함수)
 function starter(){let w=null;for(let i=0;i<200&&!w;i++){const it=makeItem(1,0,0);if(it.s==='weapon'&&it.r===0)w=it}if(w){w.w='sword';st.eq.weapon=w;dirty();st.hp=stats().hp;addLog(`시작 장비: ${ih(w)}`)}}
 // 업데이트 소식: 예전 저장에 한 번만 기록으로 알림(새 게임은 건너뜀)
-const NEWSV=20261205;
+const NEWSV=20261206;
 if(!st.rb&&!st.rec.k&&!st.eq.weapon&&!st.inv.length&&st.lv===1){starter();st.newsV=NEWSV}
-if(st.newsV<NEWSV){st.newsV=NEWSV;addLog(`<b class="r4">업데이트</b> · 설정 「자동 장착」 · 가방 <b>합성</b>·장비 <b>잠금</b>·「더 좋은 장비 모두 장착」 · 물약 <b>자동 구매</b> · 강화 「성공할 때까지」 · 전력 분석·<b>추천 강화</b> · 상점 <b>강화석</b> · 칭호 비교 · 보스 다음 층에서 못 내려가던 버그와 전투 교착 수정`,4)}
+if(st.newsV<NEWSV){st.newsV=NEWSV;addLog(`<b class="r4">업데이트</b> · 설정 「자동 장착」 · 가방 <b>합성</b>(유니크까지)·장비 <b>잠금</b>·「더 좋은 장비 모두 장착」 · 물약 <b>자동 구매</b> · 강화 「성공할 때까지」 · 전력 분석·<b>추천 강화</b>·<b>다음 보스</b> 미리 보기 · 상점 <b>강화석</b> · 칭호 비교 · 보스 다음 층에서 못 내려가던 버그와 전투 교착 수정`,4)}
 render();tick();setInterval(tick,100);setInterval(save,10000);addEventListener('visibilitychange',save);addEventListener('pagehide',save);
 }
 </script></body></html>
