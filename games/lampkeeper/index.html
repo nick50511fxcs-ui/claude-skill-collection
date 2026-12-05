@@ -1288,7 +1288,7 @@ function mailView(){const L=mailBox.filter(m=>!(m.until&&Date.now()>m.until)||st
 async function mailStart(db,U){mailDb=db;try{mailOwner=!!(U&&await U.isOwner())}catch(e){}
   try{db.collection('mail').orderBy('t','desc').limit(100).onSnapshot(q=>{mailBox=q.docs.filter(d=>d.exists).map(d=>{const x=d.data()||{};return{id:d.id,title:String(x.title||'우편').slice(0,60),body:String(x.body||'').slice(0,500),its:mailItems(x.items),t:+x.t||0,until:+x.until||0}}).filter(m=>m.its.length);const a=document.activeElement;if(view==='mail'&&!(a&&a.closest&&a.closest('.gbox')))render(true);else ev=true},()=>{})}catch(e){}ev=true}   // 우편함이 실패해도 게임·클라우드 저장에는 영향 없음
 // 시험 스크립트(tools/sim-test.js)용 읽기 창구
-window.__T={get st(){return st},get cb(){return cb},offline,ACH,TTL,RLS,WT,chk,mon,update,spawn,dirty,stats,power,cmpW,cmpItem,gi,terList,isU,BF,bLv,bCost,tLv,tCost,BMX,PETS,rrCost,potCost,makeItem,iname,enhC,prC,PTM,pst,awC,PMAX,PSTAR};
+window.__T={get st(){return st},get cb(){return cb},bmRefresh,offline,ACH,TTL,RLS,WT,chk,mon,update,spawn,dirty,stats,power,cmpW,cmpItem,gi,terList,isU,BF,bLv,bCost,tLv,tCost,BMX,PETS,rrCost,potCost,makeItem,iname,enhC,prC,PTM,pst,awC,PMAX,PSTAR};
 // 새 게임: 맨손이면 1층에서 몇 번씩 쓰러져서 노말 롱소드 하나를 쥐여 줌
 if(!st.rb&&!st.rec.k&&!st.eq.weapon&&!st.inv.length&&st.lv===1){let w=null;for(let i=0;i<200&&!w;i++){const it=makeItem(1,0,0);if(it.s==='weapon'&&it.r===0)w=it}if(w){w.w='sword';st.eq.weapon=w;dirty();st.hp=stats().hp;addLog(`시작 장비: ${ih(w)}`)}}
 render();tick();setInterval(tick,100);setInterval(save,10000);addEventListener('visibilitychange',save);addEventListener('pagehide',save);
