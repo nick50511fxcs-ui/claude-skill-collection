@@ -188,7 +188,7 @@ const AFM=Object.fromEntries(AF.map(a=>[a[0],a]));
 // s [[상태이상,확률]] · sd 기절 시간 · bm 출혈 세기(준 피해 대비) · hl 최대 HP 회복% · ls 흡혈% · bf [버프,값%,ms] · cl 내 상태이상 해제 · sb 보호막 파괴
 const WT=[['sword','롱소드',{n:'가르기',cd:6000,h:1,p:220,s:[['bleed',.3]]},1],['dual','쌍검',{n:'난무',cd:7000,h:4,p:70},0.8],
  ['spear','창',{n:'꿰뚫기',cd:7000,h:1,p:230,pen:1},1.05],['blade','도',{n:'발도',cd:9000,h:1,p:260,cr:1},0.95],
- ['axe','도끼',{n:'쪼개기',cd:8000,h:1,p:280,s:[['bleed',1]]},1.2],['dagger','단검',{n:'급소 찌르기',cd:5000,h:2,p:90,s:[['poison',1]]},0.75],
+ ['axe','도끼',{n:'쪼개기',cd:8000,h:1,p:280,s:[['bleed',1]],bm:.2},1.2],['dagger','단검',{n:'급소 찌르기',cd:5000,h:2,p:90,s:[['poison',1]]},0.75],
  ['lbow','롱보우',{n:'저격',cd:12000,h:1,p:420,ex:1.5},1.25],['sbow','숏보우',{n:'속사',cd:6000,h:3,p:80},0.85],
  ['staff','스태프',{n:'화염구',cd:8000,h:1,p:240,s:[['burn',1]]},1.1],['tome','마법서',{n:'서리 낙인',cd:8000,h:1,p:200,s:[['freeze',1]]},1],
  ['gaunt','건틀렛',{n:'연환권',cd:7000,h:5,p:50,s:[['stun',.15]]},0.8],['hammer','해머',{n:'대지 강타',cd:10000,h:1,p:260,s:[['stun',1]],sd:1500},1.3]];
@@ -260,7 +260,7 @@ const sealed=it=>it.il>st.cleared+1,effIl=it=>Math.max(1,Math.min(it.il,st.clear
 const skM=it=>RS[it.r]*(1+(effIl(it)-1)*.005)*(1+.05*enE(it));
 function skDesc(sk,m){const sc={};for(const[k,c] of sk.s||[]){const x=sc[k]||(sc[k]={c,n:0});x.n++}
   return[`재사용 ${sk.cd/1000}초`,`피해 ${Math.round(sk.p*m)}%${sk.h>1?' × '+sk.h+'회':''}`,sk.cr&&'치명타 확정',sk.pen&&'방어 무시',sk.bo&&`보스에게 ×${sk.bo}`,sk.ex&&`HP 30% 미만 적에게 ×${sk.ex}`,
-   ...Object.entries(sc).map(([k,x])=>`${x.c<1?Math.round(x.c*100)+'% 확률로 ':''}${SN[k]}${k==='stun'?' '+(sk.sd||1000)/1000+'초':''}${k==='bleed'&&sk.bm?'(강)':''}${x.n>1?' '+x.n+'중첩':''}`),
+   ...Object.entries(sc).map(([k,x])=>`${x.c<1?Math.round(x.c*100)+'% 확률로 ':''}${SN[k]}${k==='stun'?' '+(sk.sd||1000)/1000+'초':''}${k==='bleed'&&sk.bm?sk.bm>.4?'(강)':'(약)':''}${x.n>1?' '+x.n+'중첩':''}`),
    sk.ls&&`흡혈 ${sk.ls}%`,sk.hl&&`최대 HP ${sk.hl}% 회복`,sk.cl&&'내 상태이상 해제',sk.sb&&'보호막 파괴',sk.bf&&`${sk.bf[2]/1000}초간 ${BFN[sk.bf[0]]} +${sk.bf[1]}%`].filter(Boolean).join(' · ')}
 const TR={regen:['재생','매초 최대 HP의 1.5% 회복'],poison:['맹독','공격 시 40% 확률로 중독'],bleed:['찢기','공격 시 35% 확률로 출혈'],burn:['화염','공격 시 30% 확률로 화상 (내 방어력 −20%)'],
  stun:['강타','공격 시 15% 확률로 1.5초 기절'],freeze:['냉기','공격 시 20% 확률로 3초 빙결 (내 공격 속도 절반)'],dodge:['날렵함','내 공격을 20% 확률로 피함'],
