@@ -372,7 +372,7 @@ const BN=k=>k==='offb'?'방치 처치 보상':k==='bsr'?'보스 상태이상 저
 const bns=b=>b.map(([k,v])=>`${BN(k)} +${k==='regen'?f2(v)+'%/초':f1(v)+'%'}`).join(' · ');
 // 기록(통계) 이름
 const kn=n=>n>=1e8?f1(n/1e8)+'억':n>=1e4?f1(n/1e4)+'만':fmt(n);
-const RECF=()=>({k:0,to:0,wl:0,bk:0,ek:0,cr:0,sk:0,d:0,i1:0,i2:0,i3:0,i4:0,i5:0,i6:0,en:0,ef:0,e10:0,e20:0,pr:0,aw:0,sx:0,ab:0,o100:0,abs:0,us:0,cs:0,mm:0,bt:0,syn:0,rr:0,gold:0,pot:0,dg:0,rv:0,ud:0,mh:0,sold:0,dis:0,off:0,lv:1,top:0,rb:0,pull:0,coin:0,rel:0,bm:0,wt:[],my:[],f:{}});
+const RECF=()=>({k:0,to:0,wl:0,sb:0,bk:0,ek:0,cr:0,sk:0,d:0,i1:0,i2:0,i3:0,i4:0,i5:0,i6:0,en:0,ef:0,e10:0,e20:0,pr:0,aw:0,sx:0,ab:0,o100:0,abs:0,us:0,cs:0,mm:0,bt:0,syn:0,rr:0,gold:0,pot:0,dg:0,rv:0,ud:0,mh:0,sold:0,dis:0,off:0,lv:1,top:0,rb:0,pull:0,coin:0,rel:0,bm:0,wt:[],my:[],f:{}});
 const rv=k=>{const v=st.rec[k];return Array.isArray(v)?v.length:v||0};
 // 업적: [아이콘, 기록, 조건 문구({n}), [[목표, 이름, 보너스 키, 값], ...]]
 const AT=[
@@ -418,7 +418,8 @@ const AT=[
  ['rebirth','mm','탑의 기억 ×{n} 이상인 회차에 100층 돌파',[[2,'기억을 거스른 자','atkp',3],[5,'기억보다 강한 자','hpp',5],[10,'기억을 짓밟은 자','atkp',8]]],
  ['enh','syn','장비 합성 {n}번',[[1,'첫 합성','gf',3],[50,'연금술사','mf',3],[500,'합성의 대가','atkp',4]]],
   ['clock','to','제한 시간 안에 못 쓰러뜨림 {n}번',[[1,'끝나지 않는 싸움','hpp',2],[20,'인내의 벽','defp',3],[200,'영원한 대치','atkp',4]]],
-  ['floor','wl','{n}시간 넘게 막힌 층 돌파',[[1,'벽을 넘은 자','atkp',2],[6,'끈기의 등반','hpp',3],[24,'하루를 버틴 끝에','atkp',5]]]];
+  ['floor','wl','{n}시간 넘게 막힌 층 돌파',[[1,'벽을 넘은 자','atkp',2],[6,'끈기의 등반','hpp',3],[24,'하루를 버틴 끝에','atkp',5]]],
+  ['enh','sb','상점에서 강화석 {n}개 구매',[[100,'돌을 사는 자','gf',3],[10000,'채석장 단골','defp',3],[1000000,'산을 산 자','atkp',4]]]];
 const eqA=()=>Object.values(st.eq);
 // 특수 업적: [id, 아이콘, 이름, 조건 문구, 조건, 보너스]
 const SPA=[['f_nowpn','secret','맨손의 기적','무기 없이 보스 처치',()=>st.rec.f.nowpn,['atkp',3]],
@@ -458,7 +459,7 @@ for(const[id,c,nm,d,ok,b] of SPA)ACH.push({id,ic:c,n:nm,d,ok,b:[b],g:SPG[id]||0}
 const ACM=Object.fromEntries(ACH.map(a=>[a.id,a]));
 // 칭호: [id, 수식어(이름 앞에 붙음), 아이콘, 조건 문구, 조건 [기록, 목표] 또는 함수, 보너스]
 const TG={z1:1,z2:1,z3:2,z4:2,z5:3,z6:3,z7:3,z8:4,z9:4,z10:5,k1:0,k2:1,k3:2,k4:4,k5:6,b1:1,b2:3,b3:5,e1:3,e2:4,c1:3,c2:5,s1:3,s2:5,w1:4,d1:2,d2:4,r1:4,u1:3,g1:3,
- i4:3,i5:4,i6:5,m1:5,m2:6,n1:3,n2:3,n3:4,o1:3,y1:2,y2:5,y3:3,y4:3,p1:2,t1:3,l1:3,l2:5,h1:3,h2:6,rb1:4,rb2:5,rb3:6,x1:3,x2:4,x3:1,x4:4,x5:5,x6:4,x7:6,pt1:3,pt2:5,ab1:5,ob1:5,cs1:6,us1:4,as1:5,ol1:6,mm1:5,rn1:5,sy1:4,tov:3,wl1:4};
+ i4:3,i5:4,i6:5,m1:5,m2:6,n1:3,n2:3,n3:4,o1:3,y1:2,y2:5,y3:3,y4:3,p1:2,t1:3,l1:3,l2:5,h1:3,h2:6,rb1:4,rb2:5,rb3:6,x1:3,x2:4,x3:1,x4:4,x5:5,x6:4,x7:6,pt1:3,pt2:5,ab1:5,ob1:5,cs1:6,us1:4,as1:5,ol1:6,mm1:5,rn1:5,sy1:4,tov:3,wlt:4,sbt:3};
 const tq=t=>`<span class="${R[t.g][1]} gx${t.g}">"${t.n}"</span>`,ttag=t=>`<span class="ttl ${R[t.g][1]} gx${t.g}">${t.n}</span>`,gtag=g=>`<small class="gt ${R[g][1]}">${R[g][0]}</small>`;
 const TTL=[['z1','슬라임 왕을 무찌른','boss','10층 돌파',['top',10],[['hpp',15]]],
  ['z2','고블린 족장을 꺾은','boss','20층 돌파',['top',20],[['atkp',15]]],
@@ -531,7 +532,8 @@ const TTL=[['z1','슬라임 왕을 무찌른','boss','10층 돌파',['top',10],[
  ['rn1','탑을 질주하는','clock','환생 뒤 8시간 안에 100층 돌파',()=>st.rec.bt>0&&st.rec.bt<=8,[['spd',8],['xpb',30]]],
  ['sy1','셋을 하나로 만드는','enh','장비 합성 300번',['syn',300],[['mf',15],['gf',30]]],
  ['tov','끝까지 버티는','clock','제한 시간 안에 못 쓰러뜨림 100번',['to',100],[['hpp',20],['defp',15]]],
- ['wl1','벽을 부순','floor','12시간 넘게 막힌 층 돌파',['wl',12],[['atkp',20],['bossd',15]]]]
+ ['wlt','벽을 부순','floor','12시간 넘게 막힌 층 돌파',['wl',12],[['atkp',20],['bossd',15]]],
+ ['sbt','돌을 쌓는','enh','상점에서 강화석 10만 개 구매',['sb',100000],[['gf',25],['defp',15]]]]
  .map(([id,n,ic,d,c,b])=>({id,n,ic,d,ok:typeof c==='function'?c:()=>rv(c[0])>=c[1],b,g:TG[id]||0}));
 const TTM=Object.fromEntries(TTL.map(t=>[t.id,t]));
 // 환생: 한 번 할 때마다 탑에 규칙이 하나씩 쌓임
@@ -1254,7 +1256,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button')||e.targ
     addLog(`등급 올리기: <span class="${R[r0][1]}">${R[r0][0]}</span> → ${ih(it)}`,it.r);if(it.r>=5)fx(it)}}
   else if(d.pot){const n=+d.pot;if(st.gold>=potCost()*n){st.gold-=potCost()*n;st.pot+=n}}
   else if('bagup' in d){const c=bagCost();if(st.gold>=c){st.gold-=c;st.bag+=5}}
-  else if(d.stnbuy){const n=Math.max(1,Math.min(1000,+d.stnbuy|0)),c=stnCost()*n;if(st.gold>=c){st.gold-=c;st.stones+=n;addLog(`강화석 ${n}개 구매 · 은화 −${fmt(c)}`)}}
+  else if(d.stnbuy){const n=Math.max(1,Math.min(1000,+d.stnbuy|0)),c=stnCost()*n;if(st.gold>=c){st.gold-=c;st.stones+=n;st.rec.sb=(st.rec.sb||0)+n;addLog(`강화석 ${n}개 구매 · 은화 −${fmt(c)}`)}}
   else if('copy' in d){const s=document.getElementById('exp').value;navigator.clipboard.writeText(s).then(()=>T('cmsg','복사 완료'),()=>{document.getElementById('exp').select();T('cmsg','자동 복사 차단됨 · 선택된 코드를 직접 복사')});return}
   else if('imp' in d){try{st=clean(JSON.parse(decodeURIComponent(escape(atob(document.getElementById('imp').value.trim())))));st.last=Date.now();cb.m=null;syncS();dirty();addLog('저장 코드 불러옴');save();cloudPush(true)}catch(err){T('imsg','코드 읽기 실패 · 전체 복사 여부 확인');return}}
   else if('reset' in d){if(!resetArm){resetArm=true}else{st=fresh();syncS();cb.m=null;dirty();resetArm=false;view='dungeon';addLog('탑의 1층에서 새로운 이야기 시작');save();cloudPush(true)}}
