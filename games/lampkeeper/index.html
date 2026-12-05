@@ -151,7 +151,9 @@ body:not(.color) .skl{border-left-color:#1a1a1a;background:#f3f3f3}
 body:not(.color) aside li.hot{animation-name:flashm}@keyframes flashm{from{background:#e8e8e8}to{background:transparent}}
 @media(max-width:1000px){.app{grid-template-columns:190px minmax(0,1fr)}aside{grid-column:1/-1;height:auto;max-height:340px;position:static;border-left:0;border-top:1px solid var(--line)}}
 @media(max-width:640px){.app{grid-template-columns:minmax(0,1fr)}nav{height:auto;display:flex;gap:4px;overflow-x:auto;padding:8px;z-index:5}.brand{display:none}.nb{flex:none;width:auto;gap:6px}
- h1{font-size:30px}.stage{grid-template-columns:minmax(0,1fr);min-height:0}.vs{display:none}}
+ h1{font-size:30px}.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;min-height:0;padding:12px;font-size:13px;margin:10px 0}.stage>div{min-width:0}.stage h2,.stage h3{font-size:17px}.vs{display:none}
+ .top{padding:8px 12px;gap:6px 14px;font-size:13px}
+ #toast{top:8px;bottom:auto;right:8px;left:8px;max-width:none;gap:4px;flex-direction:column}#toast .tst{padding:6px 10px;font-size:12px;opacity:.95}#toast .tst:nth-child(n+3){display:none}#toast .abadge{transform:scale(.75)}}
 </style></head><body>
 <div class="app"><nav id="nav" aria-label="메뉴"></nav>
 <main id="main"><h1>무한의 탑</h1><p>불러오는 중…</p></main>
@@ -272,7 +274,7 @@ const Z=[['이끼 낀 지하수로',[['초록 슬라임',['regen']],['하수 쥐
  ['용암 심층',[['화염 도마뱀',['burn']],['용암 골렘',['thorns','armor']],['불꽃 임프',['burn','dodge']]],['화염 군주 이그나르',['burn','enrage','thorns']],'#8a2f1c'],
  ['그림자 성채',[['그림자 기사',['block','crit']],['암살자',['crit','dodge','bleed']],['저주받은 갑옷',['thorns','revive']]],['그림자 영주',['curse','lifesteal','dodge']],'#3b2d52'],
  ['천공의 폐허',[['하피',['multi','dodge']],['폭풍 정령',['stun','crit']],['석상 수호병',['armor','block','thorns']]],['폭풍의 그리폰',['stun','multi','enrage']],'#3d6e78'],
- ['심연의 문',[['심연 촉수',['poison','regen']],['공허의 눈',['curse','freeze']],['타락한 천사',['revive','lifesteal','crit']]],['문지기 아르케온',['shield','revive','thorns','curse']],'#2a1f3d'],
+ ['심연의 문',[['심연 촉수',['poison','regen']],['공허의 눈',['curse','freeze']],['타락한 천사',['revive','lifesteal','crit']]],['문지기 아르케온',['shield','revive','curse','lifesteal']],'#2a1f3d'],
  ['시간의 미궁',[['태엽 병정',['armor','multi']],['시간 망령',['freeze','stun']],['미궁의 황소',['enrage','stun','crit']]],['시간을 먹는 자',['freeze','stun','regen','shield']],'#5e5330'],
  ['빛을 삼킨 자의 옥좌',[['어둠의 사도',['curse','poison','burn']],['검은 불꽃',['burn','thorns','enrage']],['몰락한 탑지기',['block','revive','crit','bleed']]],['빛을 삼킨 자',['shield','revive','enrage','curse','crit','burn']],'#1d1a1a']];
 const PRE=['낡은','고블린','망자의','서리','화염','그림자','천공의','심연의','시간의','어둠의'];
@@ -1234,7 +1236,7 @@ function mailView(){const L=mailBox.filter(m=>!(m.until&&Date.now()>m.until)||st
 async function mailStart(db,U){mailDb=db;try{mailOwner=!!(U&&await U.isOwner())}catch(e){}
   try{db.collection('mail').orderBy('t','desc').limit(100).onSnapshot(q=>{mailBox=q.docs.filter(d=>d.exists).map(d=>{const x=d.data()||{};return{id:d.id,title:String(x.title||'우편').slice(0,60),body:String(x.body||'').slice(0,500),its:mailItems(x.items),t:+x.t||0,until:+x.until||0}}).filter(m=>m.its.length);const a=document.activeElement;if(view==='mail'&&!(a&&a.closest&&a.closest('.gbox')))render(true);else ev=true},()=>{})}catch(e){}ev=true}   // 우편함이 실패해도 게임·클라우드 저장에는 영향 없음
 // 시험 스크립트(tools/sim-test.js)용 읽기 창구
-window.__T={get st(){return st},ACH,TTL,RLS,WT,chk,mon,stats,power,cmpW,cmpItem,gi,terList,isU,BF,bLv,bCost,tLv,tCost,BMX,PETS,rrCost,potCost,makeItem,iname,enhC,prC,PTM,pst,awC,PMAX,PSTAR};
+window.__T={get st(){return st},get cb(){return cb},ACH,TTL,RLS,WT,chk,mon,update,spawn,dirty,stats,power,cmpW,cmpItem,gi,terList,isU,BF,bLv,bCost,tLv,tCost,BMX,PETS,rrCost,potCost,makeItem,iname,enhC,prC,PTM,pst,awC,PMAX,PSTAR};
 render();tick();setInterval(tick,100);setInterval(save,10000);addEventListener('visibilitychange',save);addEventListener('pagehide',save);
 }
 </script></body></html>
