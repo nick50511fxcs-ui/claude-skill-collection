@@ -27,4 +27,9 @@ console.log('C',await info(C),'방치 창:',await C.$eval('#modal',e=>e.classLis
 for(const k in store)delete store[k];
 const N=await dev('N',null);const M=await dev('M',{lv:60,cleared:30,floor:30,gold:999,last:Date.now()-60000,rec:{k:5000},log:[]});
 console.log('빈 기기 먼저 → 진행 기기 M',await info(M),'클라우드 Lv',JSON.parse(store['data/users/u123/game'].s).lv);
+// 저장 코드 불러온 뒤 바로 새로고침(로컬 저장이 지워진 경우 포함) → 불러온 진행이 남아야 함
+const code=Buffer.from(JSON.stringify({lv:77,cleared:44,floor:44,gold:7777,last:Date.now(),rec:{k:100},log:[]})).toString('base64');
+await M.click('[data-v="settings"]');await M.fill('#imp',code);await M.click('[data-imp]');await M.waitForTimeout(300);
+await M.reload();await M.waitForTimeout(1500);console.log('불러오기 후 새로고침',await info(M));
+await M.evaluate(K=>localStorage.removeItem(K),K);await M.reload();await M.waitForTimeout(1500);console.log('로컬 저장 지운 뒤 새로고침',await info(M));
 console.log('쓰기 횟수',writes,'errors',errs);await b.close()})();

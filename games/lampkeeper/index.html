@@ -1073,8 +1073,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button')||e.targ
   else if(d.pot){const n=+d.pot;if(st.gold>=potCost()*n){st.gold-=potCost()*n;st.pot+=n}}
   else if('bagup' in d){const c=bagCost();if(st.gold>=c){st.gold-=c;st.bag+=5}}
   else if('copy' in d){const s=document.getElementById('exp').value;navigator.clipboard.writeText(s).then(()=>T('cmsg','복사 완료'),()=>{document.getElementById('exp').select();T('cmsg','자동 복사 차단됨 · 선택된 코드를 직접 복사')});return}
-  else if('imp' in d){try{st=clean(JSON.parse(decodeURIComponent(escape(atob(document.getElementById('imp').value.trim())))));st.last=Date.now();cb.m=null;syncS();dirty();addLog('저장 코드 불러옴')}catch(err){T('imsg','코드 읽기 실패 · 전체 복사 여부 확인');return}}
-  else if('reset' in d){if(!resetArm){resetArm=true}else{st=fresh();syncS();cb.m=null;dirty();resetArm=false;view='dungeon';addLog('탑의 1층에서 새로운 이야기 시작')}}
+  else if('imp' in d){try{st=clean(JSON.parse(decodeURIComponent(escape(atob(document.getElementById('imp').value.trim())))));st.last=Date.now();cb.m=null;syncS();dirty();addLog('저장 코드 불러옴');save();cloudPush(true)}catch(err){T('imsg','코드 읽기 실패 · 전체 복사 여부 확인');return}}
+  else if('reset' in d){if(!resetArm){resetArm=true}else{st=fresh();syncS();cb.m=null;dirty();resetArm=false;view='dungeon';addLog('탑의 1층에서 새로운 이야기 시작');save();cloudPush(true)}}
   else if('close' in d){document.getElementById('modal').classList.remove('show');return}
   chk();save();render()});
 if(!st.log.length)addLog('탑의 1층 진입. 전투를 시작해 장비를 모으고 위층으로.');else hot=st.log.length;
@@ -1082,16 +1082,17 @@ if(!st.log.length)addLog('탑의 1층 진입. 전투를 시작해 장비를 모�
 // ===== 클라우드 저장: claude.ai 계정마다 개인 저장(db의 data/users/<계정 id>/game, 본인만 읽고 씀) =====
 // 어느 기기든 같은 계정으로 열면 이어서 진행. 저장 시각(last)이 남아 있어서 자리 비운 시간만큼 방치 보상도 들어옴.
 // 시작할 때: 이 브라우저에 저장이 없거나, 클라우드 쪽이 더 최근이고 누적 처치도 같거나 많으면 클라우드를 불러옴, 아니면 이 브라우저 것을 올림.
-// 두 기기에서 동시에 열면 나중에 연 쪽이 이어 가고 먼저 연 쪽은 멈춤(덮어쓰기 방지). 1분마다 + 창을 숨길 때 업로드.
+// 두 기기에서 동시에 열면 나중에 연 쪽이 이어 가고 먼저 연 쪽은 멈춤(덮어쓰기 방지). 30초마다 + 창을 숨길 때 + 저장 코드 불러오기·초기화 직후 업로드.
 const hadLocal=(()=>{try{return!!localStorage.getItem(KEY)}catch(e){return false}})(),bootLast=st.last,SID=Math.random().toString(36).slice(2);
-let cref=null,cst='wait',cT=0,cBoot=Date.now(),cBusy=false;
+let cref=null,cst='wait',cT=0,cBoot=Date.now(),cBusy=false,cPend=false;
 function cloudMsg(){return cst==='on'?`claude.ai 계정에 자동 저장 중${cT?` · 마지막 업로드 ${new Date(cT).toLocaleTimeString('ko-KR')}`:''}.<br><small>다른 기기에서도 같은 계정으로 이 페이지를 열면 그대로 이어서 진행(자리 비운 시간만큼 방치 보상 포함). 두 기기에서 동시에 열면 나중에 연 쪽만 진행.</small>`
   :cst==='wait'?'클라우드 연결 확인 중':cst==='full'?'<span class="r5">클라우드 저장 공간 부족 · 이 브라우저에만 저장 중</span>'
   :cst==='err'?'<span class="r5">클라우드 연결 실패 · 이 브라우저에만 저장 중</span>':'클라우드 저장 꺼짐 · claude.ai에 로그인한 상태에서 열어야 사용 가능. 지금은 이 브라우저에만 저장.'}
 function cloudPack(){const o={...st};let j=JSON.stringify(o);if(j.length>240000){o.log=[];j=JSON.stringify(o)}return j}
-async function cloudPush(){if(!cref||cPaused||cBusy)return;cBusy=true;const t=Date.now();
+// 저장 코드 불러오기·초기화처럼 꼭 남겨야 하는 변경은 cloudPush(true)로 바로 올림. 올리는 중이면 끝난 뒤 한 번 더 올림
+async function cloudPush(must){if(!cref||cPaused)return;if(cBusy){if(must===true)cPend=true;return}cBusy=true;const t=Date.now();
   try{await cref.set({s:cloudPack(),sid:SID,b:cBoot,t,v:1});cT=t;cst='on'}catch(e){cst=e&&e.code==='quota_exceeded'?'full':e&&e.code==='revoked'?'off':'err'}
-  cBusy=false;if(view==='settings')ev=true}
+  cBusy=false;if(cPend){cPend=false;cloudPush(true)}if(view==='settings')ev=true}
 function cloudAdopt(x){let o;try{o=JSON.parse(x.s)}catch(e){return false}st=clean(o);syncS();cb.m=null;cb.dead=0;dirty();save();addLog('클라우드 저장 불러옴');render(true);return true}
 function cloudPause(){cPaused=true;document.getElementById('mbody').innerHTML=`<h2 style="margin-top:0">다른 기기에서 접속함</h2><p>같은 계정으로 다른 곳에서 게임을 열어서 이 화면은 멈춤(진행 덮어쓰기 방지).</p><button class="btn" data-cresume>여기서 이어 하기</button>`;
   document.getElementById('modal').classList.add('show')}
@@ -1104,7 +1105,7 @@ async function cloudResume(){if(!cref)return;try{const sn=await cref.get(),x=sn.
     if(x&&typeof x.s==='string'){let cl=null;try{cl=JSON.parse(x.s)}catch(e){}if(cl&&(!hadLocal||(+cl.last||0)>bootLast+2000&&(+(cl.rec&&cl.rec.k)||0)>=st.rec.k))cloudAdopt(x)}   // 진행(누적 처치)이 이 브라우저보다 적은 클라우드 저장은 안 불러옴
     cst='on';await cloudPush();
     cref.onSnapshot(s2=>{const y=s2.exists&&s2.data();if(!y||y.sid===SID||cPaused)return;if((+y.b||0)>cBoot)cloudPause()},()=>{cst='err';ev=true});
-    setInterval(cloudPush,60000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')cloudPush()});addEventListener('pagehide',cloudPush);
+    setInterval(cloudPush,30000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')cloudPush()});addEventListener('pagehide',cloudPush);
   }catch(e){clearTimeout(tm);cst='err'}ev=true})();
 // 시험 스크립트(tools/sim-test.js)용 읽기 창구
 window.__T={get st(){return st},stats,power,cmpW,cmpItem,gi,terList,isU,BF,bLv,bCost,tLv,tCost,BMX,PETS,rrCost,potCost,makeItem,iname,enhC,prC,PTM,pst,awC,PMAX,PSTAR};
