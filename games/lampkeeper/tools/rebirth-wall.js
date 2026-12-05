@@ -1,6 +1,7 @@
 // 환생 회차 벽 측정: 1회차를 마친(또는 여러 번 환생한) 캐릭터의 영구 보너스(업적·칭호·펫·숙련·유물·정수 강화)를 심고 환생시킨 뒤,
 // 접속 전투(자동 도전)만으로 시간마다 몇 층인지, 가장 오래 막힌 층과 시간을 출력함. 봇은 4분마다 장착·판매·강화·칭호 장착.
-// 실행: HS=1,2,4,8,16 node games/lampkeeper/tools/rebirth-wall.js <프로필: fresh|v1|v3|v6>
+// 유산: HER=1~3 이면 신화 100Lv +15 장비를 끼우고 유산 단계를 줌(1 무기 · 2 +투구·갑옷 · 3 전부)
+// 실행: HS=1,2,4,8,16 [HER=1] node games/lampkeeper/tools/rebirth-wall.js <프로필: fresh|v1|v3|v6>
 //  fresh = 영구 보너스 없는 1회차(비교 기준) · v1 = 1회차 끝(환생 1회째) · v3 = 환생 3회째 · v6 = 환생 6회째
 const {chromium}=require('playwright');const K='lampkeeper-rpg-v1';
 const URL='file://'+require('path').resolve(__dirname,'../index.html');
@@ -14,7 +15,7 @@ const bot=p=>p.evaluate(()=>{const {st,cmpItem,enhC,TTL}=window.__T;const C=(k,v
  for(const it of [...st.inv])if(it.r<=2)C('sell',it.id);
  const cap=st.gold*.6;let sp=0;for(let n=0;n<500;n++){const k=Object.keys(st.eq).map(k=>[k,enhC(st.eq[k])]).filter(x=>x[1]&&st.stones>=x[1].s&&st.gold>=x[1].g&&sp+x[1].g<=cap).sort((a,b)=>a[1].g-b[1].g)[0];if(!k)break;sp+=k[1].g;C('enh',k[0])}
  const bt=TTL.filter(t=>st.tit.includes(t.id)).sort((a,b)=>b.g-a.g)[0];if(bt&&st.title!==bt.id)st.title=bt.id});
-(async()=>{const name=process.argv[2]||'v1',P=PROF[name];const b=await chromium.launch();
+(async()=>{const name=process.argv[2]||'v1',P=PROF[name]&&{...PROF[name],her:+(process.env.HER||0)};const b=await chromium.launch();
  const c=await b.newContext();const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await c.addInitScript(([K,v])=>localStorage.getItem(K)||localStorage.setItem(K,v),[K,JSON.stringify({autoUp:true,uid:10,last:Date.now(),log:[],fighting:false})]);
  await p.clock.install();await p.goto(URL);await p.clock.runFor(800);
@@ -25,6 +26,7 @@ const bot=p=>p.evaluate(()=>{const {st,cmpItem,enhC,TTL}=window.__T;const C=(k,v
    for(const w of T.WT)s.mas[w[0]]=P.mas[w[0]]||P.masO;
    T.PETS.slice(0,P.pets).forEach(x=>s.pets[x.id]=P.plv);s.pet=T.PETS[P.pets-1].id;
    T.RLS.slice(0,P.rel).forEach(x=>s.rel[x.id]=P.rlv);s.rq=T.RLS.slice(0,5).map(x=>x.id);
+   if(P.her){s.up.her=P.her;for(let i=0;i<60;i++){const it=T.makeItem(100,5,0);if(!s.eq[it.s]){it.en=15;s.eq[it.s]=it}}}
    T.chk({ach:[],tt:[],unl:[]});const bt=T.TTL.filter(t=>s.tit.includes(t.id)).sort((a,b)=>b.g-a.g)[0];if(bt)s.title=bt.id;
    return `업적 ${s.ach.length} · 칭호 ${s.tit.length}`},P);
   await p.evaluate(()=>{const s=window.__T.st;s.fighting=false});
@@ -35,5 +37,5 @@ const bot=p=>p.evaluate(()=>{const {st,cmpItem,enhC,TTL}=window.__T;const C=(k,v
  for(const h of (process.env.HS||'1,2,4,8,16').split(',').map(Number)){while(t<h*60){await p.clock.fastForward(240000);t+=4;await bot(p);
    const cl=await p.evaluate(()=>window.__T.st.cleared);if(cl>last){last=cl;lastT=t}else if(t-lastT>stuck[1])stuck=[cl+1,t-lastT];if(cl>=100)break}
   out.push(h+'h:'+await p.evaluate(()=>window.__T.st.cleared+'층/Lv'+window.__T.st.lv));if(last>=100)break}
- console.log(name,pre,'|',naked);console.log(out.join(' '),`| 가장 오래 막힘: ${stuck[0]}층 ${Math.round(stuck[1]/60*10)/10}시간`,errs.slice(0,2));
+ console.log(name,'유산',P&&P.her,pre,'|',naked);console.log(out.join(' '),`| 가장 오래 막힘: ${stuck[0]}층 ${Math.round(stuck[1]/60*10)/10}시간`,errs.slice(0,2));
  await b.close()})();
