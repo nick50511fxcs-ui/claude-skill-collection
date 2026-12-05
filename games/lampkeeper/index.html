@@ -953,7 +953,7 @@ function dungeonView(){
 function anX(S,f){const bs=isBoss(f),P=power(S,st.eq.weapon,bs?1:0,0,f),a=arOf(f),hp=40*gm(f)*rbAt(f)*(bs?10:1)*(ruleOn(5)?1.5:1)*(a&&a.hp||1),tr=bs?mon(f).tr:ruleOn(0)?['regen']:[],net=P.o-(tr.includes('regen')?hp*.015:0),k=net>0?hp/net:Infinity;return{k,d:P.d,x:Math.min(99,k/P.d),rg:net<=0}}
 function anLine(S,f){if(f>TOPF())return'';const bs=isBoss(f),{k,d,x,rg}=anX(S,f),sec=v=>v>=600?'10분+':v>=60?Math.round(v/60)+'분':Math.max(1,Math.round(v))+'초';
   // 보스 실측(boss-check)과 맞춤: 비율 1 안팎 승률 약 90%, 1.8 약 50%, 2.4 이상 거의 0% (물약·상태이상이 어림에 빠져 있어 비관적으로 나옴)
-  const v=rg?'<b class="dn">재생을 못 넘김</b> · '+(bs?'보스':'몬스터')+'가 초당 최대 HP 1.5% 회복 · 공격력 강화 필요':x<=.7?'<b class="up">여유</b>':x<=1.3?'<b class="up">이길 만함</b>':x<=2?'<b class="dn">아슬아슬</b> · 공격이나 생존 ×'+f2(x/1.3)+' 필요':'<b class="dn">부족</b> · 공격이나 생존 ×'+f2(x/1.3)+' 필요 · 아래층 파밍·강화 추천';
+  const v=rg?'<b class="dn">재생을 못 넘김</b> · '+(bs?'보스':'몬스터')+'가 초당 최대 HP 1.5% 회복 · 공격력 강화 필요':k*1000>FTL[bs?1:0]&&d>k?'<b class="dn">시간 부족</b> · 제한 시간('+FTL[bs?1:0]/60000+'분) 안에 처치 어려움 · 공격력 강화 필요':x<=.7?'<b class="up">여유</b>':x<=1.3?'<b class="up">이길 만함</b>':x<=2?'<b class="dn">아슬아슬</b> · 공격이나 생존 ×'+f2(x/1.3)+' 필요':'<b class="dn">부족</b> · 공격이나 생존 ×'+f2(x/1.3)+' 필요 · 아래층 파밍·강화 추천';
   return`<p class="sub an" style="margin:2px 0 0" title="도전 층 기준 몬스터(${bs?'보스':'일반'}) 상대 어림값. 보호막·부활·정예·기믹 일부는 빠짐">전력 분석 · ${f}층${bs?' 보스':''}: 처치 약 ${sec(k)} · 버팀 약 ${sec(d)} → ${v}</p>`}
 // 성장 추천: 전력 분석이 아슬아슬·부족이면 지금 돈으로 할 수 있는 강화 1단계 중 비율을 가장 많이 낮추는 부위(성공 확률 반영). 장비·돈 바뀔 때만 다시 계산
 let RCK='',RCV='';
