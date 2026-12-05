@@ -1061,7 +1061,7 @@ function bagView(){const cnt=k=>st.inv.filter(i=>i.s===k).length,V=new Map(st.in
   return`<div class="head"><h1>가방</h1><span>${st.inv.length} / ${st.bag}칸</span></div>
   <div class="tabs" role="group" aria-label="부위">${tab('all','전체',st.inv.length)}${SL.map(s=>tab(s[0],s[1],cnt(s[0]))).join('')}</div>
   <p class="sub">장비를 바꿔 꼈을 때의 <b>공격</b>(초당 피해)과 <b>생존</b>(버티는 시간)을 추가 옵션까지 넣어 계산·비교. 지금 층 몬스터 기준, 부위마다 좋은 장비가 위로 정렬.</p>
-  ${ups('all')?`<p><button class="btn s" data-besteq>더 좋은 장비 모두 장착 · ${ups('all')}개</button> <small class="sub">부위마다 종합 점수가 가장 높은 것으로</small></p>`:''}${bulkUI()}${synUI()}
+  ${ups('all')?`<p><button class="btn s" data-besteq>더 좋은 장비 모두 장착 · ${new Set(st.inv.filter(i=>V.get(i.id).t>=.01).map(i=>i.s)).size}부위</button> <small class="sub">부위마다 종합 점수가 가장 높은 것으로</small></p>`:''}${bulkUI()}${synUI()}
   ${st.inv.length?groups:'<p class="sub">가방 비어 있음. 던전에서 몬스터를 잡으면 장비 획득.</p>'}`}
 // 강화 1번. 결과: true 성공, false 실패, null 못 함(재료 부족·최대). quiet면 실패 기록을 남기지 않음(연속 강화)
 function enhOnce(k,quiet){const it=st.eq[k],c=it&&enhC(it);if(!c||st.stones<c.s||st.gold<c.g)return null;st.stones-=c.s;st.gold-=c.g;
