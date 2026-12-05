@@ -822,8 +822,8 @@ function gainXp(x,sum){st.xp+=x;while(st.xp>=need(st.lv)){st.xp-=need(st.lv);st.
 const has=t=>cb.m&&cb.m.tr.includes(t);
 const bfv=k=>cb.bf[k]?cb.bf[k].v:0,atkN=S=>S.atk*(1+bfv('atk')/100),skCd=(sk,S)=>sk.cd/(1+S.spd/100)*(1-(S.skcd||0)/100)*(oOn(9)?1.5:1);
 function spawn(){if(isBoss(st.floor)&&st.floor<=st.cleared){   // 이미 쓰러뜨린 보스는 다시 나오지 않음(보스 층 파밍 불가)
-    const f=st.floor;st.floor=st.autoUp&&f<Math.min(st.cleared+1,TOPF())?f+1:f-1;addLog(`${f}층 보스는 이미 쓰러뜨림 · 재도전 불가 → ${st.floor}층으로 이동`)}
-  cb.potUsed=0;cb.m=mon(st.floor);cb.mhp=cb.m.hp;cb.sh=has('shield')?Math.round(cb.m.hp*.3):0;cb.rev=0;cb.pt=0;cb.mt=0;cb.ft=0;cb.an=0;cb.mi=cb.m.int;cb.hit='';cb.got='';cb.ps={};cb.ms={};ev=true}
+    const f=st.floor;st.floor=!cb.down&&st.autoUp&&f<Math.min(st.cleared+1,TOPF())?f+1:Math.max(1,f-1);addLog(`${f}층 보스는 이미 쓰러뜨림 · 재도전 불가 → ${st.floor}층으로 이동`)}
+  cb.down=0;cb.potUsed=0;cb.m=mon(st.floor);cb.mhp=cb.m.hp;cb.sh=has('shield')?Math.round(cb.m.hp*.3):0;cb.rev=0;cb.pt=0;cb.mt=0;cb.ft=0;cb.an=0;cb.mi=cb.m.int;cb.hit='';cb.got='';cb.ps={};cb.ms={};ev=true}
 const dmg=(a,d)=>a*a/(a+d)*(.9+Math.random()*.2);
 function applyS(o,k,v){if(k==='poison'){o.poison={s:Math.min(5,(o.poison?o.poison.s:0)+1),dps:v,t:4000}}else if(k==='bleed'||k==='burn')o[k]={dps:v,t:3000};else if(k==='stun')o.stun={t:v};else o.freeze={t:3000}}
 function tickS(o,dt){let d=0;for(const k in o){const e=o[k];if(e.dps)d+=e.dps*(e.s||1)*Math.min(dt,e.t)/1000;e.t-=dt;if(e.t<=0)delete o[k]}return d}
@@ -881,7 +881,7 @@ function kill(S,sum){const m=cb.m,f=st.floor,R0=st.rec;cb.m=null;cb.wait=700;st.
   chk(sum);ev=true}
 // to=시간 초과(서로 못 쓰러뜨리는 교착: 재생·흡혈 보스 등) → 쓰러짐과 같은 처리(아래층으로), 쓰러짐 기록은 안 셈
 const FTL=[120000,300000];
-function die(sum,to){if(to)st.rec.to=(st.rec.to||0)+1;else st.rec.d++;chk(sum);const km=cb.m;cb.m=null;cb.pd=false;st.hp=0;cb.dead=5000;cb.ps={};cb.sk=0;cb.bf={};const f=st.floor;if(st.floor>1&&!sum)st.floor--;
+function die(sum,to){if(to)st.rec.to=(st.rec.to||0)+1;else st.rec.d++;chk(sum);const km=cb.m;cb.m=null;cb.pd=false;cb.down=1;st.hp=0;cb.dead=5000;cb.ps={};cb.sk=0;cb.bf={};const f=st.floor;if(st.floor>1&&!sum)st.floor--;
   // 방치 중 자주 쓰러지면(처치 30마리당 1번 넘게) 한 층 내려가서 사냥 — 위로는 올라가지 않음. 10마리당 1번일 땐 12시간에 1,000번 넘게 쓰러지는 경우가 남아서 강화
   if(sum&&++sum.fd>=3&&sum.fk<sum.fd*30&&st.floor>1){if(!sum.dn)sum.dn=st.floor;st.floor--;sum.fd=sum.fk=0}
   if(sum)sum.d++;else{const x=f===st.cleared+1?anX(stats(),f).x:0;addLog(`<span class="r5">${f}층에서 ${to?`${FTL[km&&km.b?1:0]/60000}분 안에 못 쓰러뜨림`:'쓰러짐'}${km?' · '+km.n:''}.</span> 5초 뒤 ${st.floor}층에서 재전투.${x>1.3?` <small>· 전력 분석: 공격이나 생존 ×${f2(x/1.3)} 필요</small>`:''}`)}ev=true}
@@ -1208,7 +1208,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button')||e.targ
   if('rebirth' in d){if(!rbArm){rbArm=true}else{rbArm=false;rebirth();view='dungeon'}save();render();return}
   if(d.v){view=d.v;resetArm=false;rbArm=false;bulkArm="";render();window.scrollTo(0,0);return}
   if('fight' in d){st.fighting=!st.fighting;if(!st.fighting){cb.m=null;addLog('전투 중지')}else{cb.wait=400;addLog(`${st.floor}층 사냥 시작`)}}
-  else if(d.floor){st.floor=Math.max(1,Math.min(+d.floor,st.cleared+1,TOPF()));cb.m=null;cb.wait=400}
+  else if(d.floor){const o=st.floor;st.floor=Math.max(1,Math.min(+d.floor,st.cleared+1,TOPF()));cb.m=null;cb.wait=400;cb.down=st.floor<o?1:0}
   else if(d.eq){const it=take(d.eq);if(it){const old=st.eq[it.s];st.eq[it.s]=it;if(old)st.inv.push(old);dirty();addLog(`장착: ${ih(it)}`,0)}}
   else if(d.uneq){if(st.inv.length>=st.bag){addLog('<span class="r5">가방 가득 참 · 해제 불가</span>')}else{st.inv.push(st.eq[d.uneq]);delete st.eq[d.uneq];dirty()}}
   else if('syn' in d)synth();
