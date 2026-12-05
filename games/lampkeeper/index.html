@@ -315,11 +315,11 @@ const jo=(w,a,b)=>{const c=(w||'').charCodeAt((w||'').length-1)-0xAC00;return c>
 // 1억 이상은 억·조·경… 단위로 줄여 표시(심연 후반 숫자가 모바일 화면을 넘던 문제)
 const KU=[[1e44,'재'],[1e40,'정'],[1e36,'간'],[1e32,'구'],[1e28,'양'],[1e24,'자'],[1e20,'해'],[1e16,'경'],[1e12,'조'],[1e8,'억']],
   fmt=n=>{n=Math.floor(n);const a=Math.abs(n);if(a<1e8||!isFinite(a))return n.toLocaleString('ko-KR');const [u,k]=KU.find(x=>a>=x[0])||KU[0],v=n/u;return(Math.abs(v)>=1000?Math.floor(v).toLocaleString('ko-KR'):Math.abs(v)>=100?v.toFixed(1).replace(/\.0$/,''):v.toFixed(2).replace(/\.?0+$/,''))+k},f1=n=>(+n).toFixed(1).replace(/\.0$/,''),f2=n=>(+n).toFixed(2).replace(/\.?0+$/,'');
-const fresh=()=>({lv:1,xp:0,hp:100,gold:0,stones:0,pot:5,potAt:40,potBuy:20,autoEq:true,uid:1,inv:[],bag:30,eq:{},floor:1,cleared:0,fp:0,fighting:false,autoUp:true,auto:-1,autoMode:'sell',color:false,rec:RECF(),abs:0,oath:[],oathSel:[],cst:{},cinf:0,pstar:{},tix:{h10:0,h24:0},mail:[],shard:[0,0,0,0,0,0,0],ach:[],tit:[],title:'',rb:0,rbF:0,rbAt:0,clAt:0,ess:0,up:{},coin:0,pets:{},pet:'',mas:{},base:{},labT:0,ter:{},terT:0,terAcc:{g:0,s:0,c:0},rel:{},rq:[],bm:null,unl:[],kills:0,retry:0,last:Date.now(),log:[]});
+const fresh=()=>({lv:1,xp:0,hp:100,gold:0,stones:0,pot:5,potAt:40,potBuy:20,autoEq:true,uid:1,inv:[],bag:30,eq:{},floor:1,cleared:0,fp:0,fighting:false,autoUp:true,auto:-1,autoMode:'sell',color:false,rec:RECF(),abs:0,oath:[],oathSel:[],cst:{},cinf:0,pstar:{},tix:{h10:0,h24:0},mail:[],shard:[0,0,0,0,0,0,0],ach:[],tit:[],title:'',rb:0,rbF:0,rbAt:0,clAt:0,newsV:0,ess:0,up:{},coin:0,pets:{},pet:'',mas:{},base:{},labT:0,ter:{},terT:0,terAcc:{g:0,s:0,c:0},rel:{},rq:[],bm:null,unl:[],kills:0,retry:0,last:Date.now(),log:[]});
 const okItem=i=>i&&SLM[i.s]&&(i.s!=='weapon'||WTM[i.w]&&(i.r<5?!i.u:MYM[i.u]&&MYM[i.u][1]===i.w))&&R[i.r]&&Number.isInteger(i.r)&&i.il>=1&&i.il<=AMAX&&i.en>=0&&i.en<=EMAX&&isFinite(i.mv)&&Array.isArray(i.af)&&i.af.every(a=>AFM[a[0]]&&isFinite(a[1]));
 function mig(i){if(i&&typeof i==='object'&&i.s==='weapon'){if(!WTM[i.w])i.w=pick(WT)[0];if(i.r>=5){if(!(MYM[i.u]&&MYM[i.u][1]===i.w))i.u=pick(MY.filter(x=>x[1]===i.w))[0]}else delete i.u}return i}
 function clean(s){const f=fresh();if(!s||typeof s!=='object')return f;
-  for(const k of['lv','xp','hp','gold','stones','pot','potAt','uid','bag','floor','cleared','fp','retry','kills','auto','last'])if(isFinite(+s[k]))f[k]=+s[k];
+  for(const k of['lv','xp','hp','gold','stones','pot','potAt','uid','bag','floor','cleared','fp','retry','kills','auto','last','newsV'])if(isFinite(+s[k]))f[k]=+s[k];
   f.lv=Math.max(1,Math.floor(f.lv));f.cleared=Math.min(AMAX,Math.max(0,Math.floor(f.cleared)));f.floor=Math.min(f.cleared+1,AMAX,Math.max(1,Math.floor(f.floor)));
   f.bag=Math.max(30,Math.floor(f.bag));f.auto=Math.min(3,Math.max(-1,Math.floor(f.auto)));
   f.inv=(Array.isArray(s.inv)?s.inv:[]).map(mig).filter(okItem);for(const k in s.eq||{})if(SLM[k]&&okItem(mig(s.eq[k]))&&s.eq[k].s===k)f.eq[k]=s.eq[k];
@@ -1327,7 +1327,10 @@ async function mailStart(db,U){mailDb=db;try{mailOwner=!!(U&&await U.isOwner())}
 window.__T={get st(){return st},get cb(){return cb},bmRefresh,offline,ACH,TTL,RLS,WT,chk,mon,update,spawn,dirty,stats,power,cmpW,cmpItem,gi,terList,isU,BF,bLv,bCost,tLv,tCost,BMX,PETS,rrCost,potCost,makeItem,iname,enhC,prC,PTM,pst,awC,PMAX,PSTAR};
 // 새 게임: 맨손이면 1층에서 몇 번씩 쓰러져서 노말 롱소드 하나를 쥐여 줌(환생 직후 무기가 없을 때도 rebirth()에서 같은 함수)
 function starter(){let w=null;for(let i=0;i<200&&!w;i++){const it=makeItem(1,0,0);if(it.s==='weapon'&&it.r===0)w=it}if(w){w.w='sword';st.eq.weapon=w;dirty();st.hp=stats().hp;addLog(`시작 장비: ${ih(w)}`)}}
-if(!st.rb&&!st.rec.k&&!st.eq.weapon&&!st.inv.length&&st.lv===1){starter()}
+// 업데이트 소식: 예전 저장에 한 번만 기록으로 알림(새 게임은 건너뜀)
+const NEWSV=20261205;
+if(!st.rb&&!st.rec.k&&!st.eq.weapon&&!st.inv.length&&st.lv===1){starter();st.newsV=NEWSV}
+if(st.newsV<NEWSV){st.newsV=NEWSV;addLog(`<b class="r4">업데이트</b> · 설정 「자동 장착」 · 가방 <b>합성</b>·장비 <b>잠금</b>·「더 좋은 장비 모두 장착」 · 물약 <b>자동 구매</b> · 강화 「성공할 때까지」 · 전력 분석·<b>추천 강화</b> · 상점 <b>강화석</b> · 칭호 비교 · 보스 다음 층에서 못 내려가던 버그와 전투 교착 수정`,4)}
 render();tick();setInterval(tick,100);setInterval(save,10000);addEventListener('visibilitychange',save);addEventListener('pagehide',save);
 }
 </script></body></html>

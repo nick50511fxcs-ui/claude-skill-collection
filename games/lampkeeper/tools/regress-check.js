@@ -5,6 +5,7 @@
 // 4 서로 못 쓰러뜨리는 교착: 제한 시간(FTL) 넘기면 쓰러짐처럼 처리
 // 5 빠른 사냥 중 버튼 클릭 손실(ptr): 150ms 누름 20번 중 대부분 성공
 // 6 큰 숫자 단위(fmt)
+// 7 새 게임 첫 실행 오류(저장 없이 열기)
 const {chromium}=require('playwright');const path=require('path');const URL='file://'+path.join(__dirname,'..','index.html'),K='lampkeeper-rpg-v1';
 (async()=>{const b=await chromium.launch(),out=[],errs=[];let bad=0;const ok=(c,m)=>{out.push((c?'통과 ':'실패 ')+m);if(!c)bad++};
  const page=async(save,clock=true)=>{const c=await b.newContext();await c.addInitScript(([K,v])=>localStorage.getItem(K)||localStorage.setItem(K,v),[K,JSON.stringify({last:Date.now(),log:[],...save})]);const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));if(clock)await p.clock.install();await p.goto(URL);if(clock)await p.clock.runFor(500);else await p.waitForTimeout(400);return p};
@@ -34,4 +35,7 @@ const {chromium}=require('playwright');const path=require('path');const URL='fil
  // 6
  {const p=await page({lv:400,floor:350,cleared:350,rb:15,gold:3.2e15,rec:{top:350,rb:15}},false);const t=await p.evaluate(()=>document.querySelector('.top').innerText);
   ok(/3,200조/.test(t),`은화 3.2e15 → ${(t.match(/은화\s*([^\s]+)/)||[])[1]}`);await p.context().close()}
+ // 7 새 게임(저장 없음): 오류 없이 열리고 시작 무기, 업데이트 소식은 안 뜸
+ {const c=await b.newContext();const p=await c.newPage();const e0=errs.length;p.on('pageerror',e=>errs.push('새 게임: '+e.message));await p.goto(URL);await p.waitForTimeout(500);
+  const r=await p.evaluate(()=>({w:!!window.__T.st.eq.weapon,n:window.__T.st.log.filter(l=>/업데이트/.test(l[0])).length}));ok(errs.length===e0&&r.w&&!r.n,`새 게임 → 오류 ${errs.length-e0} · 시작 무기 ${r.w} · 업데이트 소식 ${r.n}`);await c.close()}
  console.log(out.join('\n'));console.log(bad?`실패 ${bad}개`:'모두 통과','errors',errs.slice(0,3));await b.close();process.exit(bad?1:0)})();
