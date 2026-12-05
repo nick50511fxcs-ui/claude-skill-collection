@@ -887,6 +887,7 @@ function kill(S,sum){const m=cb.m,f=st.floor,R0=st.rec;cb.m=null;cb.wait=700;st.
   if(m.b&&Math.random()<.3)addItem(makeItem(f,1,S.mf),sum);
   if(sum){}else if(f===st.cleared+1&&f<=TOPF()){st.fp++;if(st.fp>=(isBoss(f)?1:NEED)){const un=Object.values(st.eq).filter(it=>it.il===f+1&&st.rb>0);const wl=st.clAt?(Date.now()-st.clAt)/3600000:0;st.cleared=f;st.clAt=Date.now();if(wl>=.5){R0.wl=Math.max(R0.wl||0,Math.floor(wl*10)/10);addLog(`<b class="r5">${hm(wl)} 만에 ${f}층 돌파!</b> 벽을 넘음`,4)}st.fp=0;dirty();if(un.length){R0.us+=un.length;addLog(`<b class="r5">봉인 해제</b> · ${un.map(iname).join(', ')} 본래 힘 회복`,4)}R0.top=Math.max(R0.top,f);if(f>MAXF)R0.ab=Math.max(R0.ab,f);if(f===MAXF){R0.o100=Math.max(R0.o100,st.oath.length);if(st.rb)R0.mm=Math.max(R0.mm||0,Math.floor(st.rbF||0));if(st.rb&&st.rbAt){const h=+((Date.now()-st.rbAt)/3600000).toFixed(2);st.lastRun=h;const nb=!R0.bt||h<R0.bt;if(nb)R0.bt=h;addLog(`<b class="r5">이번 회차 기록</b> · 환생부터 100층까지 ${hm(h)}${nb?' · <b>최고 기록</b>':` · 최고 ${hm(R0.bt)}`}`,5)}}
     sum?sum.cl=f:addLog(f===MAXF?'<b class="r6">100층 정복! 빛을 삼킨 자 처치.</b>'+(abyssOn()?' <b>심연으로 계속.</b>':''):`<b>${f}층 돌파!</b>${isBoss(f+1)?' 다음 층: 보스 층':''}`,f===MAXF?6:0);
+    if(m.b&&!sum&&f<TOPF())setTimeout(()=>toast('boss',`${f}층 보스 격파`,`${m.n.replace('정예 ','')} · 다음 지역 「${zoneOf(f+1)[0]}」`),0);
     if(st.autoUp&&f<TOPF())st.floor=f+1}}
   else if(st.autoUp&&f<Math.min(st.cleared+1,TOPF())&&++st.retry>=NEED){st.retry=0;st.floor=Math.min(st.cleared+1,TOPF());sum?0:addLog(`힘을 모음. ${st.floor}층 재도전.`)}
   chk(sum);ev=true}
