@@ -1158,13 +1158,13 @@ let rbArm=false,bulkSel=1,bulkArm='';
 // 장비 합성: 같은 등급(노말~유니크) 3개 + 은화 → 한 등급 위(전설까지) 무작위 장비 1개, 장비 Lv은 셋 중 가장 높은 것. 5% 대성공이면 두 등급 위(전설까지).
 // 잠근 장비는 안 씀. 셋은 비교 점수가 가장 낮은 것부터 자동으로 고름. 결과 등급은 정확히 지정(makeItem을 다시 굴려 맞춤)
 let synSel=0;
-const SYNMAX=3,synList=r=>st.inv.filter(i=>i.r===r&&!i.lk).map(i=>[i,cmpItem(i).t]).sort((a,b)=>a[1]-b[1]).slice(0,3).map(x=>x[0]),synCost=L=>{const t=L.reduce((a,b)=>b.il>a.il?b:a);return Math.round(((prC(t)||{g:0}).g)*.25)};   // 등급 올리기 은화의 25% (재료 3개·결과 무작위라 싸게, 그래도 등급 올리기를 무의미하게 만들지 않게)
+const SYNMAX=2,SYNTOP=3,synList=r=>st.inv.filter(i=>i.r===r&&!i.lk).map(i=>[i,cmpItem(i).t]).sort((a,b)=>a[1]-b[1]).slice(0,3).map(x=>x[0]),synCost=L=>{const t=L.reduce((a,b)=>b.il<a.il?b:a);return Math.round(((prC(t)||{g:0}).g)*.5)};   // 등급 올리기 은화의 50%. 처음엔 25%·유니크→전설·재료 중 가장 높은 Lv이었는데 합성만 써도 벽이 거의 사라져서(측정) 줄임
 function synth(){const L=synList(synSel);if(L.length<3)return;const c=synCost(L);if(st.gold<c)return;st.gold-=c;for(const it of L)take(it.id);
-  const big=Math.random()<.05,tr=Math.min(4,synSel+(big?2:1)),il=Math.max(...L.map(i=>i.il));let it=null;for(let n=0;n<60&&!(it&&it.r===tr);n++)it=makeItem(il,tr,0);if(it.r!==tr){it.r=tr}
+  const big=Math.random()<.05,tr=Math.min(SYNTOP,synSel+(big?2:1)),il=Math.min(...L.map(i=>i.il));let it=null;for(let n=0;n<60&&!(it&&it.r===tr);n++)it=makeItem(il,tr,0);if(it.r!==tr){it.r=tr}
   st.rec.syn=(st.rec.syn||0)+1;st.inv.push(it);addLog(`${big?'<b class="r4">합성 대성공!</b> ':'합성: '}${L.length}개 → ${ih(it)} <small>· 은화 −${fmt(c)}</small>`,big?4:it.r)}
-function synUI(){const L=synList(synSel),c=L.length>=3?synCost(L):0,tr=Math.min(4,synSel+1);
-  return`<div class="ctl"><label>합성 <select data-synsel>${R.slice(0,SYNMAX+1).map(([n],i)=>`<option value="${i}" ${i===synSel?'selected':''}>${n} 3개 → ${R[Math.min(4,i+1)][0]}</option>`).join('')}</select></label>
-   <button class="btn s" data-syn ${L.length>=3&&st.gold>=c?'':'disabled'} title="가장 덜 좋은 3개를 씀 · 잠근 장비 제외 · 5% 확률로 두 등급 위(전설까지)">${L.length>=3?`합성 · 은화 ${kn(c)}`:`${R[synSel][0]} ${L.length}/3개`}</button>
+function synUI(){const L=synList(synSel),c=L.length>=3?synCost(L):0,tr=Math.min(SYNTOP,synSel+1);
+  return`<div class="ctl"><label>합성 <select data-synsel>${R.slice(0,SYNMAX+1).map(([n],i)=>`<option value="${i}" ${i===synSel?'selected':''}>${n} 3개 → ${R[Math.min(SYNTOP,i+1)][0]}</option>`).join('')}</select></label>
+   <button class="btn s" data-syn ${L.length>=3&&st.gold>=c?'':'disabled'} title="가장 덜 좋은 3개를 씀 · 잠근 장비 제외 · 5% 확률로 두 등급 위(유니크까지) · 결과 Lv은 재료 중 가장 낮은 것">${L.length>=3?`합성 · 은화 ${kn(c)}`:`${R[synSel][0]} ${L.length}/3개`}</button>
    <small class="sub">결과: <span class="${R[tr][1]}">${R[tr][0]}</span> 무작위 부위 · 5% 대성공</small></div>`}
 function bulkUI(){const L=st.inv.filter(i=>i.r<=bulkSel&&!i.lk),g=L.reduce((a,i)=>a+price(i),0),d=L.reduce((a,i)=>a+dust(i),0),ask=k=>bulkArm===k+bulkSel;
   return`<div class="ctl"><label>등급 <select data-bulksel>${R.slice(0,5).map(([n],i)=>`<option value="${i}" ${i===bulkSel?'selected':''}>${i?n+' 이하':n+'만'}</option>`).join('')}</select></label>

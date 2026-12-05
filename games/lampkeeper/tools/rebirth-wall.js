@@ -13,12 +13,14 @@ const PROF={
 };
 const bot=p=>p.evaluate(smart=>{const {st,cmpItem,enhC,TTL}=window.__T;const C=(k,v='')=>{const b=document.createElement('button');b.dataset[k]=v;document.body.appendChild(b);b.click();b.remove()};
  for(let n=0;n<20;n++){let best=null,bt=.01;for(const it of st.inv){const t=cmpItem(it).t;if(t>=bt){bt=t;best=it}}if(!best)break;C('eq',best.id)}
+ if(smart){// SMART: 같은 등급 3개면 합성(판매 전에)
+  for(let r=0;r<=3;r++){const S=document.createElement('select');S.dataset.synsel='';const o=document.createElement('option');o.value=r;S.appendChild(o);document.body.appendChild(S);S.value=r;S.dispatchEvent(new Event('change',{bubbles:true}));S.remove();for(let n=0;n<20;n++){const c=st.inv.length;C('syn');if(st.inv.length>=c)break}}
+  for(let n=0;n<20;n++){let best=null,bt=.01;for(const it of st.inv){const t=cmpItem(it).t;if(t>=bt){bt=t;best=it}}if(!best)break;C('eq',best.id)}}
  for(const it of [...st.inv])if(it.r<=2)C('sell',it.id);
+ if(smart===1){// SMART=1: 은화 30%로 상점 강화석 구매
+  const g0=st.gold;for(const n of [1000,100,10]){const B=document.createElement('button');B.dataset.stnbuy=n;document.body.appendChild(B);for(let k=0;k<200&&g0-st.gold<g0*.3;k++){const g=st.gold;B.click();if(st.gold>=g||g0-st.gold>g0*.3)break}B.remove()}}
  const cap=st.gold*.6;let sp=0;for(let n=0;n<500;n++){const k=Object.keys(st.eq).map(k=>[k,enhC(st.eq[k])]).filter(x=>x[1]&&st.stones>=x[1].s&&st.gold>=x[1].g&&sp+x[1].g<=cap).sort((a,b)=>a[1].g-b[1].g)[0];if(!k)break;sp+=k[1].g;C('enh',k[0])}
- const bt=TTL.filter(t=>st.tit.includes(t.id)).sort((a,b)=>b.g-a.g)[0];if(bt&&st.title!==bt.id)st.title=bt.id;
- if(smart){// SMART=1: 은화 30%로 상점 강화석 구매, 같은 등급 3개면 합성(노말~유니크)
-  const g0=st.gold;if(smart===1)for(const n of [1000,100,10]){const B=document.createElement('button');B.dataset.stnbuy=n;document.body.appendChild(B);for(let k=0;k<200&&g0-st.gold<g0*.3;k++){const g=st.gold;B.click();if(st.gold>=g||g0-st.gold>g0*.3)break}B.remove()}
-  for(let r=0;r<=3;r++){const S=document.createElement('select');S.dataset.synsel='';const o=document.createElement('option');o.value=r;S.appendChild(o);document.body.appendChild(S);S.value=r;S.dispatchEvent(new Event('change',{bubbles:true}));S.remove();for(let n=0;n<20;n++){const c=st.inv.length;C('syn');if(st.inv.length>=c)break}}}},+process.env.SMART||0);
+ const bt=TTL.filter(t=>st.tit.includes(t.id)).sort((a,b)=>b.g-a.g)[0];if(bt&&st.title!==bt.id)st.title=bt.id},+process.env.SMART||0);
 (async()=>{const name=process.argv[2]||'v1',P=PROF[name]&&{...PROF[name],her:+(process.env.HER||0)};const b=await chromium.launch();
  const c=await b.newContext();const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await c.addInitScript(([K,v])=>localStorage.getItem(K)||localStorage.setItem(K,v),[K,JSON.stringify({autoUp:true,uid:10,last:Date.now(),log:[],fighting:false})]);
