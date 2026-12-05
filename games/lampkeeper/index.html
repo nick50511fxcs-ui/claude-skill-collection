@@ -921,7 +921,9 @@ function offline(dt,tk){const bf=isBoss(st.floor)?st.floor:0;if(bf){st.floor=bf-
   const best=sum.items.concat(sum.myth).sort((a,b)=>b.r-a.r)[0];if(best&&best.r>=5)fx(best)}
 function tick(){if(cPaused)return;const now=Date.now();let dt=Math.max(0,now-st.last);st.last=now;baseTick(now);if(st.bm&&now>=st.bm.t&&isU('bm')){bmRefresh();if(view==='shop')ev=true}
   if(dt>OFF&&st.fighting){offline(dt);save()}else while(dt>0){const s=Math.min(dt,250);update(s*ONS);dt-=s}   // 접속 중에는 전투 시간이 ONS배로 흐름
-  if(ev){ev=false;render(false)}else upd()}
+  if(ev&&!ptr){ev=false;render(false)}else upd()}
+// 누르는 동안엔 다시 그리지 않음(누름과 뗌 사이에 버튼이 바뀌면 click이 부모로 가서 사라짐 — 빠른 사냥 중 버튼 절반이 안 눌리던 문제)
+let ptr=0;addEventListener('pointerdown',()=>ptr=1,true);for(const k of['pointerup','pointercancel'])addEventListener(k,()=>setTimeout(()=>ptr=0,0),true);
 const W=(id,p)=>{const e=document.getElementById(id);if(e)e.style.width=Math.max(0,Math.min(100,p))+'%'},T=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t};
 let lastFx=0;
 function upd(){const S=stats();W('php',st.hp/S.hp*100);W('php2',st.hp/S.hp*100);T('phpt',`${fmt(Math.max(0,st.hp))} / ${fmt(S.hp)}`);T('phpt2',`HP ${fmt(Math.max(0,st.hp))}/${fmt(S.hp)}`);
@@ -1172,10 +1174,16 @@ function rebirthView(){const can=st.cleared>=MAXF,n=Math.min(st.rb,RU.length);
   ${CST.map(([k,n,b,v,s7,s10])=>{const l=cLv(k),c=cCost(k);return`<div class="row"><span class="rowic">${ica('myth')}</span><span class="nm"><b>${n}</b> <small>별 ${l} / 10 · ${'★'.repeat(l)}${'☆'.repeat(10-l)}</small><br><small>${BN(b)} +${v}% / 별 · 지금 +${v*l}% · <span class="${l>=7?'r5':''}">7번째: ${BN(s7[0])} +${s7[1]}%</span> · <span class="${l>=10?'r6':''}">10번째: ${BN(s10[0])} +${s10[1]}%</span></small></span>
    <button class="btn s" data-cst="${k}" ${!c||st.ess<c.e||st.abs<c.a?'disabled':''}>${!c?'완성':`별 밝히기 · 정수 ${c.e}${c.a?` + 심연석 ${c.a}`:''}`}</button></div>`}).join('')}
   ${cstN()>=70?`<div class="row"><span class="rowic">${ica('myth')}</span><span class="nm"><b>무한의 별</b> <small>${st.cinf}개</small><br><small>별마다 공격력·HP +0.5% (끝 없음) · 지금 +${f1(.5*st.cinf)}%</small></span><button class="btn s" data-cinf ${st.ess<cInfCost()?'disabled':''}>밝히기 · 정수 ${cInfCost()}</button></div>`:''}`}`}
+// 바뀐 부분만 바꿔 끼움: 통째로 innerHTML을 바꾸면 누르는 도중 버튼이 새 요소로 바뀌어 클릭이 사라짐(빠른 사냥 중 버튼 반쯤 안 눌림)
+function patch(el,html){const t=document.createElement('div');t.innerHTML=html;pN(el,t)}
+function pN(a,b){const A=a.childNodes,B=[...b.childNodes];while(A.length>B.length)a.lastChild.remove();for(let i=A.length;i<B.length;i++)a.appendChild(B[i]);
+  for(let i=Math.min(A.length,B.length)-1;i>=0;i--){if(B[i].parentNode!==b)continue;const x=A[i],y=B[i];if(x.isEqualNode(y))continue;
+    if(x.nodeType===1&&y.nodeType===1&&x.tagName===y.tagName){const ya=y.attributes;for(const at of [...x.attributes])if(!y.hasAttribute(at.name))x.removeAttribute(at.name);for(const at of ya)if(x.getAttribute(at.name)!==at.value)x.setAttribute(at.name,at.value);pN(x,y)}
+    else a.replaceChild(y,x)}}
 const VIEWS={mail:mailView,mast:masView,relic:relicView,base:baseView,pet:petView,ach:achView,title:titleView,rebirth:rebirthView,dungeon:dungeonView,char:charView,bag:bagView,shop:shopView,codex:codexView,settings:settingsView};
 function render(full=true){document.body.classList.toggle('color',st.color);renderNav();const m=document.getElementById('main');
   if(full||!m.querySelector('.top')){m.innerHTML=topBar()+VIEWS[view]();if(view==='settings')document.getElementById('exp').value=btoa(unescape(encodeURIComponent(JSON.stringify(st))))}
-  else{m.querySelector('.top').outerHTML=topBar();const dp=document.getElementById('dpart');if(dp)dp.innerHTML=dPart()}
+  else{m.querySelector('.top').outerHTML=topBar();const dp=document.getElementById('dpart');if(dp)patch(dp,dPart())}
   if(hot){const n=hot;hot=0;document.getElementById('logf').textContent=st.logF?'처치 보기':'처치 숨김';document.getElementById('log').innerHTML=st.log.map(([h,r],i)=>st.logF&&r<0?'':`<li class="${i<n&&r>=4?'hot':''}">${h}</li>`).join('')}upd()}
 const take=id=>{const i=st.inv.findIndex(x=>x.id===+id);return i<0?null:st.inv.splice(i,1)[0]};
 document.addEventListener('change',e=>{const d=e.target.dataset,v=e.target.value;
