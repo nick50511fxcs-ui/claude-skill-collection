@@ -1,6 +1,6 @@
 // 색 이름 → [화면 이름, 색값, 작은 크기에서 쓰는 짧은 이름]
 const COLORS = {
-  white: ["화이트", "#FAFAF7"], sky: ["스카이블루", "#A9C8E6", "스카이"], navy: ["네이비", "#1F2F54"], lgrey: ["연그레이", "#C6C9CD"], grey: ["그레이", "#8B9097"],
+  white: ["화이트", "#FAFAF7"], sky: ["스카이블루", "#A9C8E6", "스카이"], navy: ["네이비", "#1F2F54"], lgrey: ["연그레이", "#C6C9CD", "연회색"], grey: ["그레이", "#8B9097"],
   charcoal: ["차콜", "#43474E"], black: ["블랙", "#17181A"], beige: ["베이지", "#D9C3A0"], ivory: ["아이보리", "#F1E8D3", "크림"], pink: ["핑크", "#EFC3C6"],
   burgundy: ["버건디", "#6E1F30"], olive: ["올리브", "#666B3C"], khaki: ["카키", "#9C8F68"], brown: ["브라운", "#7B4E2E"], dbrown: ["다크브라운", "#472B1C", "밤색"],
   camel: ["카멜", "#BE8A4F"], green: ["그린", "#27513D"], indigo: ["인디고", "#2F4A78"], light: ["연청", "#8FB0D0"], silver: ["실버", "#BFC4CA"],
@@ -93,30 +93,32 @@ const MOODS = {
     orange: "ivory 터틀넥, green, brown 로퍼, green", plum: "pink 케이블 니트, lavender, burgundy 로퍼, lavender",
   },
 };
-// 색 고르기 화면 2쪽: 기본 색과 포인트 색
-const PAGES = {
-  top: [["white", "sky", "navy", "grey", "charcoal", "black", "beige", "ivory", "burgundy", "olive", "brown", "camel", "green"], ["orange", "mustard", "butter", "red", "pink", "lavender", "plum", "sage", "mint", "cobalt", "teal", "terra", "dbrown"]],
-  bottom: [["navy", "charcoal", "grey", "beige", "black", "brown", "indigo", "ivory", "lgrey", "khaki", "olive", "camel", "light"], ["orange", "mustard", "terra", "burgundy", "pink", "lavender", "plum", "sage", "green", "cobalt", "teal", "dbrown", "white"]],
+// 색 고르기: 먼저 계열, 그다음 그 안의 색. 계열을 누르면 첫 색이 바로 골라진다
+const FAMILIES = {
+  top: [["white", "ivory", "grey", "charcoal", "black"], ["beige", "camel", "brown", "dbrown"], ["burgundy", "red", "terra", "pink"], ["mustard", "orange", "butter"], ["olive", "green", "sage", "mint"], ["navy", "sky", "cobalt", "teal"], ["lavender", "plum"]],
+  bottom: [["black", "grey", "charcoal", "lgrey", "ivory", "white"], ["beige", "khaki", "camel", "brown", "dbrown"], ["burgundy", "terra", "pink"], ["mustard", "orange"], ["olive", "green", "sage"], ["navy", "indigo", "light", "cobalt", "teal"], ["lavender", "plum"]],
 };
-const pageOf = (side, c) => (PAGES[side][1].includes(c) ? 1 : 0);
+const FAMILY_NAMES = ["흰색과 검정 계열", "브라운 계열", "레드 계열", "옐로 계열", "그린 계열", "블루 계열", "퍼플 계열"], FAMILY_PICKED = ["흰색과 검정 계열, 선택됨", "브라운 계열, 선택됨", "레드 계열, 선택됨", "옐로 계열, 선택됨", "그린 계열, 선택됨", "블루 계열, 선택됨", "퍼플 계열, 선택됨"], familyOf = (side, c) => Math.max(0, FAMILIES[side].findIndex(f => f.includes(c)));
 // 날짜와 날씨. band 0 더움, 1 가벼운 차림, 2 쌀쌀함, 3 추움. 체감 온도로 나누고, 날씨를 모르면 달로 짐작한다
 const dayOf = (ms, zone) => new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms));
 const SEASON = [3, 3, 2, 2, 1, 0, 0, 0, 1, 2, 2, 3], bandOf = feel => (feel >= 24 ? 0 : feel >= 17 ? 1 : feel >= 9 ? 2 : 3);
 const isWet = c => (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95, isSnow = c => (c >= 71 && c <= 77) || c === 85 || c === 86;
 // 오늘의 추천: 평일은 오피스와 클래식 위주, 주말은 주말과 감성. 추천을 누를 때마다 다음 한 벌
+// 계절 색: 겨울, 봄, 여름, 가을. 오늘의 추천이 고르는 상의 색
+const SEASON_COLORS = [["charcoal", "navy", "ivory", "burgundy", "grey", "green", "black", "camel"], ["butter", "sage", "lavender", "sky", "pink", "ivory", "mint", "white"], ["white", "sky", "mint", "ivory", "navy", "butter", "beige", "lavender"], ["brown", "burgundy", "mustard", "olive", "camel", "terra", "orange", "dbrown"]];
 const DAY_LOOKS = { work: [1, 0, 3], rest: [2, 3, 0] }, DAY_KINDS = [[4, 3, 0], [0, 3, 2], [2, 0, 1, 3], [2, 0, 2, 4]];
 const pickOf = (day, turn, band) => {
   const n = Math.round(Date.parse(day + "T00:00:00Z") / 864e5), rest = [0, 6].includes(new Date(n * 864e5).getUTCDay()), at = (list, i) => list[i % list.length];
-  const look = at(rest ? DAY_LOOKS.rest : DAY_LOOKS.work, n + turn), k = at(DAY_KINDS[band], n + turn + Math.floor((n + turn) / 3)), c = at(look === 3 ? PAGES.top.flat() : PAGES.top[0], n * 7 + turn * 5);
-  return { side: "top", k, c, look, page: pageOf("top", c) };
+  const look = at(rest ? DAY_LOOKS.rest : DAY_LOOKS.work, n + turn), k = at(DAY_KINDS[band], n + turn + Math.floor((n + turn) / 3)), c = at(SEASON_COLORS[Math.floor(+day.slice(5, 7) % 12 / 3)], n * 3 + turn * 5);
+  return { side: "top", k, c, look };
 };
 const now = ctx => {
   const s = ctx.state, day = dayOf(ctx.now, ctx.timeZone), wx = s.wx?.day === day ? s.wx : null, band = wx ? bandOf(wx.feel) : SEASON[+day.slice(5, 7) - 1], mine = s.mine === day, p = s[s.side];
-  const pick = mine ? { side: s.side, k: p.k, c: p.c, look: s.look, page: s.page ?? 0 } : pickOf(day, s.turnDay === day ? s.turn : 0, band);
-  return { ...pick, kind: KINDS[pick.side][pick.k], day, mine, wx, band, wet: wx ? wx.wet : false, bare: s.bare === true };
+  const pick = mine ? { side: s.side, k: p.k, c: p.c, look: s.look } : pickOf(day, s.turnDay === day ? s.turn : 0, band);
+  return { ...pick, kind: KINDS[pick.side][pick.k], day, mine, wx, band, wet: wx ? wx.wet : false, bare: s.bare === true, open: s.open ?? 0 };
 };
 // 직접 고르기 시작하면 지금 보이는 한 벌에서 이어 간다. 다음 날에는 다시 오늘의 추천
-const adopt = ctx => { const q = now(ctx), s = ctx.state; if (!q.mine) Object.assign(s, { side: q.side, [q.side]: { k: q.k, c: q.c }, look: q.look, page: q.page, mine: q.day }); return s; };
+const adopt = ctx => { const q = now(ctx), s = ctx.state; if (!q.mine) Object.assign(s, { side: q.side, [q.side]: { k: q.k, c: q.c }, look: q.look, mine: q.day }); return s; };
 // 추천: [갈래, 색, 종류, 그림]의 목록
 const TABLES = [CLASSIC, OFFICE, WEEKEND, MOODS], split = p => { const [c, ...kind] = p.split(" "); return [c, kind.join(" ")]; };
 const isShirt = kind => kind.endsWith("셔츠") && kind !== "티셔츠", isJacket = kind => kind.endsWith("재킷"), isLight = kind => ["티셔츠", "폴로", "헨리넥"].includes(kind);
@@ -169,10 +171,18 @@ const FILL = { maxWidth: "infinity", frameAlign: "leading" };
 const PICKED = { "상의": "상의, 선택됨", "하의": "하의, 선택됨", "셔츠": "셔츠, 선택됨", "재킷": "재킷, 선택됨", "니트": "니트, 선택됨", "폴로": "폴로, 선택됨", "티셔츠": "티셔츠, 선택됨", "슬랙스": "슬랙스, 선택됨", "치노": "치노, 선택됨", "데님": "데님, 선택됨", "코듀로이": "코듀로이, 선택됨", "클래식": "클래식, 선택됨", "오피스": "오피스, 선택됨", "주말": "주말, 선택됨", "감성": "감성, 선택됨", "겉옷": "겉옷, 선택됨" };
 const key = (label, action, args, { selected, icon, whole, ...o } = {}) => Button({ action, args, ...(selected ? { label: PICKED[label] } : {}), ...(o.maxWidth ? { maxWidth: "infinity" } : {}) }, HStack({ spacing: 4, height: 32, clip: "capsule", ...(selected ? { background: ink } : { border: { color: rim, width: 1 } }), ...o },
   t(label, 13, "semibold", { color: selected ? ground : ink, ...(whole ? { fixedSize: true } : {}) }), icon ? Icon(icon, { font: 17, color: gray }) : null));
-const swatch = (q, c) => Button({ action: "color", args: { c }, label: c === q.c ? "지금 고른 색" : COLORS[c][0] }, ZStack({ width: 32, height: 32 }, plainDot(c, 32), c === q.c ? Icon("check", { font: 17, weight: "bold", color: on(c) }) : null));
-const pageKey = q => Button({ action: "page", args: { to: 1 - q.page }, label: q.page ? "기본 색 보기" : "포인트 색 보기" }, Icon(q.page ? "caret-left" : "caret-right", { font: 17, color: ink, width: 32, height: 32, clip: "circle", border: { color: rim, width: 1 } }));
-const palette = q => { const cells = [...PAGES[q.side][q.page].map(c => swatch(q, c)), pageKey(q)]; return VStack({ spacing: 8, maxWidth: "infinity" }, [0, 7].map(from => HStack({ spacing: 0, maxWidth: "infinity" }, cells.slice(from, from + 7).flatMap((cell, i) => [i ? Spacer({ minLength: 0 }) : null, cell])))); };
-const colorKey = (q, o) => Button({ action: "nextColor", label: "색 바꾸기" }, o);
+const COL = 42;
+const swatch = (q, c, named, col = COL, size = 32) => Button({ action: "color", args: { c }, label: c === q.c ? "지금 고른 색" : COLORS[c][0] }, VStack({ spacing: 2, ...(named ? { width: col } : {}) }, ZStack({ width: 32, height: 32 }, plainDot(c, size), c === q.c ? Icon("check", { font: 17, weight: "bold", color: on(c) }) : null),
+  named ? t(COLORS[c][2] ?? COLORS[c][0], 13, c === q.c && col >= COL ? "bold" : "regular", { color: c === q.c ? ink : gray, fixedSize: true }) : null));
+// 두 색으로 나뉜 동그라미가 계열, 한 색 동그라미가 색
+const familyKey = (q, i, size = 32) => { const f = FAMILIES[q.side][i], mine = f.includes(q.c), d = mine ? size - 8 : size; return Button({ action: "family", args: { i }, label: mine ? FAMILY_PICKED[i] : FAMILY_NAMES[i] }, ZStack({ width: 32, height: 32 }, mine ? Circle({ stroke: ink, lineWidth: 2, width: size - 2, height: size - 2 }) : null,
+  ZStack({ width: d, height: d, clip: "circle", border: { color: rim, width: 1 } }, HStack({ spacing: 0 }, [f[0], f.length > 4 ? f[4] : f[1]].map(c => Rectangle({ fill: COLORS[c][1], width: d / 2, height: d })))))); };
+const spread = cells => HStack({ spacing: 0, maxWidth: "infinity" }, cells.flatMap((cell, i) => [i ? Spacer({ minLength: 0 }) : null, cell]));
+const families = (q, size) => spread(FAMILY_NAMES.map((_, i) => familyKey(q, i, size)));
+const shades = (q, tight) => { const list = FAMILIES[q.side][familyOf(q.side, q.c)], col = tight && list.length > 5 ? 39 : COL; return HStack({ spacing: 0, ...FILL, ...(col < COL ? { margin: { leading: -8, trailing: -2 } } : {}) }, list.map(c => swatch(q, c, true, col, tight ? 30 : 32))); };
+const palette = q => VStack({ spacing: 8, maxWidth: "infinity" }, families(q), shades(q));
+const colorKey = (q, o) => Button({ action: "picker", args: { to: q.open ? 0 : 1 }, label: q.open ? "색 고르기 닫기" : "색 고르기" }, o);
+const back = () => Button({ action: "picker", args: { to: 1 }, label: "계열로 돌아가기" }, Icon("caret-left", { font: 17, color: ink, width: 32, height: 32, clip: "circle", border: { color: rim, width: 1 } }));
 // 전체 착장 그림. 가로 100, 세로 200 칸 위에 옷을 입는 순서대로 겹친다. flip: 좌우를 뒤집은 짝
 const cut = (s, flip) => s.split(/(?=[MLQCZ])/).map(p => [p[0], ...(p.slice(1).match(/[\d.]+/g) ?? []).map((n, i) => (i % 2 ? n / 200 : (flip ? 100 - n : +n) / 100))]);
 const LONG = "M38 8C33 12 26 13 21 16Q14 19 12 30L4 80L15 83L25 46L25 HEML75 HEML75 46L85 83L96 80L88 30Q86 19 79 16C74 13 67 12 62 8Q50 17 38 8Z", SHORT = "M38 8C33 12 26 13 21 16Q14 19 11 30L4 48L18 54L25 42L25 HEML75 HEML75 42L82 54L96 48L89 30Q86 19 79 16C74 13 67 12 62 8Q50 17 38 8Z";
@@ -217,12 +227,12 @@ const figure = (q, items, w, look = q.look) => {
     watch ? [piece("M7 80L13 80L13 98L7 98Z", watch[1]), piece("M5 85L15 85L15 93L5 93Z", "white")] : null);
 };
 // 그림 옆의 한 줄. two: 색과 종류를 두 줄로
-const row = ([, c, kind, icon], h, d, two, font = 15) => HStack({ spacing: two ? 10 : 8, height: h, ...FILL }, dot(c, d, d >= 28 ? icon : null),
+const row = ([, c, kind, icon], h, d, two, font = 15) => HStack({ spacing: two ? 10 : 8, height: h, ...FILL }, dot(c, d, d >= 24 ? icon : null),
   (two ? VStack : HStack)({ align: two ? "leading" : "center", spacing: two && font === 13 ? 4 : 8, ...FILL }, t(!two && (COLORS[c][0] + kind).length > 10 ? COLORS[c][2] ?? COLORS[c][0] : COLORS[c][0], font, "semibold", { fixedSize: true }), t(kind, two ? 13 : font, "regular", { color: gray })));
 const sides = q => HStack({ spacing: 8, maxWidth: "infinity" }, [["top", "상의"], ["bottom", "하의"]].map(([s, name]) => key(name, "side", { s }, { selected: q.side === s, maxWidth: "infinity" })));
 const kinds = q => HStack({ spacing: 8, maxWidth: "infinity", margin: { horizontal: -4 } }, KINDS[q.side].map((name, k) => key(name, "kind", { k }, { selected: q.k === k, whole: true, padding: { horizontal: 12 }, maxWidth: "infinity" })));
 const looks = (q, h) => HStack({ spacing: 8, maxWidth: "infinity" }, LOOKS.map((name, i) => Button({ action: "look", args: { i }, maxWidth: "infinity", label: q.look === i ? PICKED[name] : name },
-  VStack({ spacing: 8, height: h, maxWidth: "infinity", cornerRadius: 16, border: { color: q.look === i ? ink : rim, width: q.look === i ? 2 : 1 } }, h > 100 ? figure(q, outfit(q, i), 36, i) : HStack({ spacing: -4 }, outfit(q, i).slice(0, 4).map(p => dot(p[1], 18))), t(name, 13, q.look === i ? "bold" : "regular")))));
+  VStack({ spacing: 8, height: h, maxWidth: "infinity", cornerRadius: 16, border: { color: q.look === i ? ink : rim, width: q.look === i ? 2 : 1 } }, h > 90 ? figure(q, outfit(q, i), 33, i) : HStack({ spacing: -4 }, outfit(q, i).slice(0, 4).map(p => dot(p[1], 18))), t(name, 13, q.look === i ? "bold" : "regular")))));
 
 // 작은 위젯의 한 줄에 들어가는 짧은 이름
 const SHORT_KIND = { "코듀로이": "골덴", "오버셔츠": "셔켓", "스니커즈": "운동화" };
@@ -233,7 +243,7 @@ const skyWords = ({ wx, band, wet }) => (wx ? (wet ? "비 소식" : ["더운 날
 
 widget = {
   layout: 2,
-  initialState: { side: "top", top: { k: 0, c: "sky" }, bottom: { k: 0, c: "navy" }, look: 0, page: 0, wx: null, mine: "", turn: 0, turnDay: "", bare: false },
+  initialState: { side: "top", top: { k: 0, c: "sky" }, bottom: { k: 0, c: "navy" }, look: 0, open: 0, wx: null, mine: "", turn: 0, turnDay: "", bare: false },
   refreshMinutes: 60,
   async load(ctx) {
     const s = ctx.state;
@@ -255,6 +265,11 @@ widget = {
     const sky = (font, h) => HStack({ spacing: 6, height: h, ...FILL }, Icon(skyIcon(q), { font: 17, color: ink, label: "날씨" }), t((q.wx ? q.wx.lo + "°~" + q.wx.hi + "° " : "") + skyWords(q), font, "semibold", FILL));
     const next = Button({ action: "today", label: q.mine ? "오늘의 추천으로" : "다른 추천 보기" }, Icon("arrows-clockwise", { font: 17, color: ink, width: 32, height: 32, clip: "circle", border: { color: rim, width: 1 } }));
     const top = HStack({ spacing: 8, height: 32, maxWidth: "infinity", margin: { trailing: -4 } }, sky(15, 32), alike ? null : key("겉옷", "outer", {}, { selected: !q.bare, width: 56 }), key("추천", "today", {}, { icon: "arrows-clockwise", width: 76 }));
+    // 작은 크기에서는 색 동그라미를 누르면 고르기 화면이 열린다
+    const picking = HStack({ spacing: 8, height: 32, ...FILL }, colorKey(q, ZStack({ width: 32, height: 32 }, plainDot(q.c, 32), Icon("check", { font: 17, weight: "bold", color: on(q.c) }))), t(COLORS[q.c][2] ?? COLORS[q.c][0], 15, "semibold", FILL));
+    if (f === "small" && q.open) { const cells = q.open === 2 ? [...FAMILIES[q.side][familyOf(q.side, q.c)].map(c => swatch(q, c, false, COL, 28)), back()] : FAMILY_NAMES.map((_, i) => familyKey(q, i, 28));
+      return VStack(root, VStack({ margin: { horizontal: -4 }, ...FILL }, picking), Spacer({ minLength: 0 }), VStack({ spacing: 8, align: "leading", margin: { horizontal: -6 }, ...FILL }, [0, 4].map(from => HStack({ spacing: 0 }, cells.slice(from, from + 4))))); }
+    if (f === "medium" && q.open) return HStack({ ...root, align: "center", spacing: 14 }, figure(q, items, 60), VStack({ spacing: 0, maxWidth: "infinity", maxHeight: "infinity" }, picking, Spacer({ minLength: 0 }), families(q, 28), Spacer({ minLength: 0 }), shades(q, true)));
     if (f === "small") return VStack(root,
       HStack({ spacing: 8, margin: { horizontal: -4 } }, colorKey(q, dot(q.c, 32)), key(SHORT_KIND[q.kind] ?? q.kind, "kind", { next: true }, { maxWidth: "infinity" }), Icon(skyIcon(q), { font: 17, color: ink, width: 24, height: 32, label: "날씨" })), Spacer({ minLength: 0 }),
       items.slice(0, 4).map(([, c, kind], i) => HStack({ spacing: 6, height: 20, ...FILL }, dot(c, 18), t(brief(c, SHORT_KIND[kind.split(" ").pop()] ?? kind), 13, i ? "regular" : "bold", { ...FILL, ...(i ? { color: gray } : { accentable: true }) }))));
@@ -265,18 +280,18 @@ widget = {
         VStack({ spacing: 4, align: "trailing", width: 64, frameAlign: "trailing" }, Icon(skyIcon(q), { font: 17, color: ink, label: "날씨" }), q.wx ? t(q.wx.lo + "°~" + q.wx.hi + "°", 13, "semibold", { fixedSize: true }) : null, t(skyWords(q), 13, "regular", { color: gray, fixedSize: true })))));
     if (f === "large") return VStack(root, top, Spacer({ minLength: 0 }), HStack({ spacing: 8, maxWidth: "infinity", margin: { horizontal: -4 } }, [["top", "상의"], ["bottom", "하의"]].map(([s, name]) => key(name, "side", { s }, { selected: q.side === s, width: 49 })),
       key(q.kind, "kind", { next: true, stay: true }, { icon: "caret-right", maxWidth: "infinity" }), nextLook({ width: 88 })), Spacer({ minLength: 0 }), palette(q), Spacer({ minLength: 0 }),
-      HStack({ spacing: 14, height: 165, maxWidth: "infinity" }, figure(q, items, 82), VStack({ spacing: 0, ...FILL }, items.slice(0, 5).map(p => row(p, 33, 28)))));
+      HStack({ spacing: 14, height: 145, maxWidth: "infinity" }, figure(q, items, 72), VStack({ spacing: 0, ...FILL }, items.slice(0, 5).map(p => row(p, 29, 24)))));
     const picks = VStack({ spacing: 8, maxWidth: "infinity" }, sides(q), kinds(q), palette(q));
     const worn = (w, h, font) => HStack({ spacing: 16, height: h, maxWidth: "infinity" }, figure(q, items, w), VStack({ spacing: 0, ...FILL }, items.slice(0, h < 300 ? 5 : 6).map((p, _, all) => row(p, Math.floor(h / all.length), 36, true, font))));
-    if (f === "extraLarge") return VStack(root, top, Spacer({ minLength: 0 }), picks, Spacer({ minLength: 0 }), worn(120, 246, 13), Spacer({ minLength: 0 }), looks(q, 64));
-    return HStack({ ...root, align: "top", spacing: 32 }, VStack({ spacing: 0, maxWidth: "infinity", maxHeight: "infinity" }, top, Spacer({ minLength: 0 }), picks, Spacer({ minLength: 0 }), looks(q, 108)), worn(154, 316));
+    if (f === "extraLarge") return VStack(root, top, Spacer({ minLength: 0 }), picks, Spacer({ minLength: 0 }), worn(114, 228, 13), Spacer({ minLength: 0 }), looks(q, 64));
+    return HStack({ ...root, align: "top", spacing: 32 }, VStack({ spacing: 0, maxWidth: "infinity", maxHeight: "infinity" }, top, Spacer({ minLength: 0 }), picks, Spacer({ minLength: 0 }), looks(q, 100)), worn(154, 316));
   },
   extraWide: ctx => widget.render(ctx),
   actions: {
-    side(ctx, { s }) { const st = adopt(ctx); st.side = s; st.page = pageOf(s, st[s].c); },
-    page(ctx, { to }) { adopt(ctx).page = to; },
-    color(ctx, { c }) { const s = adopt(ctx); if (COLORS[c]) s[s.side] = { ...s[s.side], c }; },
-    nextColor(ctx) { const s = adopt(ctx), names = PAGES[s.side].flat(), p = s[s.side], c = names[(names.indexOf(p.c) + 1) % names.length]; s[s.side] = { ...p, c }; s.page = pageOf(s.side, c); },
+    side(ctx, { s }) { const st = adopt(ctx); st.side = s; },
+    picker(ctx, { to }) { ctx.state.open = to; },
+    family(ctx, { i }) { const s = adopt(ctx), p = s[s.side], f = FAMILIES[s.side][i]; if (!f) return; if (!f.includes(p.c)) s[s.side] = { ...p, c: f[0] }; if (s.open) s.open = 2; },
+    color(ctx, { c }) { const s = adopt(ctx); if (COLORS[c]) s[s.side] = { ...s[s.side], c }; s.open = 0; },
     outer(ctx) { ctx.state.bare = !ctx.state.bare; },
     async today(ctx) { const s = ctx.state, q = now(ctx); if (q.mine) s.mine = ""; else { s.turn = (s.turnDay === q.day ? s.turn : 0) + 1; s.turnDay = q.day; } if (!q.wx) await widget.load(ctx); },
     // stay: 같은 상의/하의 안에서만 넘긴다. 작은 크기에는 상의/하의 버튼이 없어 10가지를 이어서 넘긴다
@@ -285,9 +300,9 @@ widget = {
       if (!next) { s[s.side] = { ...p, k }; return; }
       if (stay) { s[s.side] = { ...p, k: (p.k + 1) % KINDS[s.side].length }; return; }
       const [side, to] = ALL[(ALL.findIndex(([a, b]) => a === s.side && b === p.k) + 1) % ALL.length];
-      s.side = side; s[side] = { ...s[side], k: to }; s.page = pageOf(side, s[side].c);
+      s.side = side; s[side] = { ...s[side], k: to };
     },
     look(ctx, { i }) { adopt(ctx).look = i; },
   },
-  leftOut: { small: ["side", "color", "look", "page", "today", "outer"], medium: ["side", "color", "page", "outer"], large: ["nextColor"], extraLarge: ["nextColor"] },
+  leftOut: { small: ["side", "look", "today", "outer"], medium: ["side", "outer"], large: ["picker"], extraLarge: ["picker"] },
 };
