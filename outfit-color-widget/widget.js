@@ -1,11 +1,11 @@
 // 색 이름 → [화면 이름, 색값, 작은 크기에서 쓰는 짧은 이름]
 const COLORS = {
   white: ["화이트", "#FAFAF7"], sky: ["스카이블루", "#A9C8E6", "스카이"], navy: ["네이비", "#1F2F54"], lgrey: ["연그레이", "#C6C9CD"], grey: ["그레이", "#8B9097"],
-  charcoal: ["차콜", "#43474E"], black: ["블랙", "#17181A"], beige: ["베이지", "#D9C3A0"], ivory: ["아이보리", "#F1E8D3"], pink: ["핑크", "#EFC3C6"],
+  charcoal: ["차콜", "#43474E"], black: ["블랙", "#17181A"], beige: ["베이지", "#D9C3A0"], ivory: ["아이보리", "#F1E8D3", "크림"], pink: ["핑크", "#EFC3C6"],
   burgundy: ["버건디", "#6E1F30"], olive: ["올리브", "#666B3C"], khaki: ["카키", "#9C8F68"], brown: ["브라운", "#7B4E2E"], dbrown: ["다크브라운", "#472B1C", "밤색"],
   camel: ["카멜", "#BE8A4F"], green: ["그린", "#27513D"], indigo: ["인디고", "#2F4A78"], light: ["연청", "#8FB0D0"], silver: ["실버", "#BFC4CA"],
-  orange: ["오렌지", "#D9702E"], mustard: ["머스터드", "#CFA135"], butter: ["버터", "#F3E3A1"], red: ["레드", "#B3322F"], lavender: ["라벤더", "#B9AED6"], plum: ["플럼", "#5B3A57"], sage: ["세이지", "#A3B093"],
-  mint: ["민트", "#B5D8C8"], cobalt: ["코발트", "#2F55B0"], teal: ["틸", "#2B6470"], terra: ["테라코타", "#B4654A"],
+  orange: ["오렌지", "#D9702E"], mustard: ["머스터드", "#CFA135", "겨자색"], butter: ["버터", "#F3E3A1"], red: ["레드", "#B3322F"], lavender: ["라벤더", "#B9AED6"], plum: ["플럼", "#5B3A57"], sage: ["세이지", "#A3B093"],
+  mint: ["민트", "#B5D8C8"], cobalt: ["코발트", "#2F55B0"], teal: ["틸", "#2B6470"], terra: ["테라코타", "#B4654A", "벽돌색"],
 };
 const KINDS = { top: ["셔츠", "재킷", "니트", "폴로", "티셔츠"], bottom: ["슬랙스", "치노", "데님", "코듀로이"] };
 const LOOKS = ["클래식", "오피스", "주말", "감성"], ALL = [...KINDS.top.map((_, k) => ["top", k]), ...KINDS.bottom.map((_, k) => ["bottom", k])];
@@ -30,43 +30,44 @@ const CLASSIC = {
     teal: "beige 웨스턴 셔츠, ivory, brown 워크 부츠, burgundy, dbrown", dbrown: "sky 웨스턴 셔츠, ivory, camel 스웨이드 부츠, burgundy, olive", white: "indigo 웨스턴 셔츠, ivory, brown 워크 부츠, burgundy, dbrown",
   },
 };
-// 오피스와 주말: 넓고 긴 바지, 얇은 벨트, 블루종. "짝, 신발, 포인트 색"
+// 마른 체형 기준: 겹쳐 입어 상체에 볼륨을 주고, 바지는 투턱·세미와이드·부츠컷, 위아래가 모두 어두운 조합은 줄인다.
+// 오피스와 주말: 긴 바지, 얇은 벨트, 블루종. "짝, 신발, 포인트 색"
 const OFFICE = {
   top: {
-    white: "black 와이드 슬랙스, black 더비, burgundy", sky: "charcoal 와이드 슬랙스, black 더비, burgundy", navy: "charcoal 와이드 슬랙스, dbrown 로퍼, burgundy", grey: "black 와이드 슬랙스, black 로퍼, burgundy",
-    charcoal: "black 와이드 슬랙스, black 더비, burgundy", black: "charcoal 와이드 슬랙스, dbrown 앵클 부츠, burgundy", beige: "dbrown 와이드 슬랙스, dbrown 로퍼, navy", ivory: "black 와이드 슬랙스, black 더비, red",
-    burgundy: "black 와이드 슬랙스, black 로퍼, grey", olive: "charcoal 와이드 슬랙스, dbrown 로퍼, burgundy", brown: "charcoal 와이드 슬랙스, dbrown 앵클 부츠, navy", camel: "charcoal 와이드 슬랙스, black 로퍼, navy",
-    green: "charcoal 와이드 슬랙스, dbrown 로퍼, burgundy", orange: "charcoal 와이드 슬랙스, dbrown 로퍼, navy", mustard: "charcoal 와이드 슬랙스, dbrown 로퍼, navy", butter: "dbrown 와이드 슬랙스, dbrown 로퍼, burgundy",
-    red: "black 와이드 슬랙스, black 로퍼, black", pink: "charcoal 와이드 슬랙스, black 더비, burgundy", lavender: "charcoal 와이드 슬랙스, black 로퍼, plum", plum: "black 와이드 슬랙스, black 로퍼, grey",
-    sage: "dbrown 와이드 슬랙스, dbrown 로퍼, burgundy", mint: "charcoal 와이드 슬랙스, dbrown 로퍼, navy", cobalt: "charcoal 와이드 슬랙스, black 더비, burgundy", teal: "charcoal 와이드 슬랙스, dbrown 로퍼, burgundy",
-    terra: "charcoal 와이드 슬랙스, dbrown 로퍼, navy", dbrown: "charcoal 와이드 슬랙스, dbrown 앵클 부츠, camel",
+    white: "black 투턱 슬랙스, black 더비, burgundy", sky: "charcoal 투턱 슬랙스, black 더비, burgundy", navy: "grey 투턱 슬랙스, dbrown 로퍼, burgundy", grey: "black 투턱 슬랙스, black 로퍼, burgundy",
+    charcoal: "beige 투턱 슬랙스, black 더비, burgundy", black: "grey 투턱 슬랙스, dbrown 앵클 부츠, burgundy", beige: "dbrown 투턱 슬랙스, dbrown 로퍼, navy", ivory: "black 투턱 슬랙스, black 더비, red",
+    burgundy: "grey 투턱 슬랙스, black 로퍼, navy", olive: "charcoal 투턱 슬랙스, dbrown 로퍼, burgundy", brown: "beige 투턱 슬랙스, dbrown 앵클 부츠, navy", camel: "charcoal 투턱 슬랙스, black 로퍼, navy",
+    green: "beige 투턱 슬랙스, dbrown 로퍼, burgundy", orange: "charcoal 투턱 슬랙스, dbrown 로퍼, navy", mustard: "charcoal 투턱 슬랙스, dbrown 로퍼, navy", butter: "dbrown 투턱 슬랙스, dbrown 로퍼, burgundy",
+    red: "black 투턱 슬랙스, black 로퍼, black", pink: "charcoal 투턱 슬랙스, black 더비, burgundy", lavender: "charcoal 투턱 슬랙스, black 로퍼, plum", plum: "beige 투턱 슬랙스, black 로퍼, grey",
+    sage: "dbrown 투턱 슬랙스, dbrown 로퍼, burgundy", mint: "charcoal 투턱 슬랙스, dbrown 로퍼, navy", cobalt: "charcoal 투턱 슬랙스, black 더비, burgundy", teal: "beige 투턱 슬랙스, dbrown 로퍼, burgundy",
+    terra: "charcoal 투턱 슬랙스, dbrown 로퍼, navy", dbrown: "beige 투턱 슬랙스, dbrown 앵클 부츠, camel",
   },
   bottom: {
-    navy: "ivory 줄무늬 셔츠, dbrown 로퍼, burgundy", charcoal: "black 니트, dbrown 앵클 부츠, burgundy", grey: "navy 니트, black 로퍼, burgundy", beige: "navy 니트, dbrown 로퍼, burgundy",
-    black: "ivory 줄무늬 셔츠, black 더비, red", brown: "sky 줄무늬 셔츠, dbrown 로퍼, navy", indigo: "sky 줄무늬 셔츠, dbrown 로퍼, burgundy", ivory: "navy 니트, brown 로퍼, burgundy",
-    lgrey: "charcoal 니트, black 더비, burgundy", khaki: "ivory 줄무늬 셔츠, dbrown 로퍼, navy", olive: "ivory 줄무늬 셔츠, dbrown 로퍼, burgundy", camel: "navy 니트, dbrown 로퍼, burgundy",
-    light: "white 줄무늬 셔츠, black 로퍼, navy", orange: "white 줄무늬 셔츠, dbrown 로퍼, navy", mustard: "navy 니트, dbrown 로퍼, burgundy", terra: "ivory 줄무늬 셔츠, dbrown 로퍼, navy",
-    burgundy: "grey 니트, black 로퍼, navy", pink: "charcoal 니트, black 로퍼, navy", lavender: "charcoal 니트, black 로퍼, navy", plum: "ivory 줄무늬 셔츠, black 로퍼, grey",
+    navy: "ivory 줄무늬 셔츠, dbrown 로퍼, burgundy", charcoal: "ivory 케이블 니트, dbrown 앵클 부츠, burgundy", grey: "navy 케이블 니트, black 로퍼, burgundy", beige: "navy 케이블 니트, dbrown 로퍼, burgundy",
+    black: "ivory 줄무늬 셔츠, black 더비, red", brown: "sky 줄무늬 셔츠, dbrown 로퍼, navy", indigo: "sky 줄무늬 셔츠, dbrown 로퍼, burgundy", ivory: "navy 케이블 니트, brown 로퍼, burgundy",
+    lgrey: "charcoal 케이블 니트, black 더비, burgundy", khaki: "ivory 줄무늬 셔츠, dbrown 로퍼, navy", olive: "ivory 줄무늬 셔츠, dbrown 로퍼, burgundy", camel: "navy 케이블 니트, dbrown 로퍼, burgundy",
+    light: "white 줄무늬 셔츠, black 로퍼, navy", orange: "white 줄무늬 셔츠, dbrown 로퍼, navy", mustard: "navy 케이블 니트, dbrown 로퍼, burgundy", terra: "ivory 줄무늬 셔츠, dbrown 로퍼, navy",
+    burgundy: "grey 케이블 니트, black 로퍼, navy", pink: "charcoal 케이블 니트, black 로퍼, navy", lavender: "charcoal 케이블 니트, black 로퍼, navy", plum: "ivory 줄무늬 셔츠, black 로퍼, grey",
     sage: "ivory 줄무늬 셔츠, dbrown 로퍼, burgundy", green: "ivory 줄무늬 셔츠, dbrown 로퍼, burgundy", cobalt: "white 줄무늬 셔츠, black 더비, burgundy", teal: "ivory 줄무늬 셔츠, dbrown 로퍼, burgundy",
-    dbrown: "sky 줄무늬 셔츠, dbrown 로퍼, burgundy", white: "navy 니트, dbrown 로퍼, burgundy",
+    dbrown: "sky 줄무늬 셔츠, dbrown 로퍼, burgundy", white: "navy 케이블 니트, dbrown 로퍼, burgundy",
   },
 };
 const WEEKEND = {
   top: {
-    white: "brown 플레어 팬츠, black 앵클 부츠, black", sky: "indigo 와이드 데님, brown 웨스턴 부츠, burgundy", navy: "light 플레어 데님, dbrown 앵클 부츠, grey", grey: "indigo 와이드 데님, black 더비, burgundy",
-    charcoal: "indigo 와이드 데님, dbrown 웨스턴 부츠, burgundy", black: "light 플레어 데님, black 웨스턴 부츠, grey", beige: "indigo 와이드 데님, brown 앵클 부츠, navy", ivory: "indigo 와이드 데님, brown 웨스턴 부츠, burgundy",
-    burgundy: "black 플레어 팬츠, burgundy 로퍼, olive", olive: "indigo 와이드 데님, brown 앵클 부츠, mustard", brown: "light 플레어 데님, dbrown 앵클 부츠, camel", camel: "indigo 와이드 데님, brown 웨스턴 부츠, burgundy",
-    green: "indigo 와이드 데님, brown 앵클 부츠, beige", orange: "indigo 와이드 데님, dbrown 앵클 부츠, navy", mustard: "light 플레어 데님, brown 웨스턴 부츠, navy", butter: "light 플레어 데님, white 스니커즈, navy",
-    red: "black 플레어 팬츠, black 앵클 부츠, black", pink: "light 플레어 데님, white 스니커즈, grey", lavender: "light 플레어 데님, white 스니커즈, grey", plum: "black 플레어 팬츠, black 앵클 부츠, grey",
-    sage: "ivory 와이드 데님, brown 앵클 부츠, olive", mint: "light 플레어 데님, white 스니커즈, navy", cobalt: "ivory 와이드 데님, black 앵클 부츠, grey", teal: "indigo 와이드 데님, dbrown 앵클 부츠, beige",
-    terra: "light 플레어 데님, dbrown 앵클 부츠, navy", dbrown: "light 플레어 데님, dbrown 앵클 부츠, grey",
+    white: "brown 부츠컷 팬츠, black 앵클 부츠, black", sky: "indigo 루즈 데님, brown 웨스턴 부츠, burgundy", navy: "light 부츠컷 데님, dbrown 앵클 부츠, grey", grey: "indigo 루즈 데님, black 더비, burgundy",
+    charcoal: "indigo 루즈 데님, dbrown 웨스턴 부츠, burgundy", black: "light 부츠컷 데님, black 웨스턴 부츠, grey", beige: "indigo 루즈 데님, brown 앵클 부츠, navy", ivory: "indigo 루즈 데님, brown 웨스턴 부츠, burgundy",
+    burgundy: "beige 부츠컷 팬츠, burgundy 로퍼, olive", olive: "indigo 루즈 데님, brown 앵클 부츠, mustard", brown: "light 부츠컷 데님, dbrown 앵클 부츠, camel", camel: "indigo 루즈 데님, brown 웨스턴 부츠, burgundy",
+    green: "indigo 루즈 데님, brown 앵클 부츠, beige", orange: "indigo 루즈 데님, dbrown 앵클 부츠, navy", mustard: "light 부츠컷 데님, brown 웨스턴 부츠, navy", butter: "light 부츠컷 데님, white 스니커즈, navy",
+    red: "black 부츠컷 팬츠, black 앵클 부츠, black", pink: "light 부츠컷 데님, white 스니커즈, grey", lavender: "light 부츠컷 데님, white 스니커즈, grey", plum: "grey 부츠컷 팬츠, black 앵클 부츠, navy",
+    sage: "ivory 루즈 데님, brown 앵클 부츠, olive", mint: "light 부츠컷 데님, white 스니커즈, navy", cobalt: "ivory 루즈 데님, black 앵클 부츠, grey", teal: "indigo 루즈 데님, dbrown 앵클 부츠, beige",
+    terra: "light 부츠컷 데님, dbrown 앵클 부츠, navy", dbrown: "light 부츠컷 데님, dbrown 앵클 부츠, grey",
   },
   bottom: {
     navy: "brown 레더 재킷, dbrown 앵클 부츠, burgundy", charcoal: "black 레더 재킷, black 앵클 부츠, navy", grey: "black 레더 재킷, black 웨스턴 부츠, burgundy", beige: "brown 스웨이드 재킷, brown 앵클 부츠, navy",
-    black: "burgundy 스웨이드 재킷, burgundy 로퍼, olive", brown: "navy 셔츠, black 로퍼, mustard", indigo: "brown 스웨이드 재킷, brown 웨스턴 부츠, burgundy", ivory: "camel 스웨이드 재킷, brown 앵클 부츠, navy",
+    black: "camel 스웨이드 재킷, burgundy 로퍼, olive", brown: "navy 셔츠, black 로퍼, mustard", indigo: "brown 스웨이드 재킷, brown 웨스턴 부츠, burgundy", ivory: "camel 스웨이드 재킷, brown 앵클 부츠, navy",
     lgrey: "navy 울 재킷, black 더비, burgundy", khaki: "dbrown 레더 재킷, dbrown 앵클 부츠, burgundy", olive: "brown 스웨이드 재킷, brown 앵클 부츠, navy", camel: "navy 울 재킷, dbrown 앵클 부츠, burgundy",
     light: "dbrown 울 재킷, dbrown 앵클 부츠, camel", orange: "navy 울 재킷, dbrown 앵클 부츠, grey", mustard: "brown 레더 재킷, dbrown 앵클 부츠, navy", terra: "navy 울 재킷, dbrown 앵클 부츠, burgundy",
-    burgundy: "black 레더 재킷, black 앵클 부츠, grey", pink: "grey 울 재킷, white 스니커즈, navy", lavender: "charcoal 울 재킷, black 로퍼, plum", plum: "black 레더 재킷, black 앵클 부츠, grey",
+    burgundy: "camel 레더 재킷, black 앵클 부츠, grey", pink: "grey 울 재킷, white 스니커즈, navy", lavender: "charcoal 울 재킷, black 로퍼, plum", plum: "grey 레더 재킷, black 앵클 부츠, navy",
     sage: "brown 스웨이드 재킷, brown 앵클 부츠, navy", green: "camel 스웨이드 재킷, brown 앵클 부츠, navy", cobalt: "black 레더 재킷, black 앵클 부츠, burgundy", teal: "camel 스웨이드 재킷, dbrown 앵클 부츠, navy",
     dbrown: "camel 스웨이드 재킷, dbrown 앵클 부츠, navy", white: "brown 스웨이드 재킷, brown 앵클 부츠, navy",
   },
@@ -74,22 +75,22 @@ const WEEKEND = {
 // 감성 룩: 색마다 직접 고른 한 벌. "짝의 색 종류, 양말 색, 신발 색 종류, 포인트 악세서리 색"
 const MOODS = {
   top: {
-    white: "sage 와이드 치노, terra, brown 로퍼, green", sky: "brown 코듀로이, orange, dbrown 로퍼, orange", navy: "camel 코듀로이, burgundy, brown 앵클 부츠, mustard", grey: "burgundy 코듀로이, pink, black 로퍼, plum",
-    charcoal: "sage 와이드 치노, mustard, brown 로퍼, mustard", black: "dbrown 코듀로이, burgundy, burgundy 로퍼, camel", beige: "terra 코듀로이, ivory, dbrown 로퍼, green", ivory: "dbrown 코듀로이, orange, camel 로퍼, orange",
-    burgundy: "camel 코듀로이, pink, dbrown 로퍼, pink", olive: "ivory 코듀로이, orange, brown 앵클 부츠, orange", brown: "light 플레어 데님, butter, dbrown 로퍼, sky", camel: "burgundy 코듀로이, sky, dbrown 로퍼, teal",
-    green: "ivory 코듀로이, pink, burgundy 로퍼, pink", orange: "beige 와이드 치노, green, brown 로퍼, green", mustard: "dbrown 코듀로이, teal, dbrown 로퍼, teal", butter: "light 플레어 데님, sage, brown 로퍼, green",
-    red: "light 플레어 데님, ivory, burgundy 로퍼, navy", pink: "olive 와이드 치노, burgundy, brown 로퍼, burgundy", lavender: "beige 와이드 치노, plum, dbrown 로퍼, plum", plum: "sage 와이드 치노, lavender, dbrown 로퍼, lavender",
-    sage: "brown 코듀로이, butter, brown 로퍼, terra", mint: "dbrown 와이드 치노, pink, brown 로퍼, terra", cobalt: "brown 플레어 팬츠, mustard, dbrown 로퍼, mustard", teal: "camel 코듀로이, mustard, brown 앵클 부츠, mustard",
-    terra: "sage 와이드 치노, ivory, dbrown 로퍼, butter", dbrown: "ivory 코듀로이, sky, burgundy 로퍼, sky",
+    white: "sage 투턱 치노, terra, brown 로퍼, green", sky: "brown 코듀로이, orange, dbrown 로퍼, orange", navy: "camel 코듀로이, burgundy, brown 앵클 부츠, mustard", grey: "burgundy 코듀로이, pink, black 로퍼, plum",
+    charcoal: "sage 투턱 치노, mustard, brown 로퍼, mustard", black: "camel 코듀로이, burgundy, burgundy 로퍼, ivory", beige: "terra 코듀로이, ivory, dbrown 로퍼, green", ivory: "dbrown 코듀로이, orange, camel 로퍼, orange",
+    burgundy: "camel 코듀로이, pink, dbrown 로퍼, pink", olive: "ivory 코듀로이, orange, brown 앵클 부츠, orange", brown: "light 부츠컷 데님, butter, dbrown 로퍼, sky", camel: "burgundy 코듀로이, sky, dbrown 로퍼, teal",
+    green: "ivory 코듀로이, pink, burgundy 로퍼, pink", orange: "beige 투턱 치노, green, brown 로퍼, green", mustard: "brown 코듀로이, teal, dbrown 로퍼, teal", butter: "light 부츠컷 데님, sage, brown 로퍼, green",
+    red: "light 부츠컷 데님, ivory, burgundy 로퍼, navy", pink: "olive 투턱 치노, burgundy, brown 로퍼, burgundy", lavender: "beige 투턱 치노, plum, dbrown 로퍼, plum", plum: "sage 투턱 치노, lavender, dbrown 로퍼, lavender",
+    sage: "brown 코듀로이, butter, brown 로퍼, terra", mint: "dbrown 투턱 치노, pink, brown 로퍼, terra", cobalt: "brown 부츠컷 팬츠, mustard, dbrown 로퍼, mustard", teal: "camel 코듀로이, mustard, brown 앵클 부츠, mustard",
+    terra: "sage 투턱 치노, ivory, dbrown 로퍼, butter", dbrown: "ivory 코듀로이, sky, burgundy 로퍼, sky",
   },
   bottom: {
-    navy: "green 니트, pink, burgundy 로퍼, pink", charcoal: "lavender 니트, plum, black 로퍼, plum", grey: "pink 니트, burgundy, burgundy 로퍼, burgundy", beige: "orange 니트, green, brown 로퍼, green",
-    black: "teal 카디건, mustard, black 로퍼, mustard", brown: "cobalt 니트, mustard, dbrown 앵클 부츠, mustard", ivory: "olive 니트, orange, brown 앵클 부츠, orange", lgrey: "butter 니트, lavender, white 스니커즈, lavender",
-    khaki: "cobalt 니트, orange, brown 로퍼, orange", olive: "pink 셔츠, burgundy, brown 로퍼, burgundy", camel: "teal 니트, mustard, dbrown 로퍼, mustard", light: "brown 카디건, butter, dbrown 로퍼, butter",
-    indigo: "mustard 니트, terra, brown 앵클 부츠, terra", burgundy: "camel 니트, pink, dbrown 로퍼, pink", white: "sage 니트, terra, brown 로퍼, terra", green: "pink 니트, ivory, burgundy 로퍼, burgundy",
-    sage: "terra 니트, ivory, dbrown 로퍼, butter", mustard: "plum 니트, lavender, dbrown 로퍼, lavender", terra: "ivory 니트, sage, brown 로퍼, sage", pink: "burgundy 니트, ivory, burgundy 로퍼, navy",
-    lavender: "ivory 니트, green, white 스니커즈, green", cobalt: "butter 니트, orange, white 스니커즈, orange", teal: "camel 니트, mustard, dbrown 로퍼, mustard", dbrown: "sky 니트, orange, dbrown 로퍼, orange",
-    orange: "ivory 터틀넥, green, brown 로퍼, green", plum: "pink 니트, lavender, burgundy 로퍼, lavender",
+    navy: "green 케이블 니트, pink, burgundy 로퍼, pink", charcoal: "lavender 케이블 니트, plum, black 로퍼, plum", grey: "pink 케이블 니트, burgundy, burgundy 로퍼, burgundy", beige: "orange 케이블 니트, green, brown 로퍼, green",
+    black: "teal 카디건, mustard, black 로퍼, mustard", brown: "cobalt 케이블 니트, mustard, dbrown 앵클 부츠, mustard", ivory: "olive 케이블 니트, orange, brown 앵클 부츠, orange", lgrey: "butter 케이블 니트, lavender, white 스니커즈, lavender",
+    khaki: "cobalt 케이블 니트, orange, brown 로퍼, orange", olive: "pink 셔츠, burgundy, brown 로퍼, burgundy", camel: "teal 케이블 니트, mustard, dbrown 로퍼, mustard", light: "brown 카디건, butter, dbrown 로퍼, butter",
+    indigo: "mustard 케이블 니트, terra, brown 앵클 부츠, terra", burgundy: "camel 케이블 니트, pink, dbrown 로퍼, pink", white: "sage 케이블 니트, terra, brown 로퍼, terra", green: "pink 케이블 니트, ivory, burgundy 로퍼, burgundy",
+    sage: "terra 케이블 니트, ivory, dbrown 로퍼, butter", mustard: "plum 케이블 니트, lavender, dbrown 로퍼, lavender", terra: "ivory 케이블 니트, sage, brown 로퍼, sage", pink: "burgundy 케이블 니트, ivory, burgundy 로퍼, navy",
+    lavender: "ivory 케이블 니트, green, white 스니커즈, green", cobalt: "butter 케이블 니트, orange, white 스니커즈, orange", teal: "camel 케이블 니트, mustard, dbrown 로퍼, mustard", dbrown: "sky 케이블 니트, orange, dbrown 로퍼, orange",
+    orange: "ivory 터틀넥, green, brown 로퍼, green", plum: "pink 케이블 니트, lavender, burgundy 로퍼, lavender",
   },
 };
 // 색 고르기 화면 2쪽: 기본 색과 포인트 색
@@ -102,15 +103,18 @@ const now = s => { const p = s[s.side]; return { side: s.side, k: p.k, c: p.c, l
 // 추천: [갈래, 색, 종류, 그림]의 목록
 const TABLES = [CLASSIC, OFFICE, WEEKEND, MOODS], split = p => { const [c, ...kind] = p.split(" "); return [c, kind.join(" ")]; };
 const isShirt = kind => kind.endsWith("셔츠") && kind !== "티셔츠", isJacket = kind => kind.endsWith("재킷"), isLight = kind => ["티셔츠", "폴로", "헨리넥"].includes(kind);
+const LAYERS = [["olive", "brown", "navy", "beige"], ["grey", "navy", "camel", "ivory"], ["olive", "navy", "grey", "camel"], ["ivory", "grey", "navy", "camel"]];
 const outfit = (q, look = q.look) => {
   const cells = TABLES[look][q.side][q.c].split(", ").map(split), short = cells.length === 3, [[pc, pt]] = cells, isTop = q.side === "top", topColor = isTop ? q.c : pc, topKind = isTop ? q.kind : pt, pants = isTop ? pc : q.c;
   const [shoe, shoeKind] = cells[short ? 1 : 2], point = cells[short ? 2 : 3][0], sock = !short ? cells[1][0] : lum(COLORS[pants][1]) < 0.12 && pants !== "indigo" ? pants : shoe === "white" ? "white" : "ivory";
   const leather = shoe === "burgundy" ? "dbrown" : shoe === "white" ? "brown" : shoe, belt = ["벨트", leather, look ? "슬림 벨트" : "가죽 벨트", "belt"], watch = ["시계", look === 2 ? "silver" : leather, look === 2 ? "메탈 시계" : "가죽 시계", "watch"];
   const base = look ? "ivory" : "white", inner = ["이너", topColor === base || point === base || topColor === "white" ? "sky" : base, look ? "줄무늬 셔츠" : "셔츠", "shirt-folded"], tie = ["타이", point, ["니트 타이", "실크 타이", "줄무늬 타이", "실크 타이"][look], "tie"];
   const scarf = (part, kind) => [part, point, kind, "scarf"], shirt = isShirt(topKind);
-  const extras = isJacket(topKind) ? [tie, inner, belt] : shirt && !look ? [tie, ["베스트", cells[4][0], "트위드 베스트", "vest"], belt] : shirt && look === 2 ? [scarf("긴스카프", "롱 스카프"), belt, watch] : shirt ? [tie, belt, watch]
-    : look === 0 ? [scarf("스카프", "반다나"), belt, watch] : topKind === "티셔츠" && look === 1 ? [belt, watch] : isLight(topKind) ? [scarf("스카프", "스카프"), belt, watch]
-      : look === 1 ? [["이너", topColor === "white" ? "sky" : "white", "셔츠", "shirt-folded"], belt, watch] : look === 2 ? [scarf("머플러", "울 머플러"), belt, watch] : [scarf("실크", "실크 스카프"), belt, watch];
+  // 얇은 상의 한 장은 말라 보이니 겹칠 옷을 더한다. 색은 상의, 하의, 포인트와 겹치지 않는 것
+  const layerColor = LAYERS[look].find(c => ![topColor, pants, point].includes(c)), layer = (part, kind, icon, c = layerColor) => [part, c, kind, icon], cardigan = c => layer("겉옷", "카디건", "vest", c);
+  const extras = isJacket(topKind) ? [tie, inner, belt] : shirt ? [[tie, ["베스트", (cells[4] ?? ["olive"])[0], "트위드 베스트", "vest"], belt], [tie, layer("베스트", "니트 베스트", "vest"), belt], [cardigan(point), belt, watch], [tie, cardigan(), belt]][look]
+    : topKind === "티셔츠" ? [layer("겉옷", "오버셔츠", "shirt-folded"), look === 1 ? watch : scarf("스카프", look ? "스카프" : "반다나"), belt] : topKind === "폴로" ? [cardigan(), belt, watch]
+      : look === 0 ? [scarf("스카프", "반다나"), belt, watch] : look === 1 ? [["이너", topColor === "white" ? "sky" : "white", "셔츠", "shirt-folded"], belt, watch] : look === 2 ? [scarf("머플러", "울 머플러"), belt, watch] : [scarf("실크", "실크 스카프"), belt, watch];
   return [[isTop ? "하의" : "상의", pc, pt, isTop ? "pants" : isLight(pt) ? "t-shirt" : "shirt-folded"], ["양말", sock, look ? "립 양말" : "부츠 양말", "sock"],
     ["신발", shoe, shoeKind, shoeKind === "스니커즈" ? "sneaker" : shoeKind.endsWith("부츠") ? "boot" : "shoe"], ...extras];
 };
@@ -148,31 +152,33 @@ const figure = (q, items, w, look = q.look) => {
   const edge = c => (dark(c) ? "#FFFFFF73" : "#1A213659"), seam = c => (dark(c) ? "#FFFFFF4D" : "#1A213633");
   const line = (d, color, o) => Path({ d: cut(d), stroke: color, lineWidth: thin, lineCap: "round", width: w, height: h, ...o });
   const piece = (d, c, flip) => [Path({ d: cut(d, flip), fill: hex(c), width: w, height: h }), Path({ d: cut(d, flip), stroke: edge(c), lineWidth: thin, width: w, height: h })], pair = (d, c) => { const both = [...cut(d), ...cut(d, true)]; return [Path({ d: both, fill: hex(c), width: w, height: h }), Path({ d: both, stroke: edge(c), lineWidth: thin, width: w, height: h })]; };
-  const sock = get("양말")[1], [, shoe, shoeKind] = get("신발"), tie = get("타이"), watch = get("시계"), muffler = get("머플러"), scarf = get("스카프"), inner = get("이너"), belt = get("벨트")[1], boots = shoeKind.endsWith("부츠"), silk = get("실크"), long = get("긴스카프"), vest = get("베스트"), sneakers = shoeKind === "스니커즈";
+  const sock = get("양말")[1], [, shoe, shoeKind] = get("신발"), tie = get("타이"), watch = get("시계"), muffler = get("머플러"), scarf = get("스카프"), inner = get("이너"), belt = get("벨트")[1], boots = shoeKind.endsWith("부츠"), silk = get("실크"), over = get("겉옷"), vest = get("베스트"), sneakers = shoeKind === "스니커즈";
   const modern = look > 0, blouson = look > 1 && isJacket(tk), jacket = isJacket(tk) && !blouson, tee = tk === "티셔츠", polo = tk === "폴로", shirt = isShirt(tk), tucked = shirt || modern && tk !== "카디건", collar = c => pair("M38 8L50 17L42 27L33 12Z", c);
   const tieOn = tie ? piece(jacket ? "M46 16L54 16L52 22L54 44L50 58L46 44L48 22Z" : "M46 16L54 16L52 22L56 70L50 78L44 70L48 22Z", tie[1]).concat(tie[2] === "줄무늬 타이" ? line((jacket ? [30, 38, 46] : [32, 42, 52, 62]).map(y => "M47 " + (y + 4) + "L53 " + y).join(""), "#F1E8D3", { lineWidth: thin * 2 }) : []) : null;
   const stripes = c => line([30, 35, 40, 45, 55, 60, 65, 70].map(x => "M" + x + " 24L" + x + " 84").join(""), seam(c));
   const beltOn = [piece("M26 83L74 83L74 88L26 88Z", belt), line("M47 83L53 83L53 88L47 88Z", "#D9C9A0")];
-  const flare = pk.includes("플레어") || look > 1 && pk === "데님", crease = modern ? ["M36 98L33 178", "M64 98L67 178"] : ["M37 98L33 176", "M63 98L67 176"];
-  const trouser = pk.includes("데님") ? line("M25 100L35 97L37 88M75 100L65 97L63 88" + (flare ? "M20 176L46 176M54 176L80 176" : modern ? "M21 176L46 176M54 176L79 176" : "M23 172L42 172M58 172L77 172"), seam(pc))
-    : pk.includes("코듀로이") ? line([28, 33, 38, 62, 67, 72].map(x => "M" + x + " 98L" + (x < 50 ? x - 1 : x + 1) + " 176").join(""), seam(pc)) : line(crease.join(""), seam(pc));
+  const flare = pk.includes("부츠컷") || look > 1 && pk === "데님", crease = modern ? ["M36 98L33 178", "M64 98L67 178"] : ["M37 98L33 176", "M63 98L67 176"];
+  const trouser = pk.includes("데님") ? line("M25 100L35 97L37 88M75 100L65 97L63 88" + (flare ? "M21 176L45 176M55 176L79 176" : modern ? "M22 176L45 176M55 176L78 176" : "M23 172L42 172M58 172L77 172"), seam(pc))
+    : pk.includes("코듀로이") ? line([28, 33, 38, 62, 67, 72].map(x => "M" + x + " 98L" + (x < 50 ? x - 1 : x + 1) + " 176").join(""), seam(pc)) : line(crease.join("") + (pk.includes("투턱") ? "M33 89L32 104M67 89L68 104M41 89L40 100M59 89L60 100" : ""), seam(pc));
   return ZStack({ width: w, height: h, label: "전체 착장, " + brief(tc, tk) + ", " + brief(pc, pk) + ", " + brief(sock, "양말") + ", " + brief(shoe, shoeKind) },
     pair("M27 172L40 172L40 190L27 190Z", sock), pair(boots ? "M26 179L42 179L42 197L12 197Q10 190 20 188Q26 186 26 179Z" : "M28 185Q35 189 42 185L42 197L12 197Q10 190 19 189Q25 188 28 185Z", shoe),
     sneakers ? [line("M13 194L41 194", "#1A213680"), line("M59 194L87 194", "#1A213680")] : null,
-    piece(flare ? "M27 84L73 84L74 132L82 182L54 182L54 132L51 114L49 114L46 132L46 182L18 182L26 132Z" : modern ? "M27 84L73 84L80 182L54 182L51 116L49 116L46 182L20 182Z" : "M27 84L73 84L78 178L58 178L51 114L49 114L42 178L22 178Z", pc), trouser,
+    piece(flare ? "M27 84L73 84L74 132L80 182L55 182L55 132L51 114L49 114L45 132L45 182L20 182L26 132Z" : modern ? "M27 84L73 84L79 182L55 182L51 116L49 116L45 182L21 182Z" : "M27 84L73 84L78 178L58 178L51 114L49 114L42 178L22 178Z", pc), trouser,
     blouson ? [piece(LONG.replaceAll("HEM", "85"), inner[1]), stripes(inner[1]), collar(inner[1]), tieOn, beltOn, pair("M37 8C32 11 26 13 21 16Q12 19 10 30L2 79L15 84L24 50L23 84L25 92L42 92L42 84L41 34Z", tc), pair("M37 6L30 12L30 28L42 25Z", tc),
       line("M23 84L42 84M58 84L77 84M27 42L38 42L38 47L27 47ZM62 42L73 42L73 47L62 47ZM4 73L16 77M96 73L84 77", edge(tc))]
     : jacket ? [piece("M36 8Q50 17 64 8L62 70L38 70Z", inner[1]), collar(inner[1]), tieOn,
       piece("M36 7C31 11 26 13 21 16Q14 19 12 30L4 80L15 83L25 46L24 98L48 98L50 66Z", tc), piece("M36 7C31 11 26 13 21 16Q14 19 12 30L4 80L15 83L25 46L24 98L52 98L50 66Z", tc, true),
       line("M36 7L31 27L37 29L50 66L63 29L69 27L64 7", edge(tc)), line("M29 76L40 76M60 76L71 76M62 42L70 41", edge(tc))]
-      : [piece((tee || polo ? SHORT : LONG).replaceAll("HEM", tucked ? "85" : "93"), tc),
+      : [piece(((tee || polo) && !over ? SHORT : LONG).replaceAll("HEM", tucked ? "85" : "93"), tc),
         shirt ? [tk === "줄무늬 셔츠" ? stripes(tc) : null, line("M50 18L50 84", seam(tc)), line("M58 40L68 40L68 50L58 50Z", seam(tc)), tk === "웨스턴 셔츠" ? [line("M20 22L28 32L36 27L44 34", edge(tc)), line("M80 22L72 32L64 27L56 34", edge(tc)), line("M32 42L42 42L42 53L37 56L32 53Z", edge(tc))] : null,
-          collar(tc), tieOn, vest ? [piece("M34 13L50 48L66 13L75 20L74 34L75 86L60 91L50 84L40 91L25 86L26 34L25 20Z", vest[1]), line("M50 48L50 84", edge(vest[1])), line("M31 66L40 66", edge(vest[1])), line("M60 66L69 66", edge(vest[1])), collar(tc)] : null, long ? pair("M38 11L43 17L43 73L37 73Z", long[1]) : null, vest ? null : beltOn] : tucked ? beltOn : null,
+          collar(tc), tieOn, vest ? vest[2] === "니트 베스트" ? [piece("M34 13L50 44L66 13L75 20L74 34L75 91L25 91L26 34L25 20Z", vest[1]), line("M25 85L75 85M37 13L50 39L63 13", edge(vest[1])), collar(tc)] : [piece("M34 13L50 48L66 13L75 20L74 34L75 86L60 91L50 84L40 91L25 86L26 34L25 20Z", vest[1]), line("M50 48L50 84", edge(vest[1])), line("M31 66L40 66", edge(vest[1])), line("M60 66L69 66", edge(vest[1])), collar(tc)] : null, vest ? null : beltOn] : tucked ? beltOn : null,
         polo ? [line("M50 18L50 40", seam(tc)), collar(tc)] : null, tee ? line("M35 10Q50 23 65 10", seam(tc)) : null,
-        tk === "니트" ? [line("M35 10Q50 24 65 10", seam(tc)), tucked ? null : line("M25 87L75 87", seam(tc)), inner ? collar(inner[1]) : null, inner ? pair("M4 80L15 83L14 88L3 85Z", inner[1]) : null, line("M6 74L17 77", seam(tc)), line("M94 74L83 77", seam(tc))] : null,
+        tk.endsWith("니트") ? [tk === "케이블 니트" ? line([38, 50, 62].map(x => "M" + x + " 28" + [0, 1, 2, 3, 4, 5].map(i => "L" + (x + (i % 2 ? -2.5 : 2.5)) + " " + (33 + i * 9)).join("")).join(""), edge(tc)) : null, line("M35 10Q50 24 65 10", seam(tc)), tucked ? null : line("M25 87L75 87", seam(tc)), inner ? collar(inner[1]) : null, inner ? pair("M4 80L15 83L14 88L3 85Z", inner[1]) : null, line("M6 74L17 77", seam(tc)), line("M94 74L83 77", seam(tc))] : null,
         tk === "헨리넥" ? [line("M35 10Q50 24 65 10", seam(tc)), line("M47 18L47 42L53 42L53 18", seam(tc))] : null,
         tk === "터틀넥" ? piece("M38 2L62 2L63 13Q50 18 37 13Z", tc) : null,
         tk === "카디건" ? [piece("M38 8Q50 17 62 8L50 46Z", tc === "white" ? "sky" : "white"), line("M50 46L50 93", edge(tc)), line("M25 87L75 87", seam(tc))] : null],
+    over ? [pair("M37 8C32 11 26 13 21 16Q12 19 10 30L2 79L15 84L24 50L23 92L41 92L41 40Z", over[1]), over[2] === "오버셔츠" ? pair("M37 6L30 12L31 27L41 24Z", over[1]) : null,
+      line(over[2] === "오버셔츠" ? "M27 42L37 42L37 53L27 53ZM63 42L73 42L73 53L63 53ZM4 73L16 77M96 73L84 77" : "M23 86L41 86M59 86L77 86M38 10L38 92M62 10L62 92M4 73L16 77M96 73L84 77M27 68L34 68M66 68L73 68", edge(over[1]))] : null,
     muffler ? [piece("M42 20L53 21L52 64L41 64Z", muffler[1]), line("M43 59L51 59", seam(muffler[1])), piece("M35 5Q50 14 65 5L67 17Q50 28 33 17Z", muffler[1])] : null,
     silk ? [piece("M46 18L54 18L58 72L51 78L44 73Z", silk[1]), piece("M43 17L49 18L44 40L38 36Z", silk[1]), piece("M36 7Q50 17 64 7L64 14Q50 24 36 14Z", silk[1])] : null,
     scarf ? [piece("M47 18L53 18L59 33L50 28L41 33Z", scarf[1]), piece("M36 7Q50 17 64 7L64 14Q50 24 36 14Z", scarf[1])] : null,
@@ -186,6 +192,9 @@ const kinds = q => HStack({ spacing: 8, maxWidth: "infinity", margin: { horizont
 const looks = (q, h) => HStack({ spacing: 8, maxWidth: "infinity" }, LOOKS.map((name, i) => Button({ action: "look", args: { i }, maxWidth: "infinity", label: name + (q.look === i ? ", 선택됨" : "") },
   VStack({ spacing: 8, height: h, maxWidth: "infinity", cornerRadius: 16, border: { color: q.look === i ? ink : rim, width: q.look === i ? 2 : 1 } }, h > 100 ? figure(q, outfit(q, i), 50, i) : HStack({ spacing: -4 }, outfit(q, i).slice(0, 4).map(p => dot(p[1], 18))), t(name, 13, q.look === i ? "bold" : "regular")))));
 
+// 작은 위젯의 한 줄에 들어가는 짧은 이름
+const SHORT_KIND = { "코듀로이": "골덴", "오버셔츠": "셔켓", "스니커즈": "운동화" };
+
 widget = {
   layout: 2,
   initialState: { side: "top", top: { k: 0, c: "sky" }, bottom: { k: 0, c: "navy" }, look: 0, page: 0 },
@@ -194,7 +203,7 @@ widget = {
     const nextLook = o => key(LOOKS[q.look], "look", { i: (q.look + 1) % LOOKS.length }, { icon: "arrows-clockwise", ...o });
     if (f === "small") return VStack(root,
       HStack({ spacing: 8, margin: { horizontal: -4 } }, colorKey(q, dot(q.c, 32)), key(q.kind, "kind", { next: true }, { maxWidth: "infinity" })), Spacer({ minLength: 0 }),
-      items.slice(0, 4).map(([, c, kind], i) => HStack({ spacing: 6, height: 20, ...FILL }, dot(c, 18), t(brief(c, kind), 13, i ? "regular" : "bold", { ...FILL, minScale: 0.8, ...(i ? { color: gray } : { accentable: true }) }))));
+      items.slice(0, 4).map(([, c, kind], i) => HStack({ spacing: 6, height: 20, ...FILL }, dot(c, 18), t(brief(c, SHORT_KIND[kind.split(" ").pop()] ?? kind), 13, i ? "regular" : "bold", { ...FILL, ...(i ? { color: gray } : { accentable: true }) }))));
     // 왼쪽에 전체 착장, 오른쪽에 색 동그라미와 이름
     if (f === "medium") return HStack({ ...root, align: "center", spacing: 14 }, figure(q, items, 60), VStack({ spacing: 0, maxWidth: "infinity", maxHeight: "infinity" },
       HStack({ spacing: 8, maxWidth: "infinity", margin: { trailing: -4 } }, colorKey(q, dot(q.c, 32)), key(q.kind, "kind", { next: true }, { icon: "caret-right", maxWidth: "infinity" }), nextLook({ width: 88 })), Spacer({ minLength: 0 }),
