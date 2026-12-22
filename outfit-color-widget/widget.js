@@ -72,15 +72,42 @@ const key = (label, action, args, { selected, icon, whole, ...o } = {}) => Butto
 const palette = q => { const names = Object.keys(PAIRS[q.side]); return VStack({ spacing: 8, maxWidth: "infinity" }, [0, 7].map(from => HStack({ spacing: 0, maxWidth: "infinity" }, names.slice(from, from + 7).flatMap((c, i) => [i ? Spacer({ minLength: 0 }) : null,
   Button({ action: "color", args: { c }, label: COLORS[c][0] + (c === q.c ? ", 선택됨" : "") }, ZStack({ width: 32, height: 32 }, plainDot(c, 32), c === q.c ? Icon("check", { font: 17, weight: "bold", color: on(c) }) : null))])))); };
 const colorKey = (q, o) => Button({ action: "nextColor", label: "색 바꾸기, 지금 " + COLORS[q.c][0] }, o);
-// 첫 줄(하의나 상의)은 크게, 나머지는 같은 높이로
-const hero = ([part, c, kind, icon], d, font) => [dot(c, d, icon), VStack({ align: "leading", spacing: 8, ...FILL }, t(COLORS[c][0], font, "bold", { accentable: true }), t(kind, 15, "regular", { color: gray }))];
-const row = (item, h, big, side) => { const [part, c, kind, icon] = item, end = side ?? t(part, 13, "regular", { color: gray, fixedSize: true });
-  return HStack({ spacing: 12, height: h, maxWidth: "infinity" }, big ? hero(item, 56, 28) : [HStack({ width: 56 }, dot(c, Math.min(h - 8, 40), icon)),
-    HStack({ spacing: 8, ...FILL }, t(side ? COLORS[c][2] ?? COLORS[c][0] : COLORS[c][0], 15, "semibold", { fixedSize: true }), t(side ? kind.split(" ").pop() : kind, 15, "regular", { color: gray }))], end); };
+// 전체 착장 그림. 가로 100, 세로 200 칸 위에 옷을 입는 순서대로 겹친다. flip: 좌우를 뒤집은 짝
+const cut = (s, flip) => s.split(/(?=[MLQCZ])/).map(p => [p[0], ...(p.slice(1).match(/[\d.]+/g) ?? []).map((n, i) => (i % 2 ? n / 200 : (flip ? 100 - n : +n) / 100))]);
+const LONG = "M38 8C33 12 26 13 21 16Q14 19 12 30L4 80L15 83L25 46L25 HEML75 HEML75 46L85 83L96 80L88 30Q86 19 79 16C74 13 67 12 62 8Q50 17 38 8Z", SHORT = "M38 8C33 12 26 13 21 16Q14 19 11 30L4 48L18 54L25 42L25 HEML75 HEML75 42L82 54L96 48L89 30Q86 19 79 16C74 13 67 12 62 8Q50 17 38 8Z";
+const figure = (q, items, w, look = q.look) => {
+  const isTop = q.side === "top", get = part => items.find(p => p[0] === part), [, tc, tk] = isTop ? [0, q.c, q.kind[0]] : items[0], [, pc, pk] = isTop ? items[0] : [0, q.c, q.kind[0]];
+  const hex = c => COLORS[c][1], dark = c => lum(hex(c)) < 0.19, h = w * 2, thin = Math.max(0.75, w / 110);
+  const edge = c => (dark(c) ? "#FFFFFF73" : "#1A213659"), seam = c => (dark(c) ? "#FFFFFF4D" : "#1A213633");
+  const line = (d, color, o) => Path({ d: cut(d), stroke: color, lineWidth: thin, lineCap: "round", width: w, height: h, ...o });
+  const piece = (d, c, flip) => [Path({ d: cut(d, flip), fill: hex(c), width: w, height: h }), Path({ d: cut(d, flip), stroke: edge(c), lineWidth: thin, width: w, height: h })], pair = (d, c) => [piece(d, c), piece(d, c, true)];
+  const sock = get("양말")[1], [, shoe, shoeKind] = get("신발"), tie = get("타이"), watch = get("시계"), inner = get("이너"), belt = get("벨트")[1], boots = shoeKind === "처카부츠", sneakers = shoeKind === "스니커즈";
+  const jacket = tk === "재킷", tee = tk === "티셔츠", polo = tk === "폴로", tucked = tk === "셔츠", collar = c => pair("M38 8L50 17L42 27L33 12Z", c);
+  const tieOn = tie ? piece(jacket ? "M46 16L54 16L52 22L54 44L50 58L46 44L48 22Z" : "M46 16L54 16L52 22L56 70L50 78L44 70L48 22Z", tie[1]) : null;
+  const trouser = pk.includes("데님") ? [line("M25 100L35 97L37 88", seam(pc)), line("M75 100L65 97L63 88", seam(pc)), line("M23 172L42 172", seam(pc)), line("M58 172L77 172", seam(pc))]
+    : pk.includes("코듀로이") ? [28, 33, 38, 62, 67, 72].map(x => line("M" + x + " 98L" + (x < 50 ? x - 1 : x + 1) + " 176", seam(pc))) : [line("M37 98L33 176", seam(pc)), line("M63 98L67 176", seam(pc))];
+  return ZStack({ width: w, height: h, label: "전체 착장, " + brief(tc, tk) + ", " + brief(pc, pk) + ", " + brief(sock, "양말") + ", " + brief(shoe, shoeKind) },
+    pair("M27 172L40 172L40 190L27 190Z", sock), pair(boots ? "M26 179L42 179L42 197L12 197Q10 190 20 188Q26 186 26 179Z" : "M28 185Q35 189 42 185L42 197L12 197Q10 190 19 189Q25 188 28 185Z", shoe),
+    sneakers ? [line("M13 194L41 194", "#1A213680"), line("M59 194L87 194", "#1A213680")] : null,
+    piece("M27 84L73 84L78 178L58 178L51 114L49 114L42 178L22 178Z", pc), trouser,
+    jacket ? [piece("M36 8Q50 17 64 8L62 70L38 70Z", inner[1]), inner[2] === "셔츠" ? collar(inner[1]) : null, tieOn,
+      piece("M36 7C31 11 26 13 21 16Q14 19 12 30L4 80L15 83L25 46L24 98L48 98L50 66Z", tc), piece("M36 7C31 11 26 13 21 16Q14 19 12 30L4 80L15 83L25 46L24 98L52 98L50 66Z", tc, true),
+      line("M36 7L31 27L37 29L50 66L63 29L69 27L64 7", edge(tc)), line("M29 76L40 76", edge(tc)), line("M60 76L71 76", edge(tc)), line("M62 42L70 41", edge(tc))]
+      : [piece((tee || polo ? SHORT : LONG).replaceAll("HEM", tucked ? "85" : "93"), tc),
+        tucked ? [line("M50 18L50 84", seam(tc)), line("M58 40L68 40L68 50L58 50Z", seam(tc)), collar(tc), tieOn, piece("M26 83L74 83L74 88L26 88Z", belt), line("M47 83L53 83L53 88L47 88Z", "#D9C9A0")] : null,
+        polo ? [line("M50 18L50 40", seam(tc)), collar(tc)] : null, tee ? line("M35 10Q50 23 65 10", seam(tc)) : null,
+        tk === "니트" ? [line("M35 10Q50 24 65 10", seam(tc)), line("M25 87L75 87", seam(tc)), line("M6 74L17 77", seam(tc)), line("M94 74L83 77", seam(tc))] : null,
+        tk === "터틀넥" ? [piece("M38 2L62 2L63 13Q50 18 37 13Z", tc), line("M25 87L75 87", seam(tc))] : null,
+        tk === "카디건" ? [piece("M38 8Q50 17 62 8L50 46Z", tc === "white" ? "sky" : "white"), line("M50 46L50 93", edge(tc)), line("M25 87L75 87", seam(tc))] : null],
+    watch ? [piece("M7 80L13 80L13 98L7 98Z", watch[1]), piece("M5 85L15 85L15 93L5 93Z", "white")] : null);
+};
+// 그림 옆의 한 줄. two: 색과 종류를 두 줄로
+const row = ([, c, kind, icon], h, d, two, font = 15) => HStack({ spacing: two ? 10 : 8, height: h, ...FILL }, dot(c, d, d >= 28 ? icon : null),
+  (two ? VStack : HStack)({ align: two ? "leading" : "center", spacing: two && font === 13 ? 4 : 8, ...FILL }, t(COLORS[c][0], font, "semibold", { fixedSize: true }), t(kind, two ? 13 : font, "regular", { color: gray })));
 const sides = q => HStack({ spacing: 8, maxWidth: "infinity" }, [["top", "상의"], ["bottom", "하의"]].map(([s, name]) => key(name, "side", { s }, { selected: q.side === s, maxWidth: "infinity" })));
 const kinds = q => HStack({ spacing: 8, maxWidth: "infinity", margin: { horizontal: -4 } }, KINDS[q.side].map(([name], k) => key(name, "kind", { k }, { selected: q.k === k, whole: true, padding: { horizontal: 12 }, maxWidth: "infinity" })));
 const looks = (q, h) => HStack({ spacing: 8, maxWidth: "infinity" }, LOOKS.map((name, i) => Button({ action: "look", args: { i }, maxWidth: "infinity", label: name + (q.look === i ? ", 선택됨" : "") },
-  VStack({ spacing: 8, height: h, maxWidth: "infinity", cornerRadius: 16, border: { color: q.look === i ? ink : rim, width: q.look === i ? 2 : 1 } }, HStack({ spacing: -4 }, outfit(q, i).slice(0, 4).map(p => dot(p[1], h > 100 ? 26 : 22))), t(name, 13, q.look === i ? "bold" : "regular")))));
+  VStack({ spacing: 8, height: h, maxWidth: "infinity", cornerRadius: 16, border: { color: q.look === i ? ink : rim, width: q.look === i ? 2 : 1 } }, h > 100 ? figure(q, outfit(q, i), 50) : HStack({ spacing: -4 }, outfit(q, i).slice(0, 4).map(p => dot(p[1], 22))), t(name, 13, q.look === i ? "bold" : "regular")))));
 
 widget = {
   layout: 2,
@@ -91,20 +118,17 @@ widget = {
     if (f === "small") return VStack(root,
       HStack({ spacing: 8, margin: { horizontal: -4 } }, colorKey(q, dot(q.c, 32)), key(q.kind[0], "kind", { next: true }, { maxWidth: "infinity" })), Spacer({ minLength: 0 }),
       items.slice(0, 4).map(([, c, kind], i) => HStack({ spacing: 6, height: 20, ...FILL }, dot(c, 18), t(brief(c, kind), 13, i ? "regular" : "bold", { ...FILL, minScale: 0.9, ...(i ? { color: gray } : { accentable: true }) }))));
-    if (f === "medium") return VStack(root,
-      HStack({ spacing: 8, margin: { horizontal: -4 } }, colorKey(q, HStack({ spacing: 6, height: 32, width: 104, clip: "capsule", border: { color: rim, width: 1 } }, dot(q.c, 20), t(COLORS[q.c][2] ?? COLORS[q.c][0], 13, "semibold"))),
-        key(q.kind[0], "kind", { next: true }, { icon: "caret-right", maxWidth: "infinity" }), nextLook({ width: 100 })), Spacer({ minLength: 0 }),
-      HStack({ spacing: 12, height: 80, maxWidth: "infinity" }, hero(items[0], 44, 20),
-        VStack({ align: "leading", spacing: 4, width: 126 }, items.slice(1, 4).map(([, c, kind]) => HStack({ spacing: 6, height: 24, ...FILL }, dot(c, 22), t(brief(c, kind), 13, "semibold", FILL))))));
-    if (f === "large") {
-      const extra = items[4], side = HStack({ spacing: 6 }, dot(extra[1], 24), t(brief(extra[1], extra[2]), 13, "semibold"));
-      return VStack(root, HStack({ spacing: 8, maxWidth: "infinity", margin: { horizontal: -4 } }, [["top", "상의"], ["bottom", "하의"]].map(([s, name]) => key(name, "side", { s }, { selected: q.side === s, width: 49 })),
-        key(q.kind[0], "kind", { next: true, stay: true }, { icon: "caret-right", maxWidth: "infinity" }), nextLook({ width: 88 })), Spacer({ minLength: 0 }), palette(q), Spacer({ minLength: 0 }),
-        items.slice(0, 4).map((p, i) => row(p, i ? 41 : 64, !i, i === 3 ? side : null)));
-    }
-    const list = (first, h) => items.slice(0, 6).map((p, i) => row(p, i ? h : first, !i)), picks = VStack({ spacing: 8, maxWidth: "infinity" }, sides(q), kinds(q), palette(q));
-    if (f === "extraLarge") return VStack(root, picks, Spacer({ minLength: 0 }), items.length > 5 ? list(64, 42) : list(64, 52), Spacer({ minLength: 0 }), looks(q, 64));
-    return HStack({ ...root, align: "top", spacing: 32 }, VStack({ spacing: 0, maxWidth: "infinity", maxHeight: "infinity" }, picks, Spacer({ minLength: 0 }), looks(q, 144)), VStack({ align: "leading", spacing: 0, ...FILL }, items.length > 5 ? list(64, 50) : list(64, 62)));
+    // 왼쪽에 전체 착장, 오른쪽에 색 동그라미와 이름
+    if (f === "medium") return HStack({ ...root, align: "center", spacing: 14 }, figure(q, items, 60), VStack({ spacing: 0, maxWidth: "infinity", maxHeight: "infinity" },
+      HStack({ spacing: 8, maxWidth: "infinity", margin: { trailing: -4 } }, colorKey(q, dot(q.c, 32)), key(q.kind[0], "kind", { next: true }, { icon: "caret-right", maxWidth: "infinity" }), nextLook({ width: 88 })), Spacer({ minLength: 0 }),
+      items.slice(0, 4).map(p => row(p, 20, 18, false, 13))));
+    if (f === "large") return VStack(root, HStack({ spacing: 8, maxWidth: "infinity", margin: { horizontal: -4 } }, [["top", "상의"], ["bottom", "하의"]].map(([s, name]) => key(name, "side", { s }, { selected: q.side === s, width: 49 })),
+      key(q.kind[0], "kind", { next: true, stay: true }, { icon: "caret-right", maxWidth: "infinity" }), nextLook({ width: 88 })), Spacer({ minLength: 0 }), palette(q), Spacer({ minLength: 0 }),
+      HStack({ spacing: 14, height: 188, maxWidth: "infinity" }, figure(q, items, 92), VStack({ spacing: 0, ...FILL }, items.slice(0, 5).map(p => row(p, 37, 28)))));
+    const picks = VStack({ spacing: 8, maxWidth: "infinity" }, sides(q), kinds(q), palette(q));
+    const worn = (w, h, font) => HStack({ spacing: 16, height: h, maxWidth: "infinity" }, figure(q, items, w), VStack({ spacing: 0, ...FILL }, items.map(p => row(p, Math.floor(h / items.length), 36, true, font))));
+    if (f === "extraLarge") return VStack(root, picks, Spacer({ minLength: 0 }), worn(130, 276, 13), Spacer({ minLength: 0 }), looks(q, 64));
+    return HStack({ ...root, align: "top", spacing: 32 }, VStack({ spacing: 0, maxWidth: "infinity", maxHeight: "infinity" }, picks, Spacer({ minLength: 0 }), looks(q, 144)), worn(154, 316));
   },
   extraWide: ctx => widget.render(ctx),
   actions: {

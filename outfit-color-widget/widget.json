@@ -1,1 +1,20 @@
-{"skill": "0c962cd2.1e97acc0", "harness": "1.1", "name": "오늘의 배색", "prompt": "컬러 조합을 추천해주는 휴대폰 위젯. 상의 또는 하의 색상과 옷 종류 하나를 선택하면 나머지 색을 추천: 하의(색/종류, 예: 데님, 코듀로이, 치노), 양말, 신발(색/종류, 예: 스니커즈, 구두, 로퍼), 어울리는 악세서리(넥타이는 색까지). 핀터레스트 느낌, 비즈니스 코어와 클래식 느낌. 색은 동그란 원에 나타내서 한눈에 알 수 있게.", "look": {"level": 3, "style": "Color stack", "idea": "Pick one garment, see the matching colors", "hero": "stack of color circles from trousers to tie", "archetype": "color-coded list", "palette": "white ground, deep navy ink, real garment colors", "type": "default"}, "hosts": [], "location": false, "settings": [], "connector": null, "updates": []}
+{
+ "skill": "0c962cd2.25dcee0c",
+ "harness": "1.1",
+ "name": "오늘의 배색",
+ "prompt": "컬러 조합을 추천해주는 휴대폰 위젯. 상의 또는 하의 색상과 옷 종류 하나를 선택하면 나머지 색을 추천: 하의(색/종류, 예: 데님, 코듀로이, 치노), 양말, 신발(색/종류, 예: 스니커즈, 구두, 로퍼), 어울리는 악세서리(넥타이는 색까지). 핀터레스트 느낌, 비즈니스 코어와 클래식 느낌. 색은 동그란 원에 나타내서 한눈에 알 수 있게. 선택한 옷과 추천 옷을 합쳐 전체 착장이 어떤 느낌인지 옷 그림으로 보여주기.",
+ "look": {
+  "level": 3,
+  "style": "Color stack",
+  "idea": "Pick one garment, see the matching colors",
+  "hero": "full outfit drawing beside its color circles",
+  "archetype": "color-coded list",
+  "palette": "white ground, deep navy ink, real garment colors",
+  "type": "default"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": []
+}
