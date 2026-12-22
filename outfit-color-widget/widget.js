@@ -99,22 +99,50 @@ const PAGES = {
   bottom: [["navy", "charcoal", "grey", "beige", "black", "brown", "indigo", "ivory", "lgrey", "khaki", "olive", "camel", "light"], ["orange", "mustard", "terra", "burgundy", "pink", "lavender", "plum", "sage", "green", "cobalt", "teal", "dbrown", "white"]],
 };
 const pageOf = (side, c) => (PAGES[side][1].includes(c) ? 1 : 0);
-const now = s => { const p = s[s.side]; return { side: s.side, k: p.k, c: p.c, look: s.look, page: s.page ?? 0, kind: KINDS[s.side][p.k] }; };
+// 날짜와 날씨. band 0 더움, 1 가벼운 차림, 2 쌀쌀함, 3 추움. 체감 온도로 나누고, 날씨를 모르면 달로 짐작한다
+const dayOf = (ms, zone) => new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms));
+const SEASON = [3, 3, 2, 2, 1, 0, 0, 0, 1, 2, 2, 3], bandOf = feel => (feel >= 24 ? 0 : feel >= 17 ? 1 : feel >= 9 ? 2 : 3);
+const isWet = c => (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95, isSnow = c => (c >= 71 && c <= 77) || c === 85 || c === 86;
+// 오늘의 추천: 평일은 오피스와 클래식 위주, 주말은 주말과 감성. 추천을 누를 때마다 다음 한 벌
+const DAY_LOOKS = { work: [1, 0, 3], rest: [2, 3, 0] }, DAY_KINDS = [[4, 3, 0], [0, 3, 2], [2, 0, 1, 3], [2, 0, 2, 4]];
+const pickOf = (day, turn, band) => {
+  const n = Math.round(Date.parse(day + "T00:00:00Z") / 864e5), rest = [0, 6].includes(new Date(n * 864e5).getUTCDay()), at = (list, i) => list[i % list.length];
+  const look = at(rest ? DAY_LOOKS.rest : DAY_LOOKS.work, n + turn), k = at(DAY_KINDS[band], n + turn + Math.floor((n + turn) / 3)), c = at(look === 3 ? PAGES.top.flat() : PAGES.top[0], n * 7 + turn * 5);
+  return { side: "top", k, c, look, page: pageOf("top", c) };
+};
+const now = ctx => {
+  const s = ctx.state, day = dayOf(ctx.now, ctx.timeZone), wx = s.wx?.day === day ? s.wx : null, band = wx ? bandOf(wx.feel) : SEASON[+day.slice(5, 7) - 1], mine = s.mine === day, p = s[s.side];
+  const pick = mine ? { side: s.side, k: p.k, c: p.c, look: s.look, page: s.page ?? 0 } : pickOf(day, s.turnDay === day ? s.turn : 0, band);
+  return { ...pick, kind: KINDS[pick.side][pick.k], day, mine, wx, band, wet: wx ? wx.wet : false, bare: s.bare === true };
+};
+// 직접 고르기 시작하면 지금 보이는 한 벌에서 이어 간다. 다음 날에는 다시 오늘의 추천
+const adopt = ctx => { const q = now(ctx), s = ctx.state; if (!q.mine) Object.assign(s, { side: q.side, [q.side]: { k: q.k, c: q.c }, look: q.look, page: q.page, mine: q.day }); return s; };
 // 추천: [갈래, 색, 종류, 그림]의 목록
 const TABLES = [CLASSIC, OFFICE, WEEKEND, MOODS], split = p => { const [c, ...kind] = p.split(" "); return [c, kind.join(" ")]; };
 const isShirt = kind => kind.endsWith("셔츠") && kind !== "티셔츠", isJacket = kind => kind.endsWith("재킷"), isLight = kind => ["티셔츠", "폴로", "헨리넥"].includes(kind);
 const LAYERS = [["olive", "brown", "navy", "beige"], ["grey", "navy", "camel", "ivory"], ["olive", "navy", "grey", "camel"], ["ivory", "grey", "navy", "camel"]];
+const COATS = [["navy", "dbrown", "olive", "camel"], ["charcoal", "camel", "navy", "grey"], ["camel", "navy", "olive", "grey"], ["beige", "charcoal", "navy", "olive"]], COAT_KIND = ["피코트", "울 코트", "더플 코트", "발마칸 코트"];
+// 더운 날에는 두꺼운 짝을 얇은 것으로, 비 오는 날에는 신발을 부츠로
+const lightTop = (kind, band) => (band > 1 ? kind : isJacket(kind) ? "셔츠" : kind === "케이블 니트" ? (band ? "니트" : "폴로") : ["카디건", "터틀넥"].includes(kind) ? (band ? "니트" : "티셔츠") : kind);
+const lightPants = (kind, band) => (band > 1 || !/코듀로이|트위드/.test(kind) ? kind : band ? "치노" : "린넨 팬츠");
+const shoesFor = ([c, kind], band, wet) => (wet ? [c === "white" ? "black" : c === "camel" ? "brown" : c, "첼시 부츠"] : band === 0 && kind.endsWith("부츠") ? [c, "로퍼"] : [c, kind]);
 const outfit = (q, look = q.look) => {
-  const cells = TABLES[look][q.side][q.c].split(", ").map(split), short = cells.length === 3, [[pc, pt]] = cells, isTop = q.side === "top", topColor = isTop ? q.c : pc, topKind = isTop ? q.kind : pt, pants = isTop ? pc : q.c;
-  const [shoe, shoeKind] = cells[short ? 1 : 2], point = cells[short ? 2 : 3][0], sock = !short ? cells[1][0] : lum(COLORS[pants][1]) < 0.12 && pants !== "indigo" ? pants : shoe === "white" ? "white" : "ivory";
+  const band = q.band ?? 2;
+  const cells = TABLES[look][q.side][q.c].split(", ").map(split), short = cells.length === 3, [[pc, raw]] = cells, isTop = q.side === "top", pt = (isTop ? lightPants : lightTop)(raw, band), topColor = isTop ? q.c : pc, topKind = isTop ? q.kind : pt, pants = isTop ? pc : q.c;
+  const [shoe, shoeKind] = shoesFor(cells[short ? 1 : 2], band, q.wet), point = cells[short ? 2 : 3][0], sock = !short ? cells[1][0] : lum(COLORS[pants][1]) < 0.12 && pants !== "indigo" ? pants : shoe === "white" ? "white" : "ivory";
   const leather = shoe === "burgundy" ? "dbrown" : shoe === "white" ? "brown" : shoe, belt = ["벨트", leather, look ? "슬림 벨트" : "가죽 벨트", "belt"], watch = ["시계", look === 2 ? "silver" : leather, look === 2 ? "메탈 시계" : "가죽 시계", "watch"];
-  const base = look ? "ivory" : "white", inner = ["이너", topColor === base || point === base || topColor === "white" ? "sky" : base, look ? "줄무늬 셔츠" : "셔츠", "shirt-folded"], tie = ["타이", point, ["니트 타이", "실크 타이", "줄무늬 타이", "실크 타이"][look], "tie"];
+  const plain = look ? "ivory" : "white", inner = ["이너", topColor === plain || point === plain || topColor === "white" ? "sky" : plain, look ? "줄무늬 셔츠" : "셔츠", "shirt-folded"], tie = ["타이", point, ["니트 타이", "실크 타이", "줄무늬 타이", "실크 타이"][look], "tie"];
   const scarf = (part, kind) => [part, point, kind, "scarf"], shirt = isShirt(topKind);
-  // 얇은 상의 한 장은 말라 보이니 겹칠 옷을 더한다. 색은 상의, 하의, 포인트와 겹치지 않는 것
-  const layerColor = LAYERS[look].find(c => ![topColor, pants, point].includes(c)), layer = (part, kind, icon, c = layerColor) => [part, c, kind, icon], cardigan = c => layer("겉옷", "카디건", "vest", c);
-  const extras = isJacket(topKind) ? [tie, inner, belt] : shirt ? [[tie, ["베스트", (cells[4] ?? ["olive"])[0], "트위드 베스트", "vest"], belt], [tie, layer("베스트", "니트 베스트", "vest"), belt], [cardigan(point), belt, watch], [tie, cardigan(), belt]][look]
-    : topKind === "티셔츠" ? [layer("겉옷", "오버셔츠", "shirt-folded"), look === 1 ? watch : scarf("스카프", look ? "스카프" : "반다나"), belt] : topKind === "폴로" ? [cardigan(), belt, watch]
-      : look === 0 ? [scarf("스카프", "반다나"), belt, watch] : look === 1 ? [["이너", topColor === "white" ? "sky" : "white", "셔츠", "shirt-folded"], belt, watch] : look === 2 ? [scarf("머플러", "울 머플러"), belt, watch] : [scarf("실크", "실크 스카프"), belt, watch];
+  // 겹쳐 입기는 쌀쌀한 날부터, 코트는 추운 날에만. 색은 상의, 하의, 포인트와 겹치지 않는 것
+  const free = list => list.find(c => ![topColor, pants, point].includes(c)), layer = (part, kind, icon, c = free(LAYERS[look])) => [part, c, kind, icon], cardigan = c => layer("겉옷", "카디건", "vest", c);
+  const layered = band > 1 && !q.bare, coat = band > 2 && !q.bare ? layer("겉옷", COAT_KIND[look], "coat-hanger", free(COATS[look])) : null, muffler = scarf("머플러", "울 머플러"), neck = scarf("스카프", look ? "스카프" : "반다나");
+  const vest = look ? layer("베스트", "니트 베스트", "vest") : ["베스트", (cells[4] ?? ["olive"])[0], "트위드 베스트", "vest"];
+  const knit = band === 0 ? [belt, watch] : look === 0 ? [neck, belt, watch] : look === 1 ? [["이너", topColor === "white" ? "sky" : "white", "셔츠", "shirt-folded"], belt, watch] : look === 2 ? (band > 1 ? [muffler, belt, watch] : [belt, watch]) : [scarf("실크", "실크 스카프"), belt, watch];
+  const base = isJacket(topKind) ? (coat ? [coat, inner, tie] : [tie, inner, belt])
+    : shirt ? (coat ? (look < 2 ? [coat, vest, tie] : [coat, look === 2 ? muffler : tie, belt]) : layered ? [[tie, vest, belt], [tie, vest, belt], [cardigan(point), belt, watch], [tie, cardigan(), belt]][look] : band && look !== 2 ? [tie, belt, watch] : [belt, watch])
+      : isLight(topKind) ? (coat ? [coat, muffler, belt] : layered ? (topKind === "폴로" ? [cardigan(), belt, watch] : [layer("겉옷", "오버셔츠", "shirt-folded"), look === 1 ? watch : neck, belt]) : band && look !== 1 ? [neck, belt, watch] : [belt, watch])
+        : coat && topKind !== "카디건" ? [coat, ...knit.slice(0, 2)] : knit;
+  const extras = q.wet ? [base[0], ["우산", pants === "navy" ? "dbrown" : "navy", "장우산", "umbrella"], base[1]] : base;
   return [[isTop ? "하의" : "상의", pc, pt, isTop ? "pants" : isLight(pt) ? "t-shirt" : "shirt-folded"], ["양말", sock, look ? "립 양말" : "부츠 양말", "sock"],
     ["신발", shoe, shoeKind, shoeKind === "스니커즈" ? "sneaker" : shoeKind.endsWith("부츠") ? "boot" : "shoe"], ...extras];
 };
@@ -137,12 +165,14 @@ const dot = (c, d, icon) => (icon ? ZStack({ width: d, height: d }, plainDot(c, 
 const brief = (c, kind) => (COLORS[c][2] ?? COLORS[c][0]) + " " + kind.split(" ").pop();
 const FILL = { maxWidth: "infinity", frameAlign: "leading" };
 
-const key = (label, action, args, { selected, icon, whole, ...o } = {}) => Button({ action, args, ...(selected ? { label: label + ", 선택됨" } : {}), ...(o.maxWidth ? { maxWidth: "infinity" } : {}) }, HStack({ spacing: 4, height: 32, clip: "capsule", ...(selected ? { background: ink } : { border: { color: rim, width: 1 } }), ...o },
+// 위치를 쓰는 위젯은 읽어 주는 말이 코드에 통째로 있어야 한다
+const PICKED = { "상의": "상의, 선택됨", "하의": "하의, 선택됨", "셔츠": "셔츠, 선택됨", "재킷": "재킷, 선택됨", "니트": "니트, 선택됨", "폴로": "폴로, 선택됨", "티셔츠": "티셔츠, 선택됨", "슬랙스": "슬랙스, 선택됨", "치노": "치노, 선택됨", "데님": "데님, 선택됨", "코듀로이": "코듀로이, 선택됨", "클래식": "클래식, 선택됨", "오피스": "오피스, 선택됨", "주말": "주말, 선택됨", "감성": "감성, 선택됨", "겉옷": "겉옷, 선택됨" };
+const key = (label, action, args, { selected, icon, whole, ...o } = {}) => Button({ action, args, ...(selected ? { label: PICKED[label] } : {}), ...(o.maxWidth ? { maxWidth: "infinity" } : {}) }, HStack({ spacing: 4, height: 32, clip: "capsule", ...(selected ? { background: ink } : { border: { color: rim, width: 1 } }), ...o },
   t(label, 13, "semibold", { color: selected ? ground : ink, ...(whole ? { fixedSize: true } : {}) }), icon ? Icon(icon, { font: 17, color: gray }) : null));
-const swatch = (q, c) => Button({ action: "color", args: { c }, label: COLORS[c][0] + (c === q.c ? ", 선택됨" : "") }, ZStack({ width: 32, height: 32 }, plainDot(c, 32), c === q.c ? Icon("check", { font: 17, weight: "bold", color: on(c) }) : null));
+const swatch = (q, c) => Button({ action: "color", args: { c }, label: c === q.c ? "지금 고른 색" : COLORS[c][0] }, ZStack({ width: 32, height: 32 }, plainDot(c, 32), c === q.c ? Icon("check", { font: 17, weight: "bold", color: on(c) }) : null));
 const pageKey = q => Button({ action: "page", args: { to: 1 - q.page }, label: q.page ? "기본 색 보기" : "포인트 색 보기" }, Icon(q.page ? "caret-left" : "caret-right", { font: 17, color: ink, width: 32, height: 32, clip: "circle", border: { color: rim, width: 1 } }));
 const palette = q => { const cells = [...PAGES[q.side][q.page].map(c => swatch(q, c)), pageKey(q)]; return VStack({ spacing: 8, maxWidth: "infinity" }, [0, 7].map(from => HStack({ spacing: 0, maxWidth: "infinity" }, cells.slice(from, from + 7).flatMap((cell, i) => [i ? Spacer({ minLength: 0 }) : null, cell])))); };
-const colorKey = (q, o) => Button({ action: "nextColor", label: "색 바꾸기, 지금 " + COLORS[q.c][0] }, o);
+const colorKey = (q, o) => Button({ action: "nextColor", label: "색 바꾸기" }, o);
 // 전체 착장 그림. 가로 100, 세로 200 칸 위에 옷을 입는 순서대로 겹친다. flip: 좌우를 뒤집은 짝
 const cut = (s, flip) => s.split(/(?=[MLQCZ])/).map(p => [p[0], ...(p.slice(1).match(/[\d.]+/g) ?? []).map((n, i) => (i % 2 ? n / 200 : (flip ? 100 - n : +n) / 100))]);
 const LONG = "M38 8C33 12 26 13 21 16Q14 19 12 30L4 80L15 83L25 46L25 HEML75 HEML75 46L85 83L96 80L88 30Q86 19 79 16C74 13 67 12 62 8Q50 17 38 8Z", SHORT = "M38 8C33 12 26 13 21 16Q14 19 11 30L4 48L18 54L25 42L25 HEML75 HEML75 42L82 54L96 48L89 30Q86 19 79 16C74 13 67 12 62 8Q50 17 38 8Z";
@@ -152,7 +182,7 @@ const figure = (q, items, w, look = q.look) => {
   const edge = c => (dark(c) ? "#FFFFFF73" : "#1A213659"), seam = c => (dark(c) ? "#FFFFFF4D" : "#1A213633");
   const line = (d, color, o) => Path({ d: cut(d), stroke: color, lineWidth: thin, lineCap: "round", width: w, height: h, ...o });
   const piece = (d, c, flip) => [Path({ d: cut(d, flip), fill: hex(c), width: w, height: h }), Path({ d: cut(d, flip), stroke: edge(c), lineWidth: thin, width: w, height: h })], pair = (d, c) => { const both = [...cut(d), ...cut(d, true)]; return [Path({ d: both, fill: hex(c), width: w, height: h }), Path({ d: both, stroke: edge(c), lineWidth: thin, width: w, height: h })]; };
-  const sock = get("양말")[1], [, shoe, shoeKind] = get("신발"), tie = get("타이"), watch = get("시계"), muffler = get("머플러"), scarf = get("스카프"), inner = get("이너"), belt = get("벨트")[1], boots = shoeKind.endsWith("부츠"), silk = get("실크"), over = get("겉옷"), vest = get("베스트"), sneakers = shoeKind === "스니커즈";
+  const sock = get("양말")[1], [, shoe, shoeKind] = get("신발"), tie = get("타이"), watch = get("시계"), muffler = get("머플러"), scarf = get("스카프"), inner = get("이너"), belt = get("벨트")?.[1] ?? (shoe === "white" ? "brown" : shoe), umbrella = get("우산"), coat = get("겉옷")?.[2].endsWith("코트"), boots = shoeKind.endsWith("부츠"), silk = get("실크"), over = get("겉옷"), vest = get("베스트"), sneakers = shoeKind === "스니커즈";
   const modern = look > 0, blouson = look > 1 && isJacket(tk), jacket = isJacket(tk) && !blouson, tee = tk === "티셔츠", polo = tk === "폴로", shirt = isShirt(tk), tucked = shirt || modern && tk !== "카디건", collar = c => pair("M38 8L50 17L42 27L33 12Z", c);
   const tieOn = tie ? piece(jacket ? "M46 16L54 16L52 22L54 44L50 58L46 44L48 22Z" : "M46 16L54 16L52 22L56 70L50 78L44 70L48 22Z", tie[1]).concat(tie[2] === "줄무늬 타이" ? line((jacket ? [30, 38, 46] : [32, 42, 52, 62]).map(y => "M47 " + (y + 4) + "L53 " + y).join(""), "#F1E8D3", { lineWidth: thin * 2 }) : []) : null;
   const stripes = c => line([30, 35, 40, 45, 55, 60, 65, 70].map(x => "M" + x + " 24L" + x + " 84").join(""), seam(c));
@@ -160,7 +190,7 @@ const figure = (q, items, w, look = q.look) => {
   const flare = pk.includes("부츠컷") || look > 1 && pk === "데님", crease = modern ? ["M36 98L33 178", "M64 98L67 178"] : ["M37 98L33 176", "M63 98L67 176"];
   const trouser = pk.includes("데님") ? line("M25 100L35 97L37 88M75 100L65 97L63 88" + (flare ? "M21 176L45 176M55 176L79 176" : modern ? "M22 176L45 176M55 176L78 176" : "M23 172L42 172M58 172L77 172"), seam(pc))
     : pk.includes("코듀로이") ? line([28, 33, 38, 62, 67, 72].map(x => "M" + x + " 98L" + (x < 50 ? x - 1 : x + 1) + " 176").join(""), seam(pc)) : line(crease.join("") + (pk.includes("투턱") ? "M33 89L32 104M67 89L68 104M41 89L40 100M59 89L60 100" : ""), seam(pc));
-  return ZStack({ width: w, height: h, label: "전체 착장, " + brief(tc, tk) + ", " + brief(pc, pk) + ", " + brief(sock, "양말") + ", " + brief(shoe, shoeKind) },
+  return ZStack({ width: w, height: h, label: "전체 착장 그림" },
     pair("M27 172L40 172L40 190L27 190Z", sock), pair(boots ? "M26 179L42 179L42 197L12 197Q10 190 20 188Q26 186 26 179Z" : "M28 185Q35 189 42 185L42 197L12 197Q10 190 19 189Q25 188 28 185Z", shoe),
     sneakers ? [line("M13 194L41 194", "#1A213680"), line("M59 194L87 194", "#1A213680")] : null,
     piece(flare ? "M27 84L73 84L74 132L80 182L55 182L55 132L51 114L49 114L45 132L45 182L20 182L26 132Z" : modern ? "M27 84L73 84L79 182L55 182L51 116L49 116L45 182L21 182Z" : "M27 84L73 84L78 178L58 178L51 114L49 114L42 178L22 178Z", pc), trouser,
@@ -177,7 +207,9 @@ const figure = (q, items, w, look = q.look) => {
         tk === "헨리넥" ? [line("M35 10Q50 24 65 10", seam(tc)), line("M47 18L47 42L53 42L53 18", seam(tc))] : null,
         tk === "터틀넥" ? piece("M38 2L62 2L63 13Q50 18 37 13Z", tc) : null,
         tk === "카디건" ? [piece("M38 8Q50 17 62 8L50 46Z", tc === "white" ? "sky" : "white"), line("M50 46L50 93", edge(tc)), line("M25 87L75 87", seam(tc))] : null],
-    over ? [pair("M37 8C32 11 26 13 21 16Q12 19 10 30L2 79L15 84L24 50L23 92L41 92L41 40Z", over[1]), over[2] === "오버셔츠" ? pair("M37 6L30 12L31 27L41 24Z", over[1]) : null,
+    umbrella ? [line("M91 96L91 88Q91 83 95 84", "#8B9097", { lineWidth: thin * 2 }), piece("M88 96L94 96L92 172L90 172Z", umbrella[1])] : null,
+    over && coat ? [pair("M37 8C32 11 26 13 20 16Q11 19 9 30L1 80L15 85L24 50L20 138L42 138L42 44Z", over[1]), pair("M37 6L29 12L31 30L42 46L42 34Z", over[1]), line("M28 88L37 88M63 88L72 88M38 62L38 63M38 80L38 81M38 98L38 99M4 73L16 77M96 73L84 77", edge(over[1]))] : null,
+    over && !coat ? [pair("M37 8C32 11 26 13 21 16Q12 19 10 30L2 79L15 84L24 50L23 92L41 92L41 40Z", over[1]), over[2] === "오버셔츠" ? pair("M37 6L30 12L31 27L41 24Z", over[1]) : null,
       line(over[2] === "오버셔츠" ? "M27 42L37 42L37 53L27 53ZM63 42L73 42L73 53L63 53ZM4 73L16 77M96 73L84 77" : "M23 86L41 86M59 86L77 86M38 10L38 92M62 10L62 92M4 73L16 77M96 73L84 77M27 68L34 68M66 68L73 68", edge(over[1]))] : null,
     muffler ? [piece("M42 20L53 21L52 64L41 64Z", muffler[1]), line("M43 59L51 59", seam(muffler[1])), piece("M35 5Q50 14 65 5L67 17Q50 28 33 17Z", muffler[1])] : null,
     silk ? [piece("M46 18L54 18L58 72L51 78L44 73Z", silk[1]), piece("M43 17L49 18L44 40L38 36Z", silk[1]), piece("M36 7Q50 17 64 7L64 14Q50 24 36 14Z", silk[1])] : null,
@@ -189,48 +221,73 @@ const row = ([, c, kind, icon], h, d, two, font = 15) => HStack({ spacing: two ?
   (two ? VStack : HStack)({ align: two ? "leading" : "center", spacing: two && font === 13 ? 4 : 8, ...FILL }, t(!two && (COLORS[c][0] + kind).length > 10 ? COLORS[c][2] ?? COLORS[c][0] : COLORS[c][0], font, "semibold", { fixedSize: true }), t(kind, two ? 13 : font, "regular", { color: gray })));
 const sides = q => HStack({ spacing: 8, maxWidth: "infinity" }, [["top", "상의"], ["bottom", "하의"]].map(([s, name]) => key(name, "side", { s }, { selected: q.side === s, maxWidth: "infinity" })));
 const kinds = q => HStack({ spacing: 8, maxWidth: "infinity", margin: { horizontal: -4 } }, KINDS[q.side].map((name, k) => key(name, "kind", { k }, { selected: q.k === k, whole: true, padding: { horizontal: 12 }, maxWidth: "infinity" })));
-const looks = (q, h) => HStack({ spacing: 8, maxWidth: "infinity" }, LOOKS.map((name, i) => Button({ action: "look", args: { i }, maxWidth: "infinity", label: name + (q.look === i ? ", 선택됨" : "") },
-  VStack({ spacing: 8, height: h, maxWidth: "infinity", cornerRadius: 16, border: { color: q.look === i ? ink : rim, width: q.look === i ? 2 : 1 } }, h > 100 ? figure(q, outfit(q, i), 50, i) : HStack({ spacing: -4 }, outfit(q, i).slice(0, 4).map(p => dot(p[1], 18))), t(name, 13, q.look === i ? "bold" : "regular")))));
+const looks = (q, h) => HStack({ spacing: 8, maxWidth: "infinity" }, LOOKS.map((name, i) => Button({ action: "look", args: { i }, maxWidth: "infinity", label: q.look === i ? PICKED[name] : name },
+  VStack({ spacing: 8, height: h, maxWidth: "infinity", cornerRadius: 16, border: { color: q.look === i ? ink : rim, width: q.look === i ? 2 : 1 } }, h > 100 ? figure(q, outfit(q, i), 36, i) : HStack({ spacing: -4 }, outfit(q, i).slice(0, 4).map(p => dot(p[1], 18))), t(name, 13, q.look === i ? "bold" : "regular")))));
 
 // 작은 위젯의 한 줄에 들어가는 짧은 이름
 const SHORT_KIND = { "코듀로이": "골덴", "오버셔츠": "셔켓", "스니커즈": "운동화" };
 
+// 날씨 한 줄: 기온, 하늘, 오늘 챙길 것
+const skyIcon = ({ wx, band }) => (!wx ? ["sun", "sun", "leaf", "snowflake"][band] : isSnow(wx.code) ? "snowflake" : isWet(wx.code) || wx.wet ? "cloud-rain" : wx.code >= 45 ? "cloud-fog" : wx.code === 3 ? "cloud" : wx.code ? "cloud-sun" : "sun");
+const skyWords = ({ wx, band, wet }) => (wx ? (wet ? "비 소식" : ["더운 날", "가볍게", "겹쳐 입기", "코트 날씨"][band]) : ["여름 기준", "초여름 기준", "간절기 기준", "겨울 기준"][band]);
+
 widget = {
   layout: 2,
-  initialState: { side: "top", top: { k: 0, c: "sky" }, bottom: { k: 0, c: "navy" }, look: 0, page: 0 },
+  initialState: { side: "top", top: { k: 0, c: "sky" }, bottom: { k: 0, c: "navy" }, look: 0, page: 0, wx: null, mine: "", turn: 0, turnDay: "", bare: false },
+  refreshMinutes: 60,
+  async load(ctx) {
+    const s = ctx.state;
+    let here;
+    try { here = await location.current({ maxAge: 1800 }); } catch (e) { s.wx = null; return; }   // 위치가 없으면 계절로 추천한다
+    const res = await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + here.latitude.toFixed(2) + "&longitude=" + here.longitude.toFixed(2) + "&hourly=temperature_2m,apparent_temperature,precipitation,weather_code&forecast_days=1&timezone=auto");
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const h = (await res.json()).hourly, out = h.time.map((time, i) => i).filter(i => i >= 8 && i <= 21), of = key => out.map(i => h[key][i]).filter(v => typeof v === "number"), feel = of("apparent_temperature"), temp = of("temperature_2m"), codes = of("weather_code");
+    if (!feel.length || !temp.length) throw new Error("no hours");
+    const rain = of("precipitation").reduce((a, b) => a + b, 0) >= 1, count = c => codes.filter(x => x === c).length, code = rain ? Math.max(...codes) : codes.reduce((a, b) => (count(b) > count(a) ? b : a), codes[0] ?? 2);
+    s.wx = { day: h.time[0].slice(0, 10), feel: (Math.min(...feel) + Math.max(...feel)) / 2, lo: Math.round(Math.min(...temp)), hi: Math.round(Math.max(...temp)), code, wet: rain };
+  },
+  timeline(ctx) { let at = Math.ceil((ctx.now + 1000) / 36e5) * 36e5; const day = dayOf(ctx.now, ctx.timeZone); while (dayOf(at, ctx.timeZone) === day) at += 36e5; return [{ at, state: {} }]; },
   render(ctx) {
-    const q = now(ctx.state), f = ctx.family, items = outfit(q), root = { containerBackground: { linear: [ground, ground] }, tint: ink, color: ink, padding: 4, lineGap: 3, align: "leading", spacing: 0, maxWidth: "infinity", maxHeight: "infinity" };
+    const q = now(ctx), f = ctx.family, items = outfit(q), root = { containerBackground: { linear: [ground, ground] }, tint: ink, color: ink, padding: 4, lineGap: 3, align: "leading", spacing: 0, maxWidth: "infinity", maxHeight: "infinity" };
     const nextLook = o => key(LOOKS[q.look], "look", { i: (q.look + 1) % LOOKS.length }, { icon: "arrows-clockwise", ...o });
+    // 날씨 한 줄, 겉옷 켜고 끄기, 다음 추천
+    const alike = JSON.stringify(outfit({ ...q, bare: !q.bare }).map(p => p.slice(0, 3))) === JSON.stringify(items.map(p => p.slice(0, 3)));
+    const sky = (font, h) => HStack({ spacing: 6, height: h, ...FILL }, Icon(skyIcon(q), { font: 17, color: ink, label: "날씨" }), t((q.wx ? q.wx.lo + "°~" + q.wx.hi + "° " : "") + skyWords(q), font, "semibold", FILL));
+    const next = Button({ action: "today", label: q.mine ? "오늘의 추천으로" : "다른 추천 보기" }, Icon("arrows-clockwise", { font: 17, color: ink, width: 32, height: 32, clip: "circle", border: { color: rim, width: 1 } }));
+    const top = HStack({ spacing: 8, height: 32, maxWidth: "infinity", margin: { trailing: -4 } }, sky(15, 32), alike ? null : key("겉옷", "outer", {}, { selected: !q.bare, width: 56 }), key("추천", "today", {}, { icon: "arrows-clockwise", width: 76 }));
     if (f === "small") return VStack(root,
-      HStack({ spacing: 8, margin: { horizontal: -4 } }, colorKey(q, dot(q.c, 32)), key(q.kind, "kind", { next: true }, { maxWidth: "infinity" })), Spacer({ minLength: 0 }),
+      HStack({ spacing: 8, margin: { horizontal: -4 } }, colorKey(q, dot(q.c, 32)), key(SHORT_KIND[q.kind] ?? q.kind, "kind", { next: true }, { maxWidth: "infinity" }), Icon(skyIcon(q), { font: 17, color: ink, width: 24, height: 32, label: "날씨" })), Spacer({ minLength: 0 }),
       items.slice(0, 4).map(([, c, kind], i) => HStack({ spacing: 6, height: 20, ...FILL }, dot(c, 18), t(brief(c, SHORT_KIND[kind.split(" ").pop()] ?? kind), 13, i ? "regular" : "bold", { ...FILL, ...(i ? { color: gray } : { accentable: true }) }))));
     // 왼쪽에 전체 착장, 오른쪽에 색 동그라미와 이름
     if (f === "medium") return HStack({ ...root, align: "center", spacing: 14 }, figure(q, items, 60), VStack({ spacing: 0, maxWidth: "infinity", maxHeight: "infinity" },
-      HStack({ spacing: 8, maxWidth: "infinity", margin: { trailing: -4 } }, colorKey(q, dot(q.c, 32)), key(q.kind, "kind", { next: true }, { icon: "caret-right", maxWidth: "infinity" }), nextLook({ width: 88 })), Spacer({ minLength: 0 }),
-      items.slice(0, 4).map(p => row(p, 20, 18, false, 13))));
-    if (f === "large") return VStack(root, HStack({ spacing: 8, maxWidth: "infinity", margin: { horizontal: -4 } }, [["top", "상의"], ["bottom", "하의"]].map(([s, name]) => key(name, "side", { s }, { selected: q.side === s, width: 49 })),
+      HStack({ spacing: 8, maxWidth: "infinity", margin: { trailing: -4 } }, colorKey(q, dot(q.c, 32)), key(q.kind, "kind", { next: true }, { maxWidth: "infinity" }), key(LOOKS[q.look], "look", { i: (q.look + 1) % LOOKS.length }, { maxWidth: "infinity" }), next), Spacer({ minLength: 0 }),
+      HStack({ spacing: 0, maxWidth: "infinity" }, VStack({ spacing: 0, ...FILL }, items.slice(0, 4).map(p => row(p, 20, 18, false, 13))),
+        VStack({ spacing: 4, align: "trailing", width: 64, frameAlign: "trailing" }, Icon(skyIcon(q), { font: 17, color: ink, label: "날씨" }), q.wx ? t(q.wx.lo + "°~" + q.wx.hi + "°", 13, "semibold", { fixedSize: true }) : null, t(skyWords(q), 13, "regular", { color: gray, fixedSize: true })))));
+    if (f === "large") return VStack(root, top, Spacer({ minLength: 0 }), HStack({ spacing: 8, maxWidth: "infinity", margin: { horizontal: -4 } }, [["top", "상의"], ["bottom", "하의"]].map(([s, name]) => key(name, "side", { s }, { selected: q.side === s, width: 49 })),
       key(q.kind, "kind", { next: true, stay: true }, { icon: "caret-right", maxWidth: "infinity" }), nextLook({ width: 88 })), Spacer({ minLength: 0 }), palette(q), Spacer({ minLength: 0 }),
-      HStack({ spacing: 14, height: 188, maxWidth: "infinity" }, figure(q, items, 92), VStack({ spacing: 0, ...FILL }, items.slice(0, 5).map(p => row(p, 37, 28)))));
+      HStack({ spacing: 14, height: 165, maxWidth: "infinity" }, figure(q, items, 82), VStack({ spacing: 0, ...FILL }, items.slice(0, 5).map(p => row(p, 33, 28)))));
     const picks = VStack({ spacing: 8, maxWidth: "infinity" }, sides(q), kinds(q), palette(q));
-    const worn = (w, h, font) => HStack({ spacing: 16, height: h, maxWidth: "infinity" }, figure(q, items, w), VStack({ spacing: 0, ...FILL }, items.map(p => row(p, Math.floor(h / items.length), 36, true, font))));
-    if (f === "extraLarge") return VStack(root, picks, Spacer({ minLength: 0 }), worn(130, 276, 13), Spacer({ minLength: 0 }), looks(q, 64));
-    return HStack({ ...root, align: "top", spacing: 32 }, VStack({ spacing: 0, maxWidth: "infinity", maxHeight: "infinity" }, picks, Spacer({ minLength: 0 }), looks(q, 144)), worn(154, 316));
+    const worn = (w, h, font) => HStack({ spacing: 16, height: h, maxWidth: "infinity" }, figure(q, items, w), VStack({ spacing: 0, ...FILL }, items.slice(0, h < 300 ? 5 : 6).map((p, _, all) => row(p, Math.floor(h / all.length), 36, true, font))));
+    if (f === "extraLarge") return VStack(root, top, Spacer({ minLength: 0 }), picks, Spacer({ minLength: 0 }), worn(120, 246, 13), Spacer({ minLength: 0 }), looks(q, 64));
+    return HStack({ ...root, align: "top", spacing: 32 }, VStack({ spacing: 0, maxWidth: "infinity", maxHeight: "infinity" }, top, Spacer({ minLength: 0 }), picks, Spacer({ minLength: 0 }), looks(q, 108)), worn(154, 316));
   },
   extraWide: ctx => widget.render(ctx),
   actions: {
-    side(ctx, { s }) { ctx.state.side = s; ctx.state.page = pageOf(s, ctx.state[s].c); },
-    page(ctx, { to }) { ctx.state.page = to; },
-    color(ctx, { c }) { const s = ctx.state; if (COLORS[c]) s[s.side] = { ...s[s.side], c }; },
-    nextColor(ctx) { const s = ctx.state, names = PAGES[s.side].flat(), p = s[s.side], c = names[(names.indexOf(p.c) + 1) % names.length]; s[s.side] = { ...p, c }; s.page = pageOf(s.side, c); },
+    side(ctx, { s }) { const st = adopt(ctx); st.side = s; st.page = pageOf(s, st[s].c); },
+    page(ctx, { to }) { adopt(ctx).page = to; },
+    color(ctx, { c }) { const s = adopt(ctx); if (COLORS[c]) s[s.side] = { ...s[s.side], c }; },
+    nextColor(ctx) { const s = adopt(ctx), names = PAGES[s.side].flat(), p = s[s.side], c = names[(names.indexOf(p.c) + 1) % names.length]; s[s.side] = { ...p, c }; s.page = pageOf(s.side, c); },
+    outer(ctx) { ctx.state.bare = !ctx.state.bare; },
+    async today(ctx) { const s = ctx.state, q = now(ctx); if (q.mine) s.mine = ""; else { s.turn = (s.turnDay === q.day ? s.turn : 0) + 1; s.turnDay = q.day; } if (!q.wx) await widget.load(ctx); },
     // stay: 같은 상의/하의 안에서만 넘긴다. 작은 크기에는 상의/하의 버튼이 없어 10가지를 이어서 넘긴다
     kind(ctx, { k, next, stay }) {
-      const s = ctx.state, p = s[s.side];
+      const s = adopt(ctx), p = s[s.side];
       if (!next) { s[s.side] = { ...p, k }; return; }
       if (stay) { s[s.side] = { ...p, k: (p.k + 1) % KINDS[s.side].length }; return; }
       const [side, to] = ALL[(ALL.findIndex(([a, b]) => a === s.side && b === p.k) + 1) % ALL.length];
       s.side = side; s[side] = { ...s[side], k: to }; s.page = pageOf(side, s[side].c);
     },
-    look(ctx, { i }) { ctx.state.look = i; },
+    look(ctx, { i }) { adopt(ctx).look = i; },
   },
-  leftOut: { small: ["side", "color", "look", "page"], medium: ["side", "color", "page"], large: ["nextColor"], extraLarge: ["nextColor"] },
+  leftOut: { small: ["side", "color", "look", "page", "today", "outer"], medium: ["side", "color", "page", "outer"], large: ["nextColor"], extraLarge: ["nextColor"] },
 };
