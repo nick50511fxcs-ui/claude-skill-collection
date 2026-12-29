@@ -29,7 +29,7 @@ function npE(k,m,i){const L=NPD[k][2].e.split(' '),q=L[Math.min(L.length-1,Math.
 function npP(k,m,i){if(m[0]==='e'&&m[1]==='a'&&NPD[k][2].e)return npE(k,m,i);if(m.length>4&&m.startsWith('eat:'))m='eat';const sl=NPD[k][2].s&&!NPD[k][1].w1,fly=NPD[k][2].fly,I=()=>npF(k,'i'),at=(a,h,n)=>{const[p,q]=npQ(k,a);return npF(k,i<h?npT(p,Math.floor(i/h*p.length)):npT(q,Math.floor((i-h)/(n-h)*q.length*.999)))};
  if(m==='size'){const[z,q]=i;return npS(I(),z*(.55+.45*q),z/(.3+.7*q))}
  if(m==='u'){const[p,q]=npQ(k,'u'),L=[...p,...q];return npF(k,npT(L,Math.floor(i/24*L.length)))}
- if(m==='a1')return at('1',3,10);if(m==='a2')return at('2',3,10);if(m==='a3'||m==='attack')return at('3',7,14);
+ if(m==='a1')return at('1',3,10);if(m==='a1c')return at(NPD[k][2]['1c']?'1c':'1',3,10);if(m==='a2')return at('2',3,10);if(m==='a3'||m==='attack')return at('3',7,14);
  if(m==='leap')return sl?npS(npF(k,npQ(k,'1')[0].at(-1)),.92,1.1):npF(k,npQ(k,'3')[0].at(-1));if(m==='fall')return npF(k,npT(npQ(k,'3')[1],i));
  if(/^(cast|spit|throw|grab|split|roll|ram|spin|guard)$/.test(m)){const[p,q]=npQ(k,'u'),L=[...p,...q];return npF(k,npT(L,Math.floor(i/10*L.length)))}
  if(sl){const w=i/(m==='walk'?24:40)*6.2832*(m==='walk'?2:1);
