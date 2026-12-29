@@ -1,0 +1,14 @@
+// 모든 몬스터와 보스를 네 가지 방식(집어 먹기, 물어뜯기, 덮어 녹이기, 혼 빨기)으로 먹어도 화면이 멈추지 않는지. node eatpr.js 몇번째/몇 [찍을 폴더] [고른 먹이]
+const {chromium}=require('playwright'),fs=require('fs');const[a,b]=(process.argv[2]||'0/1').split('/').map(Number),SD=process.argv[3],ONLY=process.argv[4]?.split(',');
+const H=fs.readFileSync(__dirname+'/index.html','utf8').replace('window.__t={',()=>'window.__ev=s=>eval(s);window.__t={');
+(async()=>{const br=await chromium.launch(),p=await br.newPage({viewport:{width:1280,height:800}});let bad=0;p.on('pageerror',e=>{bad++;console.log('실패!!',e.message)});await p.route('**fonts.g*/**',r=>r.abort());await p.route('**/index.html',r=>r.fulfill({body:H,contentType:'text/html'}));await p.goto('file://'+__dirname+'/index.html');await p.waitForTimeout(300);
+const M=require('./game.js'),BM={};M.MAPS.forEach((m,i)=>{const c=M.MOBS[m.boss];if(c&&(c.lord||c.hyd||c.duo||c.knight||c.titan||c.dragon||c.hero||c.elder))BM[m.boss]=i});
+const L=Object.keys(M.MOBS).filter(k=>!M.MOBS[k].fist&&!M.MOBS[k].head&&!M.MOBS[k].shard8).filter(k=>!ONLY||ONLY.includes(k)).filter((k,i)=>i%b===a);
+const r=await p.evaluate(([L,BM,SD])=>{window.requestAnimationFrame=()=>0;__t.skipDen();__t.tips(false);const G=__t.G,P=G.p,out=[],shots=[];
+for(const mob of L)for(const k of['worldgiant','wyvern','lavasea','reaper']){let t=0,st='';try{P.kind=k;P.star=3;P.lv=10;P.max=P.hp=1e9;G.evtT=G.X.npcT=1e9;__t.sync();let e;
+ if(BM[mob]!==undefined){G.enter(BM[mob],'l');for(let i=0;i<30;i++){P.hp=P.max;__t.step(1/60)}e=G.lord();if(!e){out.push([mob,k,'보스 없음']);continue}G.es.length=0;G.es.push(e);if(!(e.c.hyd))e.x=Math.max(120,Math.min(G.map.w-120,e.x))}
+ else{G.enter(4,'l');G.map.cap=0;G.es.length=0;G.pods.length=0;e=G.spawn(mob,320,139);e.elite=true;G.es=[e]}
+ e.st='corpse';e.t=0;e.ct=99;e.hp=0;P.face=1;P.x=e.x-22;P.y=Math.min(e.y+1,168);P.inv=0;P.st='idle';G.pods.length=0;__t.draw();__t.press('eat');for(let i=0;i<120;i++){P.inv=0;if(G.food?.()!==e&&P.st!=='eat'&&i%8===0){P.x+=Math.sign(e.x-22-P.x)*3;__t.press('eat')}__t.step(1/60);G.pt=0;__ev('win=null');__t.draw();if(P.st==='eat'){t++;if(SD&&(t===16||t===30||t===46))shots.push([mob,k,t,document.querySelector('#scr').toDataURL()])}else if(t)break;if(G.phase!=='play'&&t)break}
+ out.push([mob,k,t,e.st])}catch(er){out.push([mob,k,'오류 '+er.message+' '+(er.stack||'').split('\n').slice(1,4).map(s=>s.trim().split(' ')[1]).join('<')])}G.phase='play';P.st='idle';G.full=0}return[out,shots]},[L,BM,SD]);
+if(SD){fs.mkdirSync(SD,{recursive:true});for(const[m,k,t,u]of r[1])fs.writeFileSync(`${SD}/${m}_${k}_${t}.png`,Buffer.from(u.split(',')[1],'base64'))}
+let n=0;for(const[m,k,t,s]of r[0]){n++;if(typeof t==='string'||t<20){bad++;console.log('실패!!',m,k,t,s||'')}}console.log(bad?'실패!! '+bad:'통과','먹어 본 짝',n,'먹이',L.length);await br.close();process.exitCode=bad?1:0})();

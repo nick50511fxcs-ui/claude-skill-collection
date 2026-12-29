@@ -1,0 +1,4 @@
+from nd import *
+a=Image.open('D_bonedragon_11_0.png').convert('RGBA');A=Image.new('RGBA',(80,80));A.paste(a,(0,4));A.save('bd_src2.png')
+d='Add spectacular details to this bone dragon. A big blazing bright violet soul fire burns inside the open ribcage and shines out between the white ribs, violet flames also stream from the mouth and lick along the neck and spine. A crown of four huge long curved black and gold horns sweeps back from the skull. Tall sharp white bone spikes stand in a row along the whole neck, back and tail. The torn wing membranes glow with bright magenta veins and burning violet edges, big hooked bone claws on the wing tips. Golden armor bands on neck, forelegs and tail. The eye sockets stay black and empty.'
+print(job('D_bonedragon_12','/edit-image-pixen',{'image':e(A),'description':d+KEEP,'width':84,'height':84,'seed':12,'no_background':True}))

@@ -1,0 +1,1 @@
+const{NPD,npF}=require('./scanlib');const ks=process.argv[2].split(',');const o=[];for(const k of ks){const L=Object.keys(NPD[k][1]).filter(q=>!/^b/.test(q));const w=q=>q==='i'?0:q[0]==='w'?1:q[0]==='a'?2:q[0]==='u'?3:4;L.sort((a,b)=>w(a)-w(b)||a.localeCompare(b));o.push([k,L.map(q=>{const f=npF(k,q);return[q,f.w,f.h,f.ox,f.oy,f.c]})])}process.stdout.write(JSON.stringify(o))

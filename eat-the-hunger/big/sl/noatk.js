@@ -1,0 +1,3 @@
+const {chromium}=require('playwright'),fs=require('fs');const DIR=process.argv[2];const H=fs.readFileSync(DIR+'/index.html','utf8').replace('window.__t={',()=>'window.__ev=s=>eval(s);window.__t={');
+(async()=>{const b=await chromium.launch(),p=await b.newPage();await p.route('**fonts.g*/**',r=>r.abort());await p.route('**/index.html',r=>r.fulfill({body:H,contentType:'text/html'}));await p.goto('file://'+DIR+'/index.html');await p.waitForTimeout(300);
+console.log(await p.evaluate(()=>{const A=__ev('ATK'),AP=__ev('AP');return Object.keys(__t.kinds).filter(k=>!A[k]).map(k=>k+':'+__t.kinds[k].tier+':'+__t.kinds[k].name).join(' ')+'\n색 '+Object.keys(AP).join(' ')}));await b.close()})()

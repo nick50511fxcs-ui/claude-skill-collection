@@ -1,0 +1,4 @@
+// 늘린 사건 화면: 되돌아 달리기, 세 번 잡기
+const{go}=require('./lib');go(async p=>{await p.keyboard.press('Enter');await p.evaluate(()=>{__t.skipDen();__t.stop();const G=__t.G;Object.assign(G.p,{lv:5,star:3,max:900,hp:900,kind:'hob'});G.enter(4);G.ev=[];__t.sync()});
+await p.evaluate(()=>{const G=__t.G;G.evtT=99;G.p.x=500;G.p.y=136;G.X.start('run');const E=G.evt;let i=0;for(;i<900&&E.leg<2;i++){G.p.inv=1;G.p.y=136;E.rocks=[];E.front-=E.s*1;__t.hold(E.s,0);__t.step(1/60)}window.__i=i;for(let k=0;k<50;k++){G.p.inv=0;__t.hold(E.s,0);__t.step(1/60)}__t.draw()});await p.screenshot({path:'w9_r.png'});
+await p.evaluate(()=>{const G=__t.G;G.enter(2);G.evtT=99;G.p.x=300;G.p.y=136;G.X.start('chase');const e=G.es.find(e=>e.gold);e.x=325;e.y=136;e.tire=-.1;G.p.face=1;for(let k=0;k<26;k++){if(k%8===0)__t.press('atk');__t.hold(0,0);__t.step(1/60)}__t.draw()});await p.screenshot({path:'w9_c.png'});console.log('끝')})

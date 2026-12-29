@@ -1,0 +1,12 @@
+// 악몽 규칙 시험(화면 없이)
+const {makeGame,MAPS,MOBS,KINDS,CFG}=require('./game.js');const N0=require('./nite.js');let bad=0;const ok=(n,c,x='')=>{if(!c)bad++;console.log(c?'통과':'실패!!',n,x)};
+const rnd=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const mk=s=>{const r=rnd(s);const g=makeGame(r);return g};
+const ready=s=>{const g=mk(s);const top=Object.keys(KINDS).find(k=>KINDS[k].tier===10);const s0=g.save();s0.p.kind=top;s0.p.star=5;s0.p.lv=30;const g2=mk(s+1);g2.load(JSON.parse(JSON.stringify(s0)));g2.inv.stone=2;g2.full=1;g2.hunN=1;return g2};
+{const g=ready(3);ok('시작 조건',g.N.can(),JSON.stringify({t:g.tier(),r:g.canReb()}));const st=g.inv.stone;ok('시작',g.N.begin('gob'));ok('돌 하나 씀, 원래 세계 보관',g.alt&&g.alt.inv.stone===st-1,JSON.stringify({a:g.alt?.p?.kind,k:g.p.kind,t:g.tier(),full:g.full,past:g.N.past}));
+ const F=MAPS.map((m,i)=>i).filter(i=>g.N.laws(i).length);ok('법칙 있는 사냥터',F.length>15,F.length);for(const i of F.slice(0,40))console.log('  ',i,MAPS[i].tier||1,MAPS[i].name,g.N.laws(i).map(k=>N0.LAWS[k][0]).join('+'),'/',N0.BOONS[g.N.boon(i)][0],'/',g.N.roster(i).map(q=>MOBS[q[0]].name).join(' '));
+ const s=JSON.parse(JSON.stringify(g.save()));const h=mk(9);ok('저장 불러오기',h.load(s)&&h.N.on===1&&h.N.seed===g.N.seed&&h.alt?.p?.kind===g.alt.p.kind&&h.N.laws(0).join()===g.N.laws(0).join());
+ ok('저장 크기',JSON.stringify(s).length<40000,JSON.stringify(s).length)}
+// 법칙마다 60초씩 때리며 돌려 본다
+for(const k of Object.keys(N0.LAWS)){const g=ready(11);g.N.begin('gob');g.N.laws=()=>[k];const T=+process.argv[2]||4;let err='';const cnt={};try{g.enter(MAPS.findIndex(m=>m.tier===T&&m.cap));g.p.kind=Object.keys(KINDS).find(q=>KINDS[q].tier===T);g.p.max=1e6;g.p.hp=1e6;let n=0;for(let i=0;i<60*70;i++){const e=g.es.filter(e=>g.live(e)).sort((a,b)=>Math.abs(a.x-g.p.x)-Math.abs(b.x-g.p.x))[0];const I={x:0,y:0,press:new Set,hold:false};if(e){const dx=e.x-g.p.x,dy=e.y-g.p.y;I.x=Math.abs(dx)>26?Math.sign(dx):0;I.y=Math.abs(dy)>5?Math.sign(dy):0;if(i%10===0&&Math.abs(dx)<40)I.press.add('atk')}g.update(1/60,I);for(const q of g.ev)cnt[q.k]=(cnt[q.k]||0)+1;if(!isFinite(g.p.hp)||!isFinite(g.p.x))throw Error('숫자 깨짐');if(g.phase==='dead')break}}catch(e){err=e.stack.slice(0,300)}const nt=Object.entries(cnt).filter(q=>q[0].startsWith('nt')).map(q=>q.join(':')).join(' ');ok('법칙 '+k,!err,err||`처치 ${cnt.die||0} ${nt} 체력 ${Math.round(g.p.hp/1e4)}%`)}
+console.log(bad?'실패 '+bad:'통과 악몽 규칙');process.exitCode=bad?1:0;

@@ -1,0 +1,4 @@
+// 별 길잡이 화면
+const{go}=require('./lib');go(async p=>{await p.keyboard.press('Enter');const S=n=>p.screenshot({path:`w7_h_${n}.png`});
+const set=(n,f,mi)=>p.evaluate(([f,mi])=>{__t.skipDen();__t.stop();const G=__t.G,P=G.p;P.hp=P.max=9000;P.lv=5;P.star=2;P.x=400;G.kills=50;for(const k in G.inv)G.inv[k]=50;G.enter(mi);P.x=400;(new Function('G','P',f))(G,P);G.es.length=0;for(const k of['mv','atk','roll','bite','ate','grow','food','uq','pod','rot','fierce','sk:slime'])__t.tut&&(__t.tut[k]=1);__t.sync();for(let i=0;i<50;i++){G.es.length=0;__t.step(1/60)}G.es.length=0;__t.draw();return JSON.stringify(__t.hint())},[f,mi]).then(async r=>{console.log(n,r);await S(n)});
+await set('mat','G.inv.moss=3',2);await set('mat2','G.inv.moss=3',1);await set('hid','',1);await set('evn','P.star=3;P.lv=8;',1);await set('tgt','P.star=4;P.lv=10',2);await set('t7','P.kind="drake";P.star=2;P.lv=6;G.inv.obsid=2',20);await set('t7b','P.kind="drake";P.star=3;P.lv=8;G.inv.dragon=2',15)})

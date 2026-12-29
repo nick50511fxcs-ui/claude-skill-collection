@@ -1,0 +1,14 @@
+// 슬라임, 스켈레톤 3차 규칙 시험
+const src=require('fs').readFileSync('bn.js','utf8').split("\n{const g=mk('hob',5)")[0];const M=new module.constructor('x',module);M.paths=module.paths;M.filename=__filename;M._compile(src+';module.exports={KINDS,MOBS,RECALL,ok,mk,foe,run,got}',__filename);const{KINDS,MOBS,RECALL,ok,mk,foe,run,got}=M.exports;
+const hit=(g,d=100)=>{const e=foe(g,20);e.c={...MOBS.black,dmg:d};Object.assign(e,{st:'act',t:.05,hits:new Set,lock:{x:g.p.x,y:g.p.y},x0:e.x,y0:e.y,face:-1});g.p.inv=0;const h=g.p.hp;run(g,20);return[e,h-g.p.hp]};
+ok('모든 형태에 기억이 있음',Object.keys(KINDS).every(k=>RECALL[k]));
+for(const[a,L]of[['acid',['venom','iron']],['twin',['swarm']],['mimic',['mirror']],['soldier',['spear','archer']],['collector',['fourarm']],['wisp',['bluefire']]]){const g=mk(a,5),E=(g.seed=g.tier(),g).evos();ok(a+' 갈래',E.map(e=>e.k).join()===L.join()&&E.some(e=>e.ok),E.map(e=>e.k+e.ok));ok(a+' 진화',(g.seed=g.tier(),g).evolve(L[0])&&g.p.kind===L[0]&&g.tier()===3)}
+{const g=mk('acid',5);g.p.part.skin=5;ok('가죽 5로 철갑',(g.seed=g.tier(),g).evolve('iron'))}
+{const g=mk('venom',4),e=foe(g,20),o=foe(g,52);run(g,30,'atk');ok('독이 쌓임',e.pois?.n>0,e.pois);const h=e.hp;for(let i=0;i<60;i++)g.update(1/60,{x:0,y:0,press:new Set});ok('독 피해',e.hp<h);e.pois={n:5,t:4,k:.5};const q=e.hp;run(g,30,'uq');ok('터뜨리면 독을 쓰고 네 배',!(e.pois?.n>1)&&(q-e.hp)/g.atk()>3.5,(q-e.hp)/g.atk());e.pois={n:3,t:4,k:.02};e.hp=1;run(g,20);ok('독이 옮음',o.pois?.n>=2,o.pois)}
+{const a=hit(mk('iron',3))[1],b=hit(mk('orc',3))[1];ok('철갑은 덜 아픔',a>0&&a<b*.9,[a,b]);const g=mk('iron',4),x=g.p.x,L=[25,50].map(d=>foe(g,d));run(g,45,'uq');ok('굴러서 밀기',g.p.x-x>90&&L.every(e=>got(e)>0))}
+{const g=mk('swarm',4),L=[-60,-30,30,60].map((d,i)=>foe(g,d,i%2?9:-9));run(g,60,'uq');ok('사방으로 튐',L.every(e=>got(e)>0),L.map(e=>got(e)|0))}
+{const g=mk('mirror',3);run(g,20,'uq');ok('껍질',g.p.shell>1);const[e,d]=hit(g);ok('껍질은 피해 없이 세 배로',d===0&&got(e)/g.atk()>3,[d,got(e)/g.atk()]);const h=mk('mirror',4),[f,c]=hit(h);ok('껍질 없이도 되돌림',c>0&&got(f)>0)}
+{const g=mk('spear',4),e=foe(g,95),f=foe(g,80);run(g,50,'uq');ok('여섯 번 찌르기',got(e)/g.atk()>5&&got(f)>0,got(e)/g.atk())}
+{const g=mk('archer',3),L=[40,70,100,125].map(d=>foe(g,d));run(g,40,'atk');ok('화살은 셋까지',L.map(e=>got(e)>0).join()==='true,true,true,false',L.map(e=>got(e)|0));const h=mk('archer',4),n=foe(h,30),q=foe(h,115);run(h,40,'atk');ok('멀수록 아픔',got(q)>got(n)*1.15,[got(n)|0,got(q)|0]);const k=mk('archer',3),R=[30,-60,90].map(d=>foe(k,d));run(k,80,'uq');ok('화살 비',R.every(e=>got(e)>0))}
+{const g=mk('fourarm',4);g.pile=6;hit(g);ok('뼈를 잃지 않음',g.pile>=6,g.pile);const h=mk('fourarm',3);h.pile=6;hit(h);ok('4성 전에는 잃음',h.pile<6,h.pile);const k=mk('fourarm',3),e=foe(k,25);run(k,75,'uq');ok('회오리 여러 번',got(e)/k.atk()>3.5,got(e)/k.atk())}
+{const g=mk('bluefire',3),e=foe(g,25),f=foe(g,46);run(g,60);ok('불길 안은 타고 밖은 안 탐',got(e)>0&&got(f)===0,[got(e)|0,got(f)|0]);const h=mk('bluefire',4),q=foe(h,46);run(h,60);ok('4성은 넓게',got(q)>0)}

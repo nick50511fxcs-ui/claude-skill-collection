@@ -1,0 +1,7 @@
+// 자리를 옮긴 뒤(진짜 문과 길로): 두고 온 곳의 일은 알림에 남지 않고, 얻은 것은 남는지. node banleave.js
+const{go}=require('./lib');go(async p=>{let bad=0;p.on('pageerror',e=>{bad++;console.log('ERR',e.message)});const r=await p.evaluate(()=>{window.requestAnimationFrame=()=>0;__t.skipDen();const G=__t.G,P=G.p,out=[];Object.assign(P,{kind:'titan',star:4,lv:8});P.max=P.hp=1e6;
+const one=()=>{P.inv=1;P.hp=P.max;__t.step(1/60);__t.go();__t.draw();const u=__t.ui();return[u.ban,...u.banq].filter(Boolean)};
+for(const w of['숨은 방','굴','옆 사냥터']){G.enter(24,'l');__t.sync();P.x=G.map.w/2;P.y=130;G.evt=null;G.evtT=99;for(let i=0;i<40;i++)one();const B=G.X.flags[0];P.x=B.x+30;let cap=[],k=0;while(k++<200&&!(cap=one()).includes('깃발을 지키는 우두머리'));__t.G.ev.length=0;const mi=G.mi;
+if(w==='숨은 방'){const q=G.X.doors()[0];G.X.hid[G.mi][q.i]=q.s=1;P.x=q.x;P.y=100;__t.hold(0,-1)}else if(w==='굴')__t.press('home');else{P.x=G.map.w-6;__t.hold(1,0)}
+k=0;const b=new Set;while(k++<200&&G.mi===mi){if(w==='옆 사냥터'&&k>4)__t.hold(0,k%30<4?0:-1);one()}const now=G.map.name;__t.hold(0,0);for(let i=0;i<300;i++)for(const a of one())b.add(a);if(G.mi===19||G.mi===18){}out.push({w,now,moved:G.mi!==mi,cap,b:[...b]})}return out});
+for(const q of r){const ok=q.moved&&q.cap.includes('깃발을 지키는 우두머리')&&!(q.w!=='옆 사냥터'&&q.b.some(s=>/깃발을 지키는/.test(s)))&&q.b.length>0;if(!ok)bad++;console.log(ok?'통과':'FAIL',q.w,'떠나기 전',q.cap.join('/'),'→',q.now,q.moved,q.b.join('/'))}process.exitCode=bad?1:0})

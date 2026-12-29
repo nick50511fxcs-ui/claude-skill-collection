@@ -1,0 +1,419 @@
+node ev8.js
+node mig.js
+node path7.js
+node first.js
+node fn.js
+node ev7.js
+node ui7.js
+node fshot.js b
+node fshot.js d
+node bt7.js
+node td7.js
+node hw7.js
+node bd7.js drake,yaksha .75 1
+node b7g.js drake,mimicking .5 1 25
+env RUN=1 node sh7.js hundred,berg,rakshasa,yaksha
+env RUN=1 node sh7.js archlich,archdemon,elemental,vamplord
+env RUN=1 node sh7.js bonedragon,reaper,shadowlord,direwolf
+env RUN=1 node sh7.js basilisk,drake,sunslime,stormeye
+env RUN=1 node sh7.js plaguemother,livingnest,mimicking,crystalfort
+env RUN=1 node sh7.js marshal,thousandhand,walkingtomb
+env RUN=1 node sh7.js seadragon,lighthouse,maestro
+env RUN=1 MI=21 node sh7.js drake,maestro,reaper,sunslime
+node hs.js
+node hp.js
+env KIND=orc,shaman node bh.js
+env KIND=fighter,assassin node bh.js
+env KIND=ghoul,bugbear node bh.js
+node be.js
+node bf.js
+node bk.js
+node br.js
+node bt.js
+node te.js
+node tp.js
+node tt.js
+node tb.js
+node tl.js
+node er.js
+node eg.js
+node ef.js
+node eb.js
+node eh.js
+node bot.js .2
+node bot.js .5
+node bot.js .85
+node botr.js .2
+node botr.js .5
+node botr.js .85
+node gs.js
+env REB=2 node bl.js
+node b3.js hob .5
+node b3.js scout .5
+node b3.js sham .5
+env REB=0 node bl.js
+env REB=1 node bl.js
+node bn.js
+node ut.js
+env KIND=slm node bots.js .5
+node b3.js orc .5
+node b3.js fighter .5
+node b3.js bugbear .5
+node b3.js assassin .5
+node b3.js shaman .5
+node b3.js ghoul .5
+node b3.js acid .5
+node b3.js twin .5
+node b3.js mimic .5
+node bs.js
+node b3.js soldier .5
+node b3.js collector .5
+node b3.js wisp .5
+node b3.js venom .5
+node b3.js iron .5
+node b3.js swarm .5
+node b3.js mirror .5
+node b3.js spear .5
+node b3.js archer .5
+node b3.js fourarm .5
+node b3.js bluefire .5
+env KIND=skl node bots.js .5
+env KIND=soldier,collector,wisp node bl.js
+env KIND=shaman,ghoul,twin node bl.js
+node bt3.js
+node n1.js orc,fighter,bugbear,assassin,shaman
+node n1.js ghoul,slm,acid,twin,mimic,skl
+node n1.js soldier,collector,wisp,venom,iron,swarm
+node n1.js mirror,spear,archer,fourarm,bluefire
+env KIND=venom,iron node bh.js
+env KIND=swarm,mirror node bh.js
+env KIND=spear,archer node bh.js
+env KIND=fourarm,bluefire node bh.js
+env KIND=venom,iron,spear node bl.js
+env KIND=swarm,mirror,archer node bl.js
+node bt4.js
+env KIND=gladiator node bh4.js
+env KIND=gnoll node bh4.js
+env KIND=gladiator,gnoll node bl4.js
+env RUN=1 node sh4.js troll,ogre,gladiator,ogremage
+env RUN=1 node sh4.js imp,wight,redcap,doppel
+env RUN=1 node sh4.js werewolf,gnoll,lava,bolt
+env RUN=1 node sh4.js colony,shade,gem,warden
+env RUN=1 node sh4.js bonearcher,giant,beast,soulmage
+node b3.js gnoll .5
+node b3.js gladiator .5
+node bt5.js
+env RUN=1 node sh5.js ogrelord,rocktroll,oni,blackknight
+env RUN=1 node sh5.js highshaman,demon,vampspawn,boneknight
+env RUN=1 node sh5.js shade5,stalker,lycan,minotaur
+env RUN=1 node sh5.js magma,storm,plague,queen
+env RUN=1 node sh5.js maskeater,diamond,swordsman,sniper
+env RUN=1 node sh5.js siege,wolfking,lantern,musician
+env RUN=1 MI=12 node sh5.js oni,demon,shade5,musician
+env RUN=1 MI=12 node sh5.js magma,sniper,boneknight,lycan
+node kv.js
+node bk6.js oni,lantern,storm .3,.6 6
+node b5.js oni,siege .5 2
+node ub.js
+node hd.js
+node gr.js
+node uqg.js
+node wk.js
+node gt.js
+node bt6.js
+node tt6.js
+node dbg.js
+env RUN=1 node sh6.js cyclops,frostgiant,firegiant,asura
+env RUN=1 node sh6.js dullahan,lich,ifrit,deathknight
+env RUN=1 node sh6.js vampire,phantom,nightmare,manticore
+env RUN=1 node sh6.js chimera,wyvern,volcano,thunderhead
+env RUN=1 node sh6.js rotbog,thousand,faceless,obsidian
+env RUN=1 node sh6.js general,bonerain,chariot
+env RUN=1 node sh6.js centipede,priest,conductor
+env RUN=1 MI=15 node sh6.js asura,lich,wyvern,conductor
+env RUN=1 MI=16 node sh6.js bonerain,chariot,cyclops,nightmare
+node b6.js thunderhead,obsidian .5 1 25
+node bq6.js all .55 2
+node b7.js
+node ba.js 8
+node hw4.js
+node hw5.js
+node ic2.js
+node bt8.js
+node bt9.js
+node bt10.js
+node ev9.js
+node evb.js ball 1
+node evb.js pen 1 0,1,2,4,6
+node evb.js pen 1 7,9,10,11,12,14,15,20,21
+node evb.js race 1
+node evb.js drum 1
+node mixc.js wight,ghoul .75 1
+node bk4.js all .75 1
+node duo8.js
+node ult10.js
+node ult9b.js v drake hundred yaksha
+node bd8.js drake,archlich,maestro .75 1
+node dx.js
+node oldsave.js
+node ballk.js
+node ev10.js
+node memk.js
+env WN=menu,grow,form,evo,tree,part,mem node win.js wa acid 4
+env WN=reb,keys,dex,title,evook,rebok,nest node win.js wb drake 20 1920 1080
+env WN=pot,egg,mural,altar,dead,confirm,mem node win.js wc gob 0 1024 640
+node road1.js
+node ask2.js
+node monk.js 211 hob:19
+node monk.js 307 drake:21
+node mut.js
+node musl.js wood,war,fire,boss 5
+node musl.js marsh,tomb,ice,home 5
+node evall.js 0,1,2,4,6
+node evall.js 7,9,10,11,12
+node evall.js 14,15,20,21
+node moonk.js
+node frz.js @ROOT@/proto 9,14,21
+node bgcmp.js @ROOT@/proto_v42/index.html @ROOT@/proto/index.html
+node bt8.js a
+node bt8.js b
+node bt8.js c
+node road8.js
+node mig43.js
+node rc7.js
+node npx1.js
+node scanw.js
+node tp1.js
+node tpw.js
+node tp2.js
+node t9r.js a
+node t9r.js b
+node t9r.js c
+node el9.js worldwolf,graveyard .8 2
+node fxr.js 0/4
+node fxr.js 1/4
+node fxr.js 2/4
+node fxr.js 3/4
+node fxr.js 0/2 28
+node fxr.js 1/2 28
+node fxr.js 0/2 29
+node fxr.js 1/2 29
+node t10r.js a
+node t10r.js b1
+node t10r.js b2
+node t10r.js b3
+node t10r.js c
+node t10s.js b
+node hg10.js all .5 1
+node ctr.js
+node flee.js
+node monkey.js 10 12 5
+node monkey.js 9 12 5
+node monkey.js 5 10 5
+node monkey.js 2 20 6
+node uimonkey.js gob 1 1 20
+node uimonkey.js archfiend 30 3 20
+node holdt.js
+node svup.js
+node full.js 21 10
+node full.js 5 6
+node thr.js
+node autosv.js
+node overex.js
+node faces.js
+node oops.js
+node svmid.js 6 3
+node svmid.js 9 4
+node nan.js 1
+node nan.js 10 0/6
+node songs.js
+node bsong.js
+node hidescan.js 16 8 31
+node hidescan.js 5 23 13 17
+node hidescan.js 22 26 29
+node combo.js
+node lag.js
+node combo2.js
+node lag2.js
+node queue.js
+node eatlag.js
+node after.js
+node oldsave.js proto_v45 oni 11 3
+node evtier.js
+node wante.js
+node needall.js
+node backall.js
+node taskv.js
+node evid.js
+node breath2.js
+node banq.js
+node svnote.js
+node tutonce.js
+node dartsnd.js
+node dart.js
+node keep.js
+node fxname.js
+node uqsync.js 0/3
+node heavy.js @ROOT@/proto hob,fighter,ghoul,soldier,iron,archer,ogre,wight,gnoll,shade,giant,rocktroll,demon,stalker,storm,diamond,wolfking,frostgiant,lich,phantom,wyvern,thousand,bonerain,conductor,yaksha,vamplord,direwolf,stormeye,crystalfort,seadragon,mountain,calamity,nightreaper,thundersea,bonewarlord,requiemchoir,underking,gobemperor,deepslime,lastbier,deathself,coverall,undyingsoul
+node heavy.js @ROOT@/proto scout,bugbear,acid,collector,swarm,fourarm,gladiator,redcap,lava,gem,beast,oni,vampspawn,lycan,plague,swordsman,lantern,firegiant,ifrit,nightmare,volcano,faceless,chariot,hundred,archlich,bonedragon,basilisk,plaguemother,marshal,lighthouse,wargod,firstvamp,moonwolf,rotqueen,bonefort,eldertitan,abysseye,elementmother,lastvanguard,worldgiant,voidself,onceall
+node heavy.js @ROOT@/proto sham,assassin,twin,wisp,mirror,bluefire,ogremage,doppel,bolt,warden,soulmage,blackknight,boneknight,minotaur,queen,sniper,musician,asura,deathknight,manticore,thunderhead,obsidian,centipede,berg,archdemon,reaper,drake,livingnest,thousandhand,maestro,asuraking,deadking,elderdragon,slimecity,bonestorm,suragod,worldwolf,swarmhand,graveyard,ruingod,firstbeast,endlesswar
+node heavy.js @ROOT@/proto orc,shaman,mimic,venom,spear,troll,imp,werewolf,colony,bonearcher,ogrelord,highshaman,shade5,magma,maskeater,siege,cyclops,dullahan,vampire,chimera,rotbog,general,priest,rakshasa,elemental,shadowlord,sunslime,mimicking,walkingtomb,titan,demonlord,abyss,lavasea,mirrorlord,soulguide,demonking,chaosdragon,mimicgod,eternalflame,archfiend,lifesea,bonemount
+node uqsync.js 1/3
+node uqsync.js 2/3
+node twotab.js
+node hz.js
+node memall.js
+node stuck.js 1 2 1
+node stuck.js 2 2 1
+node stuck.js 3 3 1
+node stuck.js 4 3 1
+node stuck.js 5 2 1
+node stuck.js 6 2 1
+node stuck.js 7 2 1
+node stuck.js 8 2 1
+node stuck.js 9 2 1
+node stuck.js 10 3 1
+node hidmob.js 0/4
+node hidmob.js 1/4
+node hidmob.js 2/4
+node hidmob.js 3/4
+node numov.js
+node idle.js 1 2
+node idle.js 2 2
+node idle.js 3 2
+node idle.js 4 2
+node idle.js 5 2
+node idle.js 6 2
+node idle.js 7 2
+node idle.js 8 2
+node idle.js 9 2
+node idle.js 10 2
+node lowhp.js
+node savert.js
+node offhit.js 1 1
+node offhit.js 2 1
+node offhit.js 3 1
+node offhit.js 4 1
+node offhit.js 5 1
+node offhit.js 6 1
+node offhit.js 7 1
+node offhit.js 8 1
+node offhit.js 9 1
+node offhit.js 10 1
+env ST=240 node hidfx.js 0/6
+env ST=240 node hidfx.js 1/6
+env ST=240 node hidfx.js 2/6
+env ST=240 node hidfx.js 3/6
+env ST=240 node hidfx.js 4/6
+env ST=240 node hidfx.js 5/6
+node keylost.js
+node shaky.js hob,2 oni,14 lighthouse,20 titan,24
+node shaky.js demonking,28 elementmother,28 archfiend,30 endlesswar,30
+node numhero.js gob,0 hob,2 oni,14
+node numhero.js titan,24 demonking,28 coverall,30
+node banfit.js
+node uiover.js queen,14 orc,6 seadragon,22 gob,0
+node uiover.js titan,23 worldgiant,31 titan,26 gobemperor,29
+node uiover.js titan,24 coverall,30 hob,5 lava,12
+node gndby.js
+env T=20000 node alpha.js hob,2 lava,11 titan,24
+env T=20000 node alpha.js gob,17 berg,16 coverall,31
+node uiev.js hob,2 orc,6 lava,11 lich,14
+env VW=1920 VH=1080 node uiev.js gob,1 titan,24 coverall,30
+node hintev.js
+node banlost.js hob,5 gob,17 titan,26
+node banlost.js orc,8 troll,23 gob,1
+node banlost.js lava,13 berg,16 gobemperor,29
+node banlost.js direwolf,22 worldgiant,31 orc,6
+env N=120 node after.js 5,hob 8,orc 17,gob 23,troll 13,lava
+node after.js 16,berg 22,direwolf 26,titan 29,gobemperor 31,worldgiant
+node bothdie.js 13,magma 13,plague
+node walkban.js
+node banlag.js lava,11 berg,15
+node banlag.js gob,1 titan,24
+node numedge.js gob,1 titan,24 lava,11
+node eatall.js 5,hob 8,orc 17,gob 23,troll 13,magma
+node eatall.js 16,berg 22,direwolf 26,titan 29,gobemperor 31,worldgiant
+node leftover.js titan,24 titan,25 hob,2
+node leftover.js gobemperor,27 gobemperor,28 coverall,30
+node leftover.js berg,20 lava,11 orc,6 worldgiant,30
+node banleave.js
+node hitsfit.js gobemperor,28 titan,24
+node hitsfit.js gob,0 hob,2 worldgiant,30
+env VW=1920 VH=969 node uiover.js gobemperor,28 gob,0
+node hudfit.js gobemperor
+node hudfit.js coverall
+node uiall.js evook,dex
+node uiall.js evo
+node uiall.js grow
+node tipall.js titan,24 gob,0
+node cavehint.js titan,24 berg,25 gobemperor,27 hob,2
+node folkhint.js
+node uiall.js mem,altar,talk
+node stiff.js 3
+node stiff2.js 2
+node jitter.js
+node uiall.js home
+node waveshot.js
+node hydfix.js
+node fork.js
+node cloudsv.js
+node nanrule.js 0/4 4
+node nanrule.js 1/4 4
+node nanrule.js 2/4 4
+node nanrule.js 3/4 4
+node sk16.js 60
+node sk16w.js 0/3
+node sk16w.js 1/3
+node sk16w.js 2/3
+node banw2.js
+node leanchk.js 0/3
+node leanchk.js 1/3
+node leanchk.js 2/3
+node golchk.js
+node edgn.js
+node tabsw.js 3 300
+node tabsw.js 0 600
+node eatmo.js 0/4
+node eatmo.js 1/4
+node eatmo.js 2/4
+node eatmo.js 3/4
+node eatpr.js 0/3
+node eatpr.js 1/3
+node eatpr.js 2/3
+node winfit.js
+node edgechk.js
+node guidechk.js
+node guidehit.js
+node talechk.js
+node nitechk.js 4
+node nitechk.js 8
+node niteui.js
+node npnewchk.js
+node deadlow.js
+node tutstuck.js
+node edgewalk.js
+node flashchk.js
+node cardpace.js 0
+node cardpace.js 1
+node cardpace.js 2
+node portup.js
+node txtw1.js win
+node txtw2.js win
+node zonefit.js 17:gob 5:hob 8:fighter 23:troll
+node zonefit.js 13:ogre 16:cyclops 26:wargod
+node zonefit.js 22:drake 29:graveyard 31:archfiend
+node spiritfit.js
+node escnav.js
+node rw95.js
+node talk95.js
+node t10r.js d
+node past.js
+node pastv.js
+node escframe.js
+node gatewalk.js
+node keepw.js index.html ogre,boneknight
+node bccut.js 0/4
+node bccut.js 1/4
+node bccut.js 2/4
+node bccut.js 3/4

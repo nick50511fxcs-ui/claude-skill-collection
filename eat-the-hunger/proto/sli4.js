@@ -1,0 +1,49 @@
+// 슬라임 4차: 64×64. 눈코입 없이 속이 비치는 층, 겉면의 결, 삼킨 것과 돋은 것으로 구분한다
+const SLI4=K=>{const{i,n,T,t,s1,sq,part,ell,cap,poly,D,on,ln,Q}=K,{sin,cos,abs,round,PI,max}=Math;
+ const LV=['#170c10','#33191a','#5a2f28','#8a4c38','#c07a54'],FI=['#7a1410','#cc3410','#f87a1c','#ffc440','#fff8b0'],BO=['#121a5c','#2844a8','#4a88e4','#8cd0fc','#f0ffff'],YE=['#8a5a10','#d8a020','#fce040','#fff8a0','#ffffff'],TE=['#082c34','#14585c','#2c9484','#74cca8','#dcfcd0'],PK=['#48123c','#8c2c5c','#cc5888','#f498b0','#ffe0dc'],SH=['#05040c','#120e24','#241c44','#443470','#8470bc'],GE=['#121e58','#2c4ea0','#549ae0','#a0dcf8','#ffffff'],MA=['#4a1048','#902c80','#d45cb0','#f8a4d0','#ffeaf4'],BNX=['#4a3a34','#8c745c','#c8b08a','#ecdcb4','#fffbe8'];
+ const dome=(cx,w,h,k=2.1,lean=0,y0=0)=>{const f=(x,y)=>{const v=(y0-y)/h;if(v<0||v>1)return null;const hw=w*Math.sqrt(1-Math.pow(v,k))*(v<.13?1+(.13-v)*1.1:1),u=(x-cx-lean*v)/hw;return abs(u)<=1?[u*.95,.2-v*1.15]:null};return f};
+ // 젤 몸: 겉막, 어두운 속, 바닥에 모인 빛, 가장자리 빛, 광택 두 덩이, 흘러내린 밑단
+ const gel=(cx,w,h,R,o={})=>{h*=sq;w/=Math.sqrt(sq);const y0=o.y||0,L=o.lean||0,k=o.k||2.1;part(dome(cx,w,h,k,L,y0),R);part(dome(cx+L*.1,w*.88,h*.9,k,L*.9,y0-2),R,{flat:1,b:-.1});part(ell(cx+w*.1+L*.4,y0-h*.45,w*.66,h*.36),R,{flat:1,b:-.38});part(ell(cx+w*.06+L*.4,y0-h*.5,w*.46,h*.25),R,{flat:1,b:-.52});part(ell(cx+w*.14+L*.2,y0-h*.17,w*.7,h*.12),R,{flat:1,b:.2});part(ell(cx+w*.24+L*.2,y0-h*.13,w*.42,h*.06),R,{flat:1,b:.42});
+  for(let a=-.95;a<=.95;a+=1/w)on(cx+w*a,y0-1-(abs(sin(a*11))>.7?1:0),R[abs(a)>.8?2:4]);
+  if(!o.nd)for(const[a,r]of[[-1.04,2.4],[-.72,1.6],[-.35,2],[.3,1.7],[.66,2.2],[1.05,2.1]])part(ell(cx+w*a,y0-1,r+.9,1.7),R,{b:.1});
+  for(let q=0;q<16;q++){const a=.05+q*.075,x=cx+cos(a)*w*.9+L*sin(a)*.8,y=y0-h*.06-sin(a)*h*.82;on(x,y,R[q%5===4?3:4])}
+  if(!o.dull){const gx=cx-w*.45+L*.66,gy=y0-h*.7;part(ell(gx,gy,w*.17+1,h*.075+1,-.75),['#fff','#fff','#fff','#fff','#fff'],{flat:1});part(ell(gx-w*.2,gy+h*.2,1.3,1.8),['#fff','#fff','#fff','#fff','#fff'],{flat:1});on(gx-w*.24,gy+h*.3,R[4]);on(gx+w*.22,gy-h*.07,R[4])}};
+ // 모난 핵: 면마다 밝기가 다른 결정
+ const core=(x,y,r,C)=>{y+=s1;r+=n*.35;const P=[[x-r*.5,y-r*1.2],[x+r*.7,y-r],[x+r*1.15,y+r*.2],[x+r*.3,y+r*1.2],[x-r*.9,y+r*.6],[x-r*1.1,y-r*.4]],c=[x-r*.05,y-r*.1];P.forEach((p,q)=>part(poly([p,P[(q+1)%6],c],[0,0]),C,{flat:1,b:[.45,.1,-.25,-.4,-.05,.3][q]}));P.forEach(p=>on(...p,C[4]));if(n>=4)for(const[a,b]of[[-1.7,-1.2],[1.8,-.7],[1.3,1.6]].slice(0,n-2)){on(x+a*r,y+b*r,C[4]);on(x+a*r+1,y+b*r,C[3])}};
+ const bub=(L,R)=>L.forEach(([x,y,r],q)=>{const Y=y-((i/24+q*.37)%1)*7;if(r<2){on(x,Y,R[4]);return}for(let a=0;a<12;a++){const k=a/12*2*PI;on(x+cos(k)*r,Y+sin(k)*r,R[k>PI&&k<5.4?4:2])}on(x-r*.4,Y-r*.4,'#fff')});
+ const star=(x,y,c='#fff',r=2)=>{D(x,y,c);for(let q=1;q<=r;q++){D(x+q,y,c);D(x-q,y,c);D(x,y+q,c);D(x,y-q,c)}};
+ return{
+ lava(){const h=40+n*.7,gl=(a,b)=>FI[max(0,Math.min(4,a+(sin(t*2+b)>.35?1:0)))];
+  part(ell(0,-1,29,3.4),FI,{b:-.15});for(let q=-26;q<27;q+=3)on(q,-1-(q&1),gl(3,q));
+  part(dome(0,25,h,1.8),LV);
+  // 굳은 껍질 조각: 조각마다 두께와 밝은 모서리가 있다
+  for(const[x,y,rx,ry,b]of[[-15,-10,8,7,.1],[-4,-8,7,6.4,.02],[8,-9,7.6,7,-.05],[18,-8,6,6.4,-.2],[-14,-23,7.4,7,.18],[-1,-21,7.4,7.4,.05],[12,-22,7.4,7.4,-.08],[-7,-34,6.4,5.4,.2],[6,-34,6.4,5.4,0]]){const Y=y*sq;part(poly([[x-rx,Y-ry*.2],[x-rx*.5,Y-ry],[x+rx*.5,Y-ry*.9],[x+rx,Y],[x+rx*.6,Y+ry*.9],[x-rx*.5,Y+ry]],[(x)/30,.1]),LV,{b});ln(x-rx*.5,Y-ry+1,x+rx*.4,Y-ry*.9+1,LV[4]);ln(x-rx+1,Y-ry*.2,x-rx*.5,Y-ry+1,LV[3]);on(x+rx*.2,Y+ry*.3,LV[0]);on(x-rx*.3,Y+ry*.1,LV[3]);on(x+rx*.1,Y-ry*.4,LV[1])}
+  const cr=[[-21,-15,-9,-16],[-9,-16,-4,-14],[-4,-14,3,-15],[3,-15,11,-15],[11,-15,20,-14],[-9,-16,-8,-28],[-8,-28,1,-29],[1,-29,8,-28],[8,-28,17,-28],[3,-15,5,-27],[-8,-28,-18,-29],[-10,-3,-9,-15],[2,-2,3,-14],[13,-3,12,-14],[0,-29,0,-37],[20,-14,23,-5],[-21,-15,-23,-5]];
+  cr.slice(0,11+n*1.2|0).forEach(([a,b,c,d],q)=>{ln(a,b*sq+1,c,d*sq+1,gl(0,q),on);ln(a,b*sq,c,d*sq,gl(2,q),on);if(n>=3||q%2){const m=(a+c)/2,z=(b+d)/2*sq;on(m,z,FI[4]);on(m+1,z,FI[3])}});
+  // 분화구와 흘러내리는 쇳물
+  const Y=-h*sq+3;part(ell(0,Y,11,4.6),LV,{b:.15});part(ell(0,Y,8.6,3.2),FI,{flat:1,b:-.05});part(ell(-1,Y+.4,5.4,1.8),FI,{flat:1,b:.5});for(const[x,l]of[[-8,11],[-3,7],[6,13],[9,6]].slice(0,2+(n>>1))){part(cap(x,Y+2,x*1.15,Y+l+s1,1.7,1.4),FI,{b:.12});part(ell(x*1.15,Y+l+1+s1,2,1.9),FI,{b:.3})}
+  for(let q=0;q<3+n;q++){const k=(i/24+q*.31)%1,x=sin(q*2.3)*10+sin(k*5+q)*2;D(x,Y-3-k*15,k>.6?FI[1]:FI[4]);if(k<.5)D(x+1,Y-3-k*15,FI[3])}if(n>=5)for(const x of[-17,16])part(poly([[x-3,-30*sq],[x-1+x*.12,-42*sq],[x+3,-29*sq]],[-.2,-.2]),LV,{b:.15});return FI},
+ bolt(){const R=BO,h=33+n*.7,k=Math.floor(i/4)%3;for(const[a,l,w]of[[-15,31,6],[-8,45,6.4],[1,53,7],[10,43,6.4],[17,29,5.6]]){const L=(l+n*.6+sin(t+a)*1.6)*sq,tx=a*1.45;part(poly([[a-w,-14],[a-w*.7,-L*.6],[tx-1.4,-L*.86],[tx,-L],[tx+1.2,-L*.8],[a+w*.8,-L*.55],[a+w,-14]],[-.1,-.1]),R,{b:.02});part(poly([[a-w*.6,-14],[a-w*.45,-L*.6],[tx-1,-L*.88],[a,-L*.5],[a+1,-14]],[-.4,-.4]),R,{flat:1,b:.12});ln(tx,-L,a-w*.3,-L*.55,R[4],on);on(tx,-L+1,'#fff')}
+  gel(0,24,h,R,{});
+  // 몸속에 갇힌 번개 구름
+  for(const[x,y,r]of[[-6,-16,5],[1,-19,6],[8,-15,5]])part(ell(x,y*sq+s1*.6,r,r*.75),['#1c2460','#2c3c8c','#4460b4','#6c90d8','#a4c8f4'],{flat:1,b:.1});const z=(P,o)=>{for(let q=1;q<P.length;q++){ln(P[q-1][0]+1,P[q-1][1],P[q][0]+1,P[q][1],YE[1],o);ln(...P[q-1],...P[q],YE[2],o)}on(...P[0],'#fff')};
+  z([[2,-17],[-2,-12],[3,-11],[-1,-4]],on);if(k!==1)z([[8,-15],[11,-11],[8,-9],[12,-4]],on);if(n>=2&&k!==2)z([[-6,-15],[-10,-11],[-7,-9],[-12,-4]],on);core(1,-19*sq,2.6,YE);
+  // 몸 밖으로 튀는 전기
+  const Z=[[[-20,-24],[-27,-30],[-23,-32],[-29,-39]],[[20,-23],[26,-27],[23,-31],[29,-36]],[[-24,-9],[-30,-13],[-27,-16],[-31,-21]],[[23,-8],[29,-11],[27,-15],[31,-19]]];Z.slice(0,2+(n>>1)).forEach((P,q)=>{if((k+q)%3)z(P.map(([x,y])=>[x,y+(k-1)]),D)});if(n>=3)star([-14,16,2][k],[-44,-46,-56][k],'#fff',1);if(n>=5)for(let q=0;q<5;q++){const a=t+q*T/5;D(cos(a)*28,-20+sin(a)*7,YE[3]);D(cos(a)*28+1,-20+sin(a)*7,YE[2])}return R},
+ colony(){const R=TE;gel(0,27,15+n*.3,R,{dull:1,k:2.6});for(let q=0;q<7;q++){const x=-24+q*8,w=sin(t+q)*1.5;part(cap(x*.92,-5,x+w,-1.4,3,2),R,{b:.12});on(x+w-1,-3,R[4])}
+  // 알마다 막과 배아가 있다. 별이 오르면 알이 늘고 더 자란다
+  const E=[[-18,-12,7,0],[18,-12,7,1],[-7,-11,7.6,1],[7,-11,7.6,0],[-13,-23,7.4,1],[13,-22,7,0],[0,-22,8,0],[-7,-33,7,0],[7,-33,6.8,1],[0,-42,6.4,1],[-20,-24,4.4,0],[20,-23,4.2,1],[-14,-34,4.4,1],[14,-34,4,0],[6,-44,3.6,0]].slice(0,10+n);
+  for(const[x,y,r,c]of E){const C=c?PK:TE,O=c?TE:PK,Y=y*sq+sin(t+x)*.6;part(ell(x,Y,r,r*.96),C);if(r<5){on(x-1,Y-1,'#fff');on(x+1,Y+1,O[2]);continue}part(ell(x+.6,Y+.8,r*.7,r*.66),C,{flat:1,b:-.35});for(let a=-.7;a<1.1+n*.16;a+=.16){const X=x+cos(a)*r*.5,Z=Y+sin(a)*r*.5;on(X,Z,O[3]);on(X-1,Z,O[2]);if(a<-.3)on(X-1,Z-1,O[4])}part(ell(x-r*.42,Y-r*.48,1.7,1.2,-.6),['#fff','#fff','#fff','#fff','#fff'],{flat:1});on(x-r*.68,Y-r*.05,C[4]);for(let a=.2;a<1.5;a+=.22)on(x+cos(a)*(r-1.2),Y+sin(a)*(r-1.2),C[3])}
+  if(n>=4)for(let q=0;q<3;q++){const k=(i/24+q*.33)%1,x=-18+q*17+sin(k*6)*2,y=-38-k*16;part(ell(x,y,1.7,1.6),q%2?PK:TE,{b:.2});D(x-1,y-1,'#fff')}return R},
+ shade(){const R=SH;part(ell(0,-1,29,3.2),R,{b:-.1});for(const[a,w]of[[-26,4],[-20,3],[24,4],[29,2]])part(ell(a+s1,-1,w,1.3),R,{b:.1});
+  // 녹아내리는 짐승 윤곽: 굽은 등, 네 다리, 솟은 귀. 얼굴은 비어 있다
+  part(cap(-20,-14,-28,-27+s1*2,3.8,2.2),R,{b:.05});part(cap(-28,-27+s1*2,-25,-37+s1*2,2.2,.6),R,{b:.15});for(const[x,e]of[[-14,-17],[-5,-6],[8,7],[16,18]]){part(cap(x,-15,e,-3,5,3),R,{b:x%2?.05:-.15});for(const q of[-2,0,2])part(cap(e+q,-2,e+q*1.6+1,0,1.1,.7),R,{b:.25})}
+  part(ell(-6,-20*sq,18,11),R);part(ell(8,-24*sq,13,12),R,{flat:1,b:.03});for(let q=0;q<8;q++){const x=-21+q*4.4,y=-27-sin(q/8*PI)*9;part(poly([[x-3,y+4],[x-5+s1*.6,y-6-(q%2)*3-n*.4],[x+3,y+2]],[-.3,-.3]),R,{b:.1})}
+  const H=[17,-35*sq+s1*.5];part(poly([[H[0]-9,H[1]-3],[H[0]-13,H[1]-17-n*.4],[H[0]-1,H[1]-7]],[-.2,-.2]),R,{b:.12});part(ell(...H,10,8.6),R);part(cap(H[0]+4,H[1]+2,H[0]+12,H[1]+5,5.4,3.4),R,{b:.03});part(poly([[H[0]-3,H[1]-6],[H[0]+1,H[1]-19-n*.4],[H[0]+6,H[1]-6]],[-.1,-.2]),R,{b:.12});
+  for(let q=0;q<9;q++){const a=2.6+q*.2;on(H[0]+cos(a)*9,H[1]+sin(a)*7.6,R[4])}
+  for(const[x,l]of[[-13,7],[-3,10],[5,6],[13,9]]){const k=(i/24+x*.07+1)%1;part(cap(x,-16,x,-16+l,1.8,1.1),R,{b:.12});D(x,-9+k*8,R[3])}
+  for(let q=0;q<10;q++)on(-16+q*4,-24+sin(q*1.7)*7,R[q%3?3:4]);part(poly([[-12,-22],[-7,-25],[-4,-19],[-9,-16]],[-.3,-.3]),MA,{b:-.1});core(-7,-20*sq,2.4,MA);
+  for(let q=0;q<3+n;q++){const k=(i/24+q*.23)%1,x=-22+q*8;D(x-k*4,-30-k*22,R[k>.5?2:4]);D(x-k*4+1,-30-k*22,R[3]);if(k<.4)D(x-k*4,-31-k*22,R[3])}if(n>=3)for(const q of[0,1,2])part(cap(-10+q*8,-34-q*2,-13+q*8+s1,-45-q*2,1.6,.4),R,{b:.35});return R},
+ gem(){const R=GE,cry=(a,l,w,b,C=GE)=>{const L=(l+n*.6)*sq,tx=a+b*13,W=w*.75,y=-10;part(poly([[a-w,y],[tx-W,-L+7],[tx-.6,-L-1],[tx-W*.1,-L+9],[a-w*.15,y]],[-.4,-.2]),C,{b:.08});part(poly([[a-w*.15,y],[tx-W*.1,-L+9],[tx-.6,-L-1],[tx+W,-L+6],[a+w,y]],[.45,.1]),C,{b:-.05});part(poly([[tx-W,-L+7],[tx-.6,-L-1],[tx-W*.1,-L+9]],[-.4,-.5]),C,{flat:1,b:.3});ln(a-w*.15,y,tx-W*.1,-L+9,C[4],on);ln(a-w*.6,y-3,tx-W*.65,-L+11,C[3],on);on(tx-2,-L+5,'#fff');on(tx-3,-L+6,'#fff');ln(a+w*.4,y-8,a+w*.7+b*4,y-14,C[1],on)};
+  for(const[a,l,w,b,c]of[[-19,33,5,-.55,0],[20,31,5,.5,1],[-11,45,6,-.4,0],[12,43,6,.35,0],[-3,57,7,-.12,0],[6,49,5.4,.2,1]].slice(n>=4?0:n>=2?1:2))cry(a,l,w,b,c?MA:GE);gel(0,26,24,R,{k:2.6});for(const[x,y,r]of[[-17,-7,4],[-9,-4,3],[13,-7,4],[20,-5,3],[4,-4,3]]){part(poly([[x,y-r*1.4],[x+r,y],[x,y+r*.8]],[.3,.1]),R,{b:-.1});part(poly([[x,y-r*1.4],[x,y+r*.8],[x-r,y]],[-.5,-.3]),R,{b:.25});on(x-1,y-1,'#fff')}core(0,-12*sq,3.6,MA);
+  const k=Math.floor(i/4)%6;for(let q=0;q<1+(n>>1);q++){const z=(k+q*2)%6;star([-14,8,-26,27,2,18][z],[-40,-50,-28,-30,-20,-14][z],'#fff',q?1:2)}if(n>=5)for(let q=0;q<3;q++){const a=t+q*T/3,x=cos(a)*27,y=-30+sin(a)*6;part(poly([[x,y-4],[x+2.4,y],[x,y+4],[x-2.4,y]],[-.3,-.3]),MA,{b:.2})}return R}};};

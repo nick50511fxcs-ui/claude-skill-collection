@@ -1,0 +1,2 @@
+// 그리기 하나가 잘못되어도 게임이 이어지나
+const{go}=require('./lib.js');go(async p=>{let n=0;p.on('pageerror',()=>n++);await p.evaluate(()=>{__t.skipDen()});await p.waitForTimeout(200);const t0=await p.evaluate(()=>{const P=CanvasRenderingContext2D.prototype,o=P.save;window.__o=o;P.save=function(){throw Error('일부러')};return __t.G.time});await p.waitForTimeout(700);const t1=await p.evaluate(()=>{CanvasRenderingContext2D.prototype.save=__o;return __t.G.time});console.log(t1-t0>.4?'통과':'실패!!','잘못된 그리기 중에도 시간이 흐름',(t1-t0).toFixed(2));process.exitCode=t1-t0>.4?0:1})

@@ -1,0 +1,1 @@
+const{NPD}=require('./lib.js');for(const k in NPD)if(/^m_/.test(k)&&!/^m_(tusk|knight|elder)$/.test(k)){const r=NPD[k][1].i||Object.values(NPD[k][1])[0];if(r[1]>60||/hhead|red|titan|drag|hyd/.test(k))console.log(k,r.slice(0,4).join(','),Object.keys(NPD[k][1]).join(' '))}

@@ -1,0 +1,19 @@
+# 떠다니는 9종의 걷기 글
+import os as _o;ROOT=_o.path.abspath(_o.path.join(_o.path.dirname(_o.path.abspath(__file__)),'../..'))+'/'
+import sys;sys.path[:0]=[ROOT+'big',ROOT+'pl']
+import os;_c=os.getcwd();os.chdir(ROOT+'big')
+from mvc import TB
+os.chdir(_c)
+ST='It stays in place in the middle of the picture at the same size. All parts stay attached, nothing flies away, no parts are lost. '
+W={
+'deadking':'Floating move cycle of the crowned skeleton king sitting on a throne of bones, gliding to the right. The whole throne rises and sinks and tips a little forward, the long purple cape streams behind to the left and waves like water, the green flames flicker and stream backwards, the king leans forward and points ahead with one bony hand, then pulls it back to the arm rest. The eye sockets stay empty and black. ',
+'requiemchoir':'Moving cycle of the skeleton choir master in a purple robe on a hill of singing skulls with organ pipes, sliding to the right. The skulls at the bottom roll and bob up and down one after another like a wave and carry the hill along, the organ pipes pump up and down one after another, the master swings both raised bone arms from side to side like a conductor, the purple cloth sways backwards. The eye sockets stay empty and black. ',
+'suragod':'Floating move cycle of the red asura god sitting cross-legged in the air, gliding to the right. The body rises and sinks and leans forward, the many weapon arms behind the back fan open and close one after another like wings, the red cloth and sash stream backwards to the left, the golden ring above the head tilts. ',
+'demonking':'Gliding move cycle of the horned demon king in a long purple robe with a red front cloth, floating to the right. The body leans forward, the long robe hem streams behind to the left and waves like water, the red front cloth flutters, the two hands with purple flames swing forward one after the other and the flames stream backwards, the black sun above the head stays above the head. ',
+'underking':'Gliding move cycle of the skeleton king of the underworld with a blue flame crown, a dark trident and a golden scale, floating to the right. The body leans forward, the long dark blue robe streams behind to the left and its hem waves like water, the arm with the trident pushes forward and pulls back, the golden scale swings, the blue flame crown streams backwards. The eye sockets stay empty and black. ',
+'eternalflame':'Flying move cycle of the blue fire spirit with four arms and a golden crown, rushing to the right. The body leans far forward, the fire tail below whips from side to side like a fish tail, the four arms paddle one after another, the flames on the head stream backwards to the left. ',
+'archfiend':'Flying move cycle of the horned arch demon in a purple and gold robe with big dark red wings, moving to the right. The big wings beat strongly: they lift high up, then sweep down wide and push, the body leans forward and rises with every beat, the robe hem streams behind to the left, the purple hand flames stream backwards, the small black sun stays above the head. ',
+'deathself':'Gliding move cycle of the black hooded grim reaper with a giant pale blue scythe, floating to the right. The body leans forward, the long torn cloak streams far behind to the left and waves like smoke, the giant scythe sways forward and back over the shoulder, the bony hand reaches forward and pulls back, the blue ghost flames at the hem flicker. The inside of the hood stays empty black. ',
+'voidself':'Heavy walk cycle of the black void giant man with a glowing purple star in the chest, walking to the right. The legs step wide one after another, the arms swing in the opposite direction, the shoulders roll, the body goes up and down with every step, the star in the chest glows bigger and smaller, the small dark shards around the body circle slowly. ',
+}
+P={k+'_w':v+ST+TB for k,v in W.items()}

@@ -1,0 +1,7 @@
+// 4차 화면 눈 확인: node sh4.js 형태들 → w5_형태.png (기본 공격, 고유 스킬 두 순간)
+const{go}=require('./lib');const T=Object.fromEntries('ogrelord,rocktroll,oni,blackknight,highshaman,demon,vampspawn,boneknight,shade5,stalker,lycan,minotaur,magma,storm,plague,queen,maskeater,diamond,swordsman,sniper,siege,wolfking,lantern,musician'.split(',').map(k=>[k,[20,50]]));
+const B=k=>async p=>{await p.keyboard.press('Enter');await p.evaluate(([k,MI])=>{__t.skipDen();__t.stop();const G=__t.G;Object.assign(G.p,{lv:10,star:5,max:3600,hp:1800,kind:k});G.enter(MI);G.ev=[];__t.sync()},[k,+(process.env.MI||11)]);
+ const shot=(key,n,f)=>p.evaluate(([key,n])=>{const G=__t.G;for(let i=0;i<40;i++)__t.step(1/60);Object.assign(G.p,{x:400,y:124,face:1,st:'idle',inv:0});G.p.cd.uq=0;G.evtT=99;G.pile=12;G.es.filter(G.live).slice(0,9).forEach((e,i)=>{e.x=430+i*13-(i%3===2?100:0);e.y=104+i*17%40;e.hp=e.max=9e5;e.st='move';e.boss=false});if(key)__t.press(key);for(let i=0;i<n;i++)__t.step(1/60);__t.draw()},[key,n]).then(()=>p.screenshot({path:f}));
+ await shot('atk',9,`w5_${k}a.png`);await shot('uq',T[k][0],`w5_${k}b.png`);await shot('uq',T[k][1],`w5_${k}c.png`);
+ if(process.env.RUN!=='0')await p.evaluate(()=>{for(let i=0;i<1500;i++){__t.press(['atk','uq','roll','bite','atk','atk','sk0'][i/9%7|0]);__t.hold(i%200<100?1:-1,0);__t.G.p.hp=2000;__t.step(1/60);if(i%15===0)__t.draw()}});console.log(k,'끝')};
+const L=(process.argv[2]||Object.keys(T).join()).split(',');(async()=>{for(let i=0;i<L.length;i+=4)await Promise.all(L.slice(i,i+4).map(k=>go(B(k))))})();

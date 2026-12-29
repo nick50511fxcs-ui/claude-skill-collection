@@ -1,0 +1,2 @@
+// 게임 그림 뽑기: 형태의 첫 자세를 원래 도트 크기 그대로
+const{go}=require('../proto/lib');go(async p=>{await p.keyboard.press('Enter');const r=await p.evaluate(()=>{const o={};for(const[k,m,i]of[['hob','idle',0],['hob','walk',6],['scout','idle',0],['ogre','idle',0],['troll','idle',0],['bugbear','idle',0],['orc','idle',0],['slm','idle',0]]){const q=KINDS[k],s=q.art?window[q.art](q.id||k,m,i,3):design(k,m,i,3);o[k+'_'+m]={w:s.w,h:s.h,ox:s.ox,oy:s.oy,c:s.c.map(v=>v||0),t:q.tier}}return o});require('fs').writeFileSync('ex.json',JSON.stringify(r))});

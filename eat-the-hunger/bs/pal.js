@@ -1,0 +1,2 @@
+const{NPD,F,PCH}=require('./lib.js');
+for(const k of['m_tusk','m_knight','m_elder']){const f=F(k,'i'),H={};f.c.forEach((c,i)=>{if(!c)return;const x=i%f.w-f.ox,y=(i/f.w|0)-f.oy,q=H[c]=H[c]||{n:0,x:0,y:0,a:99,b:-99,t:999,d:-999};q.n++;q.x+=x;q.y+=y;q.a=Math.min(q.a,x);q.b=Math.max(q.b,x);q.t=Math.min(q.t,y);q.d=Math.max(q.d,y)});console.log('##',k,f.w,f.h,f.ox,f.oy);console.log(Object.entries(H).sort((a,b)=>b[1].n-a[1].n).map(([c,q])=>c+' n'+q.n+' ('+(q.x/q.n|0)+','+(q.y/q.n|0)+') x'+q.a+'..'+q.b+' y'+q.t+'..'+q.d).join('\n'))}

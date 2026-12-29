@@ -1,0 +1,4 @@
+// 5차 형태 자동 성장: 4차 5성 평균에서 진화해 5차 5성까지. node b5.js 형태,.. 실력 [판수]
+const fs=require('fs');let s=fs.readFileSync(__dirname+'/b3.js','utf8').replace("T4=K.tier===4,","T5=K.tier===5,T4=K.tier===4||T5,").replace("home=T4?9:","home=T5?11:T4?9:").replace("p.max=1510;","p.max=T5?2310:1510;if(T5)for(const k in g.inv)if(!['soul','frost','ember','crest','food'].includes(k))g.inv[k]=99;").replace("gut:6});g.inv.pelt=60","gut:T5?7:6});g.inv.pelt=60").replace("if(require.main===module)","if(0)");
+fs.writeFileSync(__dirname+'/b5x.js',s);const{play}=require('./b5x.js');const[,,ks,sk,N=3]=process.argv;
+for(const k of ks.split(',')){const L=Array.from({length:+N},(_,i)=>play(i+1,+sk,k)),av=q=>+(L.reduce((a,b)=>a+b[q],0)/L.length).toFixed(1);console.log(k.padEnd(12),sk,L.filter(x=>x.star===5).length+'/'+N,['min','kills','max','ouch','dead','uq','perfect'].map(q=>q+' '+av(q)).join('  '),JSON.stringify(L[0].at))}

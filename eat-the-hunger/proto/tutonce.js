@@ -1,0 +1,2 @@
+// 한 번 해낸 안내는 꺼지나: 읽는 안내 기억마다 켜는 곳이 있는지 코드로 확인
+const fs=require('fs');const s=fs.readFileSync(__dirname+'/index.html','utf8');const ids=new Set((require('./game.js').MAPS).map(m=>m.id));const rd=new Set([...s.matchAll(/tut\.([A-Za-z0-9]+)/g)].map(m=>m[1])),wr=new Set([...s.matchAll(/tut\.([A-Za-z0-9]+)\s*(?:=(?!=)|\|\|=|\+\+)/g)].map(m=>m[1]));const bad=[...rd].filter(k=>!wr.has(k)&&!ids.has(k)&&!new RegExp('[{,]'+k+':(true|1)').test(s));console.log(bad.length?'실패!!':'통과','켜는 곳 없는 안내',bad);if(bad.length)process.exitCode=1;

@@ -1,0 +1,9 @@
+from sty import *;import os
+A=[('u:cyclops','one huge eye with war hammer shockwave'),('u:frostgiant','glowing blue ice axe with snow'),('u:firegiant','flaming greatsword'),('u:asura','six golden fists around a red face'),('u:dullahan','horned helmet with green ghost fire'),('u:lich','violet skull with crown and magic circle'),('u:ifrit','fire tornado with horns'),('u:deathknight','blue rune greatsword stabbed in the ground'),('u:vampire','red blood drop with bat wings and crown'),('u:phantom','silver scythe with white mask'),('u:nightmare','purple flaming horse hoof'),('u:manticore','red scorpion tail stinger dripping poison'),('u:chimera','lion head and goat head and snake'),('u:wyvern','teal dragon wing with whirlwind'),
+('u:volcano','glowing magma core in black rock'),('u:thunderhead','purple storm cloud ring with golden lightning'),('u:rotbog','green swamp whirlpool with skull'),('u:thousand','many golden cores in pink jelly'),('u:faceless','white blank theater mask with spotlight'),('u:obsidian','black obsidian shards with purple edges'),
+('u:general','red war banner with golden halberd'),('u:bonerain','golden bow with three bone arrows, wings'),('u:chariot','golden spiked wheel'),('u:centipede','coiled bone centipede'),('u:priest','golden censer with blue holy flame'),('u:conductor','golden baton with black music notes'),
+('ice','shard of ancient blue ice'),('rune','grey stone tablet with glowing cyan rune'),('titan','giant frozen white bone wrapped in ice'),('scale','teal dragon scale'),('heart6','blue ice heart crystal'),('gate','blue swirling portal')]
+if __name__=='__main__':
+    L=[(k,d) for _ in range(2) for k,d in A];o=json.load(open('IA.oid'));json.dump([k for k,_ in L],open('icons6.json','w'))
+    import icons as I
+    print(open('icons.py').read()[-900:])

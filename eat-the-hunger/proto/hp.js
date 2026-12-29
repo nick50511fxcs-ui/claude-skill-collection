@@ -1,0 +1,7 @@
+// 심장·저장·태우기 규칙 시험
+const{makeGame,NEST,SLOT}=require('./game.js');let bad=0;const ok=(n,v)=>{if(!v)bad++;console.log(v?'통과':'실패',n)};const N=()=>({x:0,y:0,press:new Set});
+const g=makeGame();Object.assign(g.p,{kind:'orc',lv:10,star:5,max:1500,hp:1500});g.enter(NEST);const run=n=>{for(let i=0;i<n;i++){g.update(1/60,N());g.p.hp=1500}};run(150);const H=()=>g.es.filter(e=>e.c.head&&!e.gone);ok('머리 3개',H().length===3);ok('나가는 문 잠김',!g.out('r')&&!g.out('l'));
+for(let s=0;s<4;s++)ok('버섯 불이 닿는 자리 '+s,g.pods.some(q=>Math.hypot(SLOT[s][0]+14-q.x,(SLOT[s][1]-q.y)*1.3)<66));
+H()[0].hp=1;H()[0].st='up';g.p.x=275;g.p.y=100;g.p.face=1;const cut=e=>{e.st='born';e.cutT=0;e.hp=0;e.sear=false};cut(H()[0]);run(60*14);ok('안 태우면 4개로',H().length===4&&H()[0].st!=='born');
+H().forEach(cut);g.pods.forEach(q=>{q.grow=1;q.fuse=.1});run(30);ok('버섯 세 개로 모두 태움',H().every(h=>h.sear));run(5);ok('기절',g.lord().st==='down');g.lord().hp=1;g.p.x=345;g.p.y=121;g.p.face=1;g.update(1/60,{x:0,y:0,press:new Set(['atk'])});run(60);ok('처치',g.hydN===1&&g.lord().st==='corpse');ok('조각과 시간의 돌',g.drops.length===0&&g.rw.d.shard+(g.rw.d.stone||0)>=4);
+g.p.x=350;g.update(1/60,{x:0,y:0,press:new Set(['eat'])});run(120);ok('심장',g.p.heart);g.p.hp=500;for(let i=0;i<60*8;i++)g.update(1/60,N());ok('저절로 회복 '+Math.round(g.p.hp),g.p.hp>560);const s=JSON.parse(JSON.stringify(g.save())),k=makeGame();k.load(s);ok('저장 뒤 유지',k.p.heart&&k.hydN===1&&k.map.id==='sunk');console.log('실패',bad);process.exitCode=bad?1:0;

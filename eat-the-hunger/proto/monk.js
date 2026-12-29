@@ -1,0 +1,9 @@
+// 마구 누르기: 창과 싸움을 오가며 실제 키 입력과 마우스를 아무렇게나 넣는다. node monk.js 씨앗 형태:사냥터,..
+const{go}=require('./lib');const[,,sd,list]=process.argv;let a=+sd||1;const r=()=>{a=(a*16807)%2147483647;return a/2147483647};
+go(async p=>{const er=[];p.on('pageerror',e=>er.push(e.message+' '+(e.stack||'').split('\n').slice(1,4).join(' < ').replace(/file:\S*index.html/g,'')));p.on('dialog',d=>d.dismiss());await p.keyboard.press('Enter');
+const K=['KeyZ','KeyZ','KeyZ','KeyX','KeyC','KeyQ','KeyW','KeyE','KeyR','KeyT','KeyF','KeyG','KeyH','KeyK','Space','Enter','Escape','Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Digit1','Digit2','Digit3','ArrowRight','ArrowLeft'];const log=[];
+for(const s of list.split(',')){const[k,mi]=s.split(':');await p.evaluate(([k,mi])=>{__t.skipDen();__t.stop();const G=__t.G;Object.assign(G.p,{lv:9,star:4,max:9e3,hp:9e3,kind:k,ult:100,tusk:true});G.reb=2;G.mem=['gob','hob','orc','acid'];G.seen=['slm','skl','hob'];for(const q in G.inv)G.inv[q]=60;Object.assign(G.X.npc,{witch:2,fox:2,smith:2,knight:2});G.enter(+mi);__t.sync();window.__st=0},[k,mi]);
+ let last='';for(let i=0;i<230;i++){const c=K[Math.floor(r()*K.length)];log.push(c);if(r()<.12){await p.mouse.move(r()*1280,r()*800);if(r()<.6){await p.mouse.down();await p.mouse.move(r()*1280,r()*800);await p.mouse.up()}}
+  if(/^Arrow|KeyZ/.test(c)&&r()<.5){await p.keyboard.down(c);await p.evaluate(()=>{for(let i=0;i<14;i++)__t.step(1/60)});await p.keyboard.up(c)}else await p.keyboard.press(c);
+  const w=await p.evaluate(i=>{const u=__t.ui();if(!u.win)for(let i=0;i<10;i++)__t.step(1/60);if(i%3===0)__t.draw();const g=__t.G.p;return[u.win,Number.isFinite(g.hp)&&Number.isFinite(g.x)&&Number.isFinite(g.y)]},i);if(!w[1]){er.push('숫자 아님 '+s);break}last=w[0];if(er.length)break}
+ if(er.length){console.log(s,'오류',er[0].slice(0,600),log.slice(-8).join(' '));process.exitCode=1;return}console.log(s,'괜찮음',last)}})

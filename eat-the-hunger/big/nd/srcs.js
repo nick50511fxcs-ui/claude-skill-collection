@@ -1,0 +1,2 @@
+const ROOT=require('path').resolve(__dirname,'../..')+'/';
+const S=require(ROOT+'proto79/scanlib.js');const o={};for(const x of JSON.parse(require('fs').readFileSync('_info.json'))){const q=['i','w1','h','d'].concat((x.opt['1']||'').split(/[ |]+/).slice(0,8),(x.opt.u||'').split(/[ |]+/));o[x.k]={};for(const n of q)if(n)try{const f=S.npF(x.k,n);o[x.k][n]={w:f.w,h:f.h,ox:f.ox,oy:f.oy,c:f.c}}catch(e){}}require('fs').writeFileSync('_src14.json',JSON.stringify(o))

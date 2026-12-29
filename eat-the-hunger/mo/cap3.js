@@ -1,0 +1,14 @@
+// node cap3.js 판폴더 결과.png 형태들 : 형태마다 한 줄, 기본 공격 1타와 3타, 고유 스킬의 순간들
+const ROOT=require('path').resolve(__dirname,'..')+'/';
+const{chromium}=require('playwright');const[,,D,O,K]=process.argv,B=ROOT+'';(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1152,height:720}}),E=[];p.on('pageerror',e=>E.push(e.message));await p.route('**fonts.g*/**',r=>r.abort());await p.goto('file://'+B+D+'/index.html');await p.waitForTimeout(300);
+await p.evaluate(s=>{window.__strip=s},!!process.env.STRIP);const r=await p.evaluate(KS=>{window.requestAnimationFrame=()=>0;let q=7;Math.random=()=>{q=(q*16807)%2147483647;return q/2147483647};__t.skipDen();__t.tips(false);const G=__t.G,P=G.p,cv=document.querySelector('canvas'),sc=cv.width/384;
+ const __STRIP=window.__strip,N=__STRIP?14:10,W=120,H=92,S=document.createElement('canvas');S.width=N*W*1.5;S.height=KS.length*H*1.5;const g=S.getContext('2d');g.imageSmoothingEnabled=false;const clr=()=>{G.es.length=0;G.pods.length=0;G.drops.length=0;G.evt=null},err=[];
+ P.kind=KS[0];P.star=1;P.lv=10;P.max=P.hp=1e9;__t.sync();G.enter(0,'l');G.evtT=G.X.npcT=1e9;P.x=420;P.y=134;for(let i=0;i<900;i++){clr();__t.step(1/60)}__t.draw();
+ KS.forEach((k,row)=>{try{P.kind=k;P.star=1;P.st='idle';P.t=0;__t.sync();const go=n=>{for(let i=0;i<n;i++){clr();P.max=P.hp=1e9;__t.step(1/60)}};const shot=c=>{G.shake=0;clr();P.max=P.hp=1e9;__t.cam=452;__t.draw();const sx=(192+P.x-452-50)*sc,sy=(P.y-72+36)*sc;g.drawImage(cv,sx,sy+(window.__oy||0),W*sc,H*sc,c*W*1.5,row*H*1.5,W*1.5,H*1.5)};
+  const rst=()=>{for(const q in P.cd)P.cd[q]=0;P.x=420;P.y=134;P.face=1;go(40);P.x=420};rst();
+  // 기본 공격
+  const w=G.asp(),T=[.6,.97,1.15,1.7],h1=G.hvT(1)/w,h3=G.hvT(3)/w;let c=0;const run=(st,ts)=>{let j=0,t0=null;for(let f=0;f<160&&j<ts.length;f++){if(f%4===0)__t.press('atk');clr();P.max=P.hp=1e9;__t.step(1/60);if(P.st===st&&P.t>=ts[j]-1e-6){__t.draw();shot(c++);j++}else __t.draw()}while(j++<ts.length)c++};
+  if(__STRIP){const T1=[],T3=[];for(let i=0;i<4;i++)T1.push(i*h1/4+.005);T1.push(h1+.005,h1+.05);for(let i=0;i<4;i++)T3.push(i*h3/4+.005);T3.push(h3+.005,h3+.05,h3+.12,h3+.2);run('a1',T1);go(60);P.x=420;run('a3',T3);go(60);g.fillStyle='#fff';g.font='bold 15px sans-serif';g.fillText(k+' '+G.hvOf(k),4,row*H*1.5+13);return}run('a1',[h1*.6,h1+.015,h1+.06]);go(60);P.x=420;run('a3',[h3*.7,h3+.01,h3+.07]);go(60);rst();
+  __t.press('uq');const D=(__t.kinds[k].dur||.6);let j=0;const ts=[.2,.45,.62,.85].map(v=>v*D);for(let f=0;f<200&&j<4;f++){clr();P.max=P.hp=1e9;__t.step(1/60);__t.draw();if(P.st==='uq'&&P.t>=ts[j]){shot(c++);j++}else if(P.st!=='uq'&&f>5)break}c=11;go(50);g.fillStyle='#fff';g.font='bold 15px sans-serif';g.fillText(k+' '+G.hvOf(k),4,row*H*1.5+13)}catch(e){err.push(k+': '+e.message)}});
+ return{u:S.toDataURL('image/png'),err}},K.split(','));
+require('fs').writeFileSync(B+'mo/'+O,Buffer.from(r.u.split(',')[1],'base64'));console.log(O,'오류',E.length,E[0]||'',r.err.join(' | '));await b.close()})()

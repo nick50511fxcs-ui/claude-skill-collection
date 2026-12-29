@@ -1,0 +1,4 @@
+// 걷기 장면에서 서 있는 그림에 없던 밝은 얼룩을 찾는다 (모든 그림, 몬스터 포함)
+const{NPD,npF}=require('./scanlib');
+const lum=c=>{const v=parseInt(c.slice(1),16);return(v>>16)*.3+(v>>8&255)*.59+(v&255)*.11},L=(f)=>{const o=[];f.c.forEach((c,i)=>{if(c&&lum(c)>200)o.push([i%f.w-f.ox,(i/f.w|0)-f.oy])});return o};
+for(const k in NPD){const D=NPD[k];if(!D[1]||!D[1].i)continue;const S=new Set(L(npF(k,'i')).map(q=>q.join()));const near=q=>{for(let dx=-4;dx<=4;dx++)for(let dy=-4;dy<=4;dy++)if(S.has((q[0]+dx)+','+(q[1]+dy)))return true;return false};const r=[];for(const q in D[1])if(/^w\d$/.test(q)){const B=L(npF(k,q)).filter(z=>!near(z));if(B.length>=4)r.push(q+':'+B.length+'[x'+Math.min(...B.map(z=>z[0]))+'~'+Math.max(...B.map(z=>z[0]))+' y'+Math.min(...B.map(z=>z[1]))+'~'+Math.max(...B.map(z=>z[1]))+']')}if(r.length)console.log(k,r.join(' '))}

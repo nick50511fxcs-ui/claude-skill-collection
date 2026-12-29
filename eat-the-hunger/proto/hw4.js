@@ -1,0 +1,2 @@
+// 길잡이가 가리키는 쪽
+const{go}=require('./lib');go(async p=>{await p.keyboard.press('Enter');const r=await p.evaluate(()=>{__t.skipDen();__t.stop();const G=__t.G,o=[];for(const[k,t,ms]of[['gob',1,[0,1,2]],['hob',2,[0,2,4]],['orc',3,[4,5,6,7]],['ogrelord',5,[7,9,10,12]],['cyclops',6,[12,14,15]]])for(const m of ms){Object.assign(G.p,{kind:k,star:5,lv:10,max:9e5,hp:9e5});G.seed=0;G.enter(m);G.es=[];G.p.x=100;const h=__t.hint?.();o.push([t,G.map.name,h?(h.f?'왼쪽':'오른쪽')+' '+h.s:h].join(' | '))}return o});console.log(r.join('\n'));if(r.some(q=>!/쪽/.test(q)))process.exitCode=1})

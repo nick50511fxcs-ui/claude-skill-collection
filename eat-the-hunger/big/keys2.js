@@ -1,0 +1,3 @@
+const ROOT=require('path').resolve(__dirname,'..')+'/';
+const fs=require('fs');const B=ROOT+'';const{chromium}=require('playwright');(async()=>{const b=await chromium.launch();let H=fs.readFileSync(B+'proto79/index.html','utf8').replace('window.__t={',()=>'window.__ev=s=>eval(s);window.__t={');const p=await b.newPage();await p.route('**fonts.g*/**',r=>r.abort());await p.setContent(H);await p.waitForTimeout(300);
+console.log(JSON.stringify(await p.evaluate(()=>{window.requestAnimationFrame=()=>0;const E=__ev,o={};for(const k of["rotbog","lavasea","elemental","titan"]){const q=E("NPD["+JSON.stringify(k)+"]");o[k]=[q[0].slice(0,60),q[0].length/6,q[2],E("kiM.length"),q[3]]}o.kiW=E("kiW+\"\"");o.kiM=E("kiM+\"\"");return o}),null,1));await b.close()})()

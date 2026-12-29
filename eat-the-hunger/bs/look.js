@@ -1,0 +1,2 @@
+// node look.js 형태 장면 : 색을 글자로(작은 그림 살펴보기)
+const{F}=require('./lib.js');const f=F(process.argv[2],process.argv[3]);const m={},A='.#abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';let n=2;f.c.forEach(c=>{if(c&&!m[c])m[c]=c==='#0e1016'||c==='#000000'?'#':A[n++]||'?'});console.log(Object.entries(m).map(([c,k])=>k+'='+c).join(' '));for(let y=0;y<f.h;y++)console.log(String(y-f.oy).padStart(4)+' '+f.c.slice(y*f.w,(y+1)*f.w).map(c=>c?m[c]:'.').join(''));console.log('x0=',-f.ox)

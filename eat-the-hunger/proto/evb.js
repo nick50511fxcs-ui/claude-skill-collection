@@ -1,0 +1,12 @@
+// 새 사건 넷을 사냥터마다 해 보는 봇: node evb.js [사건] [판수]
+const M=require('./game.js'),{makeGame,MAPS,KINDS}=M;const rnd=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const T={1:'gob',2:'hob',3:'orc',4:'troll',5:'ogrelord',6:'cyclops',7:'drake'};const only=process.argv[2],N=+(process.argv[3]||4);
+function play(k,mi,seed,sk){const r=rnd(seed*77+mi),g=makeGame(r),p=g.p;Object.assign(p,{kind:T[Math.max(1,Math.min(7,MAPS[mi].tier||1))]||'gob',star:3,lv:8,max:2000,hp:2000});g.enter(mi);g.evtT=1e9;g.X.npcT=1e9;for(let i=0;i<60;i++)g.update(1/60,{x:0,y:0,press:new Set});p.x=MAPS[mi].w*(.2+r()*.6);g.X.start(k);let win=null,n=0,E=g.evt,info='';
+ for(;n<60*60&&g.evt===E;n++){p.hp=p.max;const I={x:0,y:0,press:new Set},go=(x,y,d=4)=>{if(Math.abs(p.x-x)>d)I.x=Math.sign(x-p.x);if(Math.abs(p.y-y)>3)I.y=Math.sign(y-p.y)};
+  if(k==='ball'){const b=E.b,s=E.at[0]>b.x?1:-1,X=b.x-s*24,off=Math.max(-14,Math.min(14,(b.y-E.at[1])*.35));if((p.x-b.x)*s>-14){go(b.x-s*30,b.y+(p.y>b.y?26:-26)*(Math.abs(p.x-b.x)<26?1:0))}else{go(X,b.y+off,6);if(Math.abs(p.x-X)<14&&Math.abs(p.y-b.y-off)<7){p.face=s;if(n%9===0&&Math.abs(b.vx)<90)I.press.add('atk')}}}
+  if(k==='pen'){const L=E.ids.map(i=>g.es.find(e=>e.id===i)).filter(e=>e&&!e.pen);if(L.length){const t=L.sort((a,b)=>(a.x-b.x)*(a.x<E.at[0]&&b.x<E.at[0]?1:a.x>E.at[0]&&b.x>E.at[0]?-1:0))[0],q=t.x<E.at[0]?1:-1,bh=(t.x-p.x)*q;if(bh<8){go(t.x-q*46,t.y+(t.y>136?-24:24),4);if(Math.abs(p.x-t.x)<70&&n%20===0)I.press.add('roll')}else go(t.x-q*(sk>.5?20:30),t.y+Math.sign(t.y-E.at[1])*6,3)}}
+  if(k==='race'){const q=E.f.filter(q=>!q.d).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];if(q)go(q.x,q.y,3);if(sk>.7&&n%70===0)I.press.add('roll')}
+  if(k==='drum'){if(!E.on)go(E.at[0]-20,E.at[1]+12);else{const q=E.q.find(q=>!q.r&&!q.bot);if(q){q.o??=q.T+(r()-.5)*(.62-.5*sk);if(E.tt>=q.o){q.bot=1;if(r()<.6+sk*.4)I.press.add('atk')}}}}
+  g.update(1/60,I);for(const e of g.ev)if(e.k==='eventEnd')win=e.win;info=k==='ball'?E.hits+'번 '+E.got+'볼링':k==='pen'?E.in+'마리':k==='race'?E.me+':'+E.you:E.got+''}
+ return{win,t:n/60,info}}
+for(const k of only&&only!=='all'?[only]:['ball','pen','race','drum'])for(const sk of[.4,.9]){let w=0,c=0,t=0,L=[];for(const mi of(process.argv[4]||'0,1,2,4,6,7,9,10,11,12,14,15,20,21').split(',').map(Number))for(let s=0;s<N;s++){const q=play(k,mi,s,sk);c++;t+=q.t;if(q.win)w++;if(s===0)L.push((q.win?'O':'X')+q.info)}console.log(k,'실력',sk,w+'/'+c,'평균',(t/c).toFixed(1)+'초',L.join(' '))}

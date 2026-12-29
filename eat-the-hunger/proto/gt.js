@@ -1,0 +1,12 @@
+// 보스방 후퇴 포탈과 환생 키
+const{go}=require('./lib');go(async p=>{let bad=0;const ok=(n,c,x='')=>{if(!c)bad++;console.log(c?'통과':'실패',n,JSON.stringify(x))};await p.keyboard.press('Enter');await p.waitForTimeout(300);
+for(const[i,k,to]of[[5,'hob',4],[8,'orc',6],[13,'oni',9]]){const r=await p.evaluate(([i,k])=>{__t.stop();const G=__t.G;if(G.tu)__t.skipDen();Object.assign(G.p,{kind:k,star:5,lv:10,max:9e5,hp:9e5});G.lordN=G.hydN=G.kniN=0;G.enter(i);G.ev=[];__t.sync();const I={x:0,y:0,press:new Set};for(let j=0;j<200;j++){G.p.inv=9;__t.step(1/60)}const L=G.lord(),live=G.live(L);G.p.x=26;G.p.y=140;for(let j=0;j<20;j++){G.p.inv=9;__t.step(1/60)}const stay=G.mi===i;__t.draw();return[live,stay]},[i,k]);await p.waitForTimeout(60);await p.screenshot({path:`gt${i}.png`});
+ await p.evaluate(()=>{const G=__t.G;window.__u=G.update;let g=G.update,n9=0;G.update=(d,q)=>{G.p.inv=9;return g(d,{...q,y:G.p.y>99||n9++%30<24?-1:0})};const m=G.mi;for(let j=0;j<240&&G.mi===m;j++)__t.step(1/60);G.update=g;__t.draw()});
+ const m=await p.evaluate(()=>[__t.G.mi,__t.G.gate(),__t.G.p.x|0]);ok('싸우는 중 포탈로 후퇴 '+i,r[0]&&r[1]&&m[0]===to&&!m[1],[r,m]);
+ ok('다시 들어가면 보스 체력이 가득',await p.evaluate(i=>{const G=__t.G;G.enter(i);const e=G.lord();return G.live(e)&&e.hp===e.max},i))}
+ const w=async()=>p.evaluate(()=>__t.win?.()??document.title);
+ await p.evaluate(()=>{const G=__t.G;Object.assign(G.p,{kind:'orc',star:4,lv:10});G.enter(4);for(const q in G.inv)G.inv[q]=99;G.inv.stone=1;G.lordN=1;G.p.inv=1e9;__t.sync();window.__o=0;const c=G.canReb;__t.draw()});await p.screenshot({path:'gta.png'});
+ await p.keyboard.press('KeyE');await p.evaluate(()=>__t.draw());await p.waitForTimeout(300);await p.screenshot({path:'gtb.png'});await p.keyboard.press('Escape');await p.keyboard.press('KeyW');await p.waitForTimeout(100);await p.evaluate(()=>__t.draw());await p.waitForTimeout(600);await p.screenshot({path:'gtc.png'});
+ const r0=await p.evaluate(()=>__t.G.reb);await p.keyboard.press('Enter');await p.evaluate(()=>__t.draw());await p.waitForTimeout(700);await p.evaluate(()=>__t.draw());await p.keyboard.press('Enter');await p.waitForTimeout(200);const r1=await p.evaluate(()=>[__t.G.reb,__t.G.p.kind,__t.G.tier()]);ok('W로 환생',r1[0]===r0+1&&r1[2]===1,r1);
+ await p.evaluate(()=>{__t.open('keys');__t.draw()});await p.waitForTimeout(100);await p.screenshot({path:'gtd.png'});
+ console.log(bad?'실패 '+bad:'모두 통과');if(bad)process.exitCode=1});

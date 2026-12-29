@@ -1,0 +1,15 @@
+// 쌍머리 오거 자동 시험. node bk4.js 형태,..|all 실력,.. [판수]
+const M=require('./game.js'),{makeGame,DUO,KINDS,DUOP}=M;const rnd=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+M.MOBS.duo.dmg*=+process.env.KD||1;const D=DUOP;
+function play(seed,skill,kind,star=5){const r=rnd(seed*7919+1),g=makeGame(r),p=g.p,K=KINDS[kind];Object.assign(p,{kind,star,lv:star*2,eq:['slime','wolf','boar']});p.max=p.hp=1510+(star-1)*70+(star*2-1)*36;Object.assign(p.part,{fang:6,skin:6,legs:6,gut:6});for(const k in p.tr)p.tr[k]=12;p.use={slime:18,wolf:18,bat:18,boar:18};p.form={slime:0,wolf:1,boar:0,bat:0};g.eaten=99;g.inv.food=8;g.enter(DUO);const e=g.lord();e.hp=e.max*=+process.env.KH||1;let n=0,ouch=0,downs=0,dw=0,gr=0;const by={},re=new Map,far=K.bolt?80:20+(K.rg-1)*30+8;
+ while(n<60*400&&p.hp>0&&g.live(e)){n++;const I={x:0,y:0,press:new Set},dx=e.x-p.x,dy=e.y-p.y,ad=Math.abs(dx),s=e.st,key=s+e.n+e.left;if(!re.has(key))re.set(key,r()<skill);const ok=re.get(key),sp=e.ph3?1.24:e.ph2?1.12:1;
+  if(p.hp<p.max*.45&&n%30===0)I.press.add('food');const rk=e.rk.find(q=>q.x!==undefined&&!q.on&&q.w-q.t<.3&&Math.hypot(q.x-p.x,(q.y-p.y)*1.5)<27);
+  const T=s==='fistTell'?(e.chain?.46:.68)/sp:s==='clubTell'?(e.chain?.6:.88)/sp:0,cx=s==='fistTell'?e.x+e.face*D.fist[0]:e.x-e.face*D.club[0],rr=s==='fistTell'?D.fist[1]:D.club[1];
+  if(ok&&s==='bothTell'){if(ad>12)I.x=Math.sign(dx);if(Math.abs(dy)>8)I.y=Math.sign(dy);if(ad>44&&e.t>.25)I.press.add('roll');if(ad<30&&n%6===0)I.press.add('atk')}
+  else if(ok&&p.st!=='roll'&&(rk&&r()<.5||T&&T-e.t<.2&&Math.hypot(p.x-cx,(p.y-e.y)*1.5)<rr+4||s==='rush'&&Math.abs(dy)<20&&ad<100)){if(s==='rush')I.y=p.y>136?-1:1;else I.x=rk?(p.x>rk.x?1:-1):Math.sign(dx)||1;I.press.add('roll')}
+  else if(ok&&s==='argue'){const want=e.fa<2?e.face:e.ba<2?-e.face:0;if(want&&(p.x-e.x)*want<8)I.x=want;else if(ad>far)I.x=Math.sign(dx);else if(p.face!==Math.sign(dx))I.x=Math.sign(dx);if(Math.abs(dy)>7)I.y=Math.sign(dy);if(n%6===0)I.press.add('atk')}
+  else{if(Math.abs(dy)>7)I.y=Math.sign(dy);if(ad>far)I.x=Math.sign(dx);else if(p.face!==Math.sign(dx))I.x=Math.sign(dx);if(n%6===0)I.press.add(n%30===0?'uq':n%42===0?'sk1':n%54===0?'bite':'atk')}
+  const h=e.hp;g.update(1/60,I);if(s==='down')dw+=h-e.hp;else gr+=h-e.hp;for(const q of g.ev)if(q.k==='ouch'){ouch++;by[s]=(by[s]||0)+1}if(s!=='down'&&e.st==='down')downs++;if(![e.x,e.y,e.hp,p.x].every(Number.isFinite))throw Error('NaN')}
+ return{win:g.live(e)?0:1,t:n/60,ouch,downs,left:Math.max(0,e.hp/e.max),food:8-g.inv.food,dw:dw/e.max*100,by}}
+if(require.main===module){const[,,ks,sk='.5,.75,1',N=4]=process.argv;let W={};for(const k of ks==='all'?Object.keys(KINDS).filter(k=>KINDS[k].tier===4):ks.split(','))for(const s of sk.split(',')){const L=Array.from({length:+N},(_,i)=>play(i+1,+s,k)),a=q=>(L.reduce((x,b)=>x+b[q],0)/N).toFixed(1);W[s]=(W[s]||0)+ +a('win');console.log(k.padEnd(11),s,'승',a('win'),'초',a('t'),'맞음',a('ouch'),'쓰러뜨림',a('downs'),'고기',a('food'),'남은',a('left'),'쓰러진동안',a('dw')+'%',JSON.stringify(L[0].by))}console.log('평균',JSON.stringify(W))}
+module.exports={play};

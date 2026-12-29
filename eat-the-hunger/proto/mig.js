@@ -1,0 +1,9 @@
+// 올라간 판(proto_v32)의 저장을 새 판에서 불러오기
+const ROOT=require('path').resolve(__dirname,'..')+'/';
+const{chromium}=require('playwright');(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:1280,height:800}});
+const op=async d=>{const p=await c.newPage();p.on('pageerror',e=>{process.exitCode=1;console.log('ERR',e.stack.slice(0,300))});await p.route('**fonts.g*/**',r=>r.abort());await p.route('http://g.local/**',r=>r.fulfill({path:d+'/index.html',contentType:'text/html'}));await p.goto('http://g.local/');await p.waitForTimeout(300);return p};
+for(const[k,star,lv,mi]of[['gob',3,8,1],['cyclops',5,10,16],['conductor',4,9,15]]){const a=await op(ROOT+'proto_v32');await a.evaluate(()=>localStorage.clear());await a.reload();await a.waitForTimeout(300);await a.keyboard.press('Enter');
+await a.evaluate(([k,star,lv,mi])=>{__t.skipDen();const G=__t.G,p=G.p;p.kind=k;p.star=star;p.lv=lv;p.max=3000;p.hp=2500;for(const q in G.inv)G.inv[q]=33;G.p.eq=['slime','wolf'];if(G.seen&&!G.seen.includes(k))G.seen.push(k);G.enter(mi);__t.sync()},[k,star,lv,mi]);
+const s0=await a.evaluate(()=>{const G=__t.G;window.dispatchEvent(new Event('beforeunload'));window.dispatchEvent(new Event('pagehide'));document.dispatchEvent(new Event('visibilitychange'));return[G.p.kind,G.p.star,G.p.lv,G.mi,G.inv.moss,G.p.hp|0]});await a.waitForTimeout(700);const raw=await a.evaluate(()=>localStorage.getItem('gobField2'));await a.close();
+const n=await op(__dirname);await n.keyboard.press('Enter');await n.waitForTimeout(200);const s1=await n.evaluate(()=>{const G=__t.G;__t.stop();for(let i=0;i<240;i++)__t.step(1/60);__t.draw();return[G.p.kind,G.p.star,G.p.lv,G.mi,G.inv.moss,G.p.hp|0,'다음',JSON.stringify(G.nextStar()?.task||G.ripe?.()),'갈래',G.X.pts]});console.log(raw?raw.length:'저장 없음',JSON.stringify(s0),'→',JSON.stringify(s1));await n.close()}
+await b.close()})()

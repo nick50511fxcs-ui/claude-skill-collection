@@ -1,0 +1,14 @@
+__pycache__/
+*.log
+chk.js
+/r_*/
+/proto/_*
+/proto/logs/
+/proto/*.png
+/proto/*.wav
+/bs/_*
+/bs/*.png
+/bs/*.gif
+/font/*.woff2
+/mo/fr.json
+/pl/api.json

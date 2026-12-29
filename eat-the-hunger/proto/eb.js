@@ -1,0 +1,3 @@
+const{go}=require('./lib');
+const M=[3,0,1,2,4,5];const A=ms=>async p=>{await p.keyboard.press('Enter');for(const m of ms){const t=await p.evaluate(m=>{if(m!==3)__t.skipDen();__t.stop();const G=__t.G;if(m>3&&G.p.kind==='gob'){Object.assign(G.p,{lv:10,star:5});(G.seed=G.tier(),G).evolve('hob')}G.p.hp=G.p.max=9000;if(m!==3){G.ev=[];const t0=performance.now();G.enter(m);__t.draw();var ms=performance.now()-t0}for(let i=0;i<200;i++)__t.step(1/60);if(m<3||m===4){G.p.x=300;for(let i=0;i<120;i++)__t.step(1/60)}__t.draw();return[m,ms|0]},m);console.log(t);await p.screenshot({path:'E'+m+'.png'})}};
+Promise.all([go(A([3])),go(A([0,1,2])),go(A([4,5]))]);

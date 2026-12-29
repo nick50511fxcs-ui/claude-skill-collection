@@ -1,0 +1,10 @@
+# 커진 형태의 동작 글
+T='Side view facing right, same character, same colors, same size, the feet touch the same ground line. Clean plain motion of the body and the weapon only, no effects, no dust.'
+OG='fat ogre king with a golden crown, a red cape and a huge golden spiked mace'
+A={
+'ogrelord_w':f'Heavy stomping walk cycle of the {OG}. He takes big slow steps to the right: each knee lifts high and the foot stomps down, the legs cross and spread wide apart, the hips and the fat belly sway, the shoulders roll, the whole torso bobs up and down, the free arm swings back and forth, the cape sways behind him. '+T,
+'ogrelord_a':f'Heavy two-handed mace attack of the {OG} with the whole body. First he grabs the mace handle with both hands, twists his torso backwards, bends his knees and heaves the mace up and far behind his back over his shoulder. Then he takes a big step forward with the front leg, his torso rotates and bends deeply forward, and both arms swing the mace over his head in a huge arc and smash it into the ground in front of him. '+T,
+'ogrelord_u':f'Ground pound of the {OG} with the whole body. First he crouches very low with wide bent knees and holds the mace with both hands near the ground, the head bowed. Then he stretches up tall on straight legs, chest out, roaring with an open mouth, both arms lifting the mace straight up high above his head. Finally he drops down on one knee and slams the mace straight down into the ground in front of him. '+T,
+'ogrelord_w1':'Exaggerated marching walk cycle to the right. The legs do big alternating steps: one bare leg swings far forward with the knee raised high while the other leg pushes far back, then they pass each other and switch. The body rises on each passing step and drops on each stomp, the belly bounces, the shoulders twist against the hips. '+T,
+'ogrelord_w2':'Giant ogre running heavily to the right with long strides, legs wide apart in a scissor step, front knee bent high, back foot pushing off the ground, whole body bouncing up and down, arm pumping, cape flying behind. '+T,
+}

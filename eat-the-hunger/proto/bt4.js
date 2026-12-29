@@ -1,0 +1,9 @@
+// 4차 규칙 시험: 갈래, 조건, 고유 스킬, 기억, 저장, 환생
+const M=require('./game.js'),{makeGame,KINDS,RECALL,fromOf,needOf}=M;let bad=0;const ok=(n,c,x='')=>{if(!c)bad++;console.log(c?'통과':'실패',n,c?'':x)};
+const T4=Object.keys(KINDS).filter(k=>KINDS[k].tier===4),T3=Object.keys(KINDS).filter(k=>KINDS[k].tier===3);ok('4차 20종',T4.length===20,T4.length);
+const mk=(k,lv=10)=>{const g=makeGame();Object.assign(g.p,{kind:k,star:5,lv,max:2000,hp:2000});g.via=[k];return g},full=g=>{Object.assign(g.p.part,{fang:7,skin:7,legs:7,gut:7});Object.assign(g.feat,{back:999,combo:999});for(const k in g.inv)g.inv[k]=Math.max(g.inv[k]||0,999)};
+for(const a of T3){const g=mk(a);full(g);const E=(g.seed=g.tier(),g).evos().map(e=>e.k),W=T4.filter(k=>fromOf(k).includes(a));ok(a+' 갈래 '+W.join(),W.length>0&&E.sort().join()===W.sort().join(),E)}
+for(const k of T4)for(const a of fromOf(k)){const g=mk(a);full(g);ok(a+'→'+k,(g.seed=g.tier(),g).evolve(k)&&g.p.kind===k&&g.tier()===4&&g.p.star===1);const n=needOf(k,a);if(n&&g.p.part[n[0]]!==undefined){const h=mk(a);full(h);h.p.part[n[0]]=n[1]-1;ok(a+'→'+k+' 부위 모자라면 막힘',!h.evolve(k))}}
+for(const k of T4){const g=mk(k);g.enter(['gob','slm'].includes(KINDS[k].fam)?10:9);let used=0,hurt=0,nan=0;for(let i=0;i<60*20;i++){if(i%60===0){g.p.cd.uq=0;g.p.hp=2000}if(i%300===0)g.es.filter(g.live).slice(0,8).forEach((e,j)=>{e.x=g.p.x+(j%2?30:-30)+j*3;e.y=g.p.y+j-4;if(!e.boss)e.hp=e.max=1e5});g.update(1/60,{x:0,y:0,press:new Set(i%60===1?['uq']:i%15===0?['atk']:[])});for(const e of g.ev){if(e.k==='uq')used++;if(e.k==='num')hurt++}for(const v of[g.p.x,g.p.y,g.p.hp])if(!isFinite(v))nan++}ok(k+' 고유 스킬 '+used+'번, 타격 '+hurt,used>2&&hurt>40&&!nan,[used,hurt,nan]);
+ ok(k+' 기억 문구',!!RECALL[k]);const s=JSON.parse(JSON.stringify(g.save())),l=makeGame();ok(k+' 저장',l.load(s)&&l.p.kind===k&&l.p.star===5&&l.tier()===4);g.inv.stone=2;ok(k+' 환생',g.rebirth(KINDS[k].fam==='gob'?'gob':KINDS[k].fam==='slm'?'slime':'bone')!==undefined)}
+console.log(bad?'실패 '+bad:'모두 통과')
