@@ -618,6 +618,12 @@
     axe:    { kind: 'axe',    name: '양손 도끼', len: 16, back: 2, two: -6 },
     dagger: { kind: 'sword',  name: '단검', len: 8, back: 2, two: 0 },
     bow:    { kind: 'bow',    name: '활', len: 17, back: 0, two: 0 },
+    scythe: { kind: 'scythe', name: '사신 낫', len: 17, back: 3, two: -7 },
+    halberd:{ kind: 'halberd',name: '할버드', len: 19, back: 3, two: -8 },
+    // 거인이 한 손으로 쥐는 큰 무기: two 0(다른 손은 비어 있음). bw = 칼날 폭, hs = 망치 머리 크기 배율
+    gcleaver: { kind: 'great',  name: '거인 대검', len: 19, back: 4, two: 0, bw: 2.6 },
+    ghammer:  { kind: 'hammer', name: '거인 망치', len: 18, back: 2, two: 0, hs: 1.5 },
+    gaxe:     { kind: 'axe',    name: '거인 도끼', len: 17, back: 2, two: 0, hs: 1.4 },
   };
   const SM = { sm: 1 };
 
@@ -1902,6 +1908,223 @@
     };
   }
 
+  // ======== 사신 낫, 할버드 ========
+  // 54) 사신 낫 3연타: 머리 위에서 앞으로 내려 걸고 몸 쪽으로 끌어당김(낫은 당길 때 벰) -> 허리를 돌려 몸 둘레로 크게 휩쓸기 -> 뛰어올라 땅에 내려꽂고 뽑기
+  // 날은 휘두르는 쪽에 있어서 내려 걸 때는 날이 아래(몸 쪽)를 봄. 빈손(파랑)도 자루를 잡고 있어서 두 손이 함께 움직이고, 당길 때 골반이 뒤로 빠짐
+  {
+    const W = WPN.scythe;
+    const G = { W, hip: [24, 41.4], lean: 6, cl: 2, hd: -6, tw: 0.2, pt: 0.2, af: [35, 85], wa: -78, two: -8, ff: [32, GA], faf: 23, bf: [16.5, GA], fab: 23 };
+    const F = { sm: 1, k0: 0.97, k1: 0.55 }, D2 = { sm: 1, depth: 1, k0: 0.9, k1: 0.25 };
+    CLIPS.scythe3 = {
+      type: 'human', weapon: W, name: '사신 낫 3연타 (걸어 당기기, 휩쓸기, 뛰어 내려꽂기)', trail: 'weapon_tip', ib: 12,
+      keys: {
+        guard: G,
+        a_up:  { ...G, hip: [22.5, 41.8], lean: -10, cl: -4, hd: -6, tw: -1.2, pt: -0.6, af: [178, 30], wa: -132, ff: [31, GA], bf: [15, 56.2], fab: 38 },
+        a_mid: { ...G, hip: [25.5, 42.4], lean: 10, cl: 3, hd: -4, tw: 0.6, pt: 0.4, af: [145, 10], wa: -55 },
+        a_hit: { ...G, hip: [29, 45], lean: 30, cl: 6, hd: 2, tw: 1.4, pt: 1, af: [96, 0], wa: 38, ff: [37, GA], bf: [19, 56.2], fab: 40 },
+        a_pull:{ ...G, hip: [24.5, 44], lean: 14, cl: 4, hd: -2, tw: 0.4, pt: 0.2, af: [40, 55], wa: 52, ff: [35, GA], bf: [16, GA] },
+        a_fol: { ...G, hip: [24, 43.6], lean: 12, cl: 4, hd: -3, tw: 0.3, pt: 0.2, af: [30, 60], wa: 60, ff: [35, GA], bf: [16, GA] },
+        b_load:{ ...G, hip: [23.5, 43], lean: 10, cl: 2, hd: -4, tw: -2.2, pt: -1.2, af: [55, 60], wa: undefined, yaw: -160, pitch: -12, ff: [35, GA], bf: [16, 56.2], fab: 40 },
+        b_go:  { ...G, hip: [25, 43.4], lean: 12, cl: 2, hd: -3, tw: -0.4, pt: 0.6, af: [75, 25], wa: undefined, yaw: 110, pitch: 2, ff: [35, GA], bf: [16, 56.2], fab: 40 },
+        b_hit: { ...G, hip: [26.5, 43.8], lean: 14, cl: 3, hd: -2, tw: 2, pt: 1.4, af: [85, 5], wa: undefined, yaw: 15, pitch: 4, ff: [36, GA], bf: [17, 56.2], fab: 40 },
+        b_fol: { ...G, hip: [26.5, 43.6], lean: 10, cl: 3, hd: -3, tw: 2.4, pt: 1.6, af: [65, 30], wa: undefined, yaw: -75, pitch: 2, ff: [36, GA], bf: [17, 56.2], fab: 40 },
+        c_dip: { ...G, hip: [26, 46.4], lean: 22, cl: 6, hd: -10, tw: -0.4, pt: -0.2, af: [-20, 40], wa: 150, ff: [34, GA], bf: [17.5, GA] },
+        c_jump:{ ...G, hip: [28, 34.5], lean: -12, cl: -6, hd: -6, tw: -1, pt: -0.6, af: [185, 25], wa: -138, ff: [34, 50], faf: 30, bf: [21, 48], fab: 60 },
+        c_down:{ ...G, hip: [31, 37], lean: 20, cl: 6, hd: -4, tw: 0.6, pt: 0.4, af: [140, 10], wa: -30, ff: [38, 53], faf: 20, bf: [23, 51], fab: 40 },
+        c_hit: { ...G, hip: [32, 45], lean: 32, cl: 8, hd: 4, tw: 1, pt: 0.8, af: [84, 0], wa: 34, ff: [39, GA], bf: [21, 56.2], fab: 42 },
+        c_stuck:{ ...G, hip: [32.2, 45.4], lean: 33, cl: 8, hd: 5, tw: 1, pt: 0.8, af: [82, 0], wa: 35, ff: [39, GA], bf: [21, 56.2], fab: 42 },
+        c_yank:{ ...G, hip: [29.5, 44], lean: 10, cl: 3, hd: -4, tw: 0.2, pt: 0.2, af: [70, 40], wa: 5, ff: [38, GA], bf: [21, GA] },
+        end:   SHIFT(G, 6),
+      },
+      start: ['guard', 220, '겨눔', '겨눔'],
+      segs: [
+        ['a_up', 1, 240, 'out', '예비', '1타 걸어 당기기', 60], ['a_mid', 1, 50, 'in', '휘두름', '1타 걸어 당기기', 0, F],
+        ['a_hit', 1, 50, 'lin', '걸기', '1타 걸어 당기기', 70, { ...F, shake: 1 }], ['a_pull', 1, 120, 'in', '당겨 베기', '1타 걸어 당기기', 0, { sm: 1, k0: 0.9, k1: 0.4 }],
+        ['a_fol', 1, 140, 'out', '끝자세', '1타 걸어 당기기'],
+        ['b_load', 1, 220, 'io', '예비', '2타 휩쓸기', 60], ['b_go', 1, 60, 'in', '휘두름', '2타 휩쓸기', 0, D2],
+        ['b_hit', 1, 50, 'lin', '맞음', '2타 휩쓸기', 60, { ...D2, shake: 1 }], ['b_fol', 1, 200, 'out', '끝자세', '2타 휩쓸기', 0, D2],
+        ['c_dip', 1, 140, 'io', '웅크림', '3타 뛰어 내려꽂기'], ['c_jump', 1, 130, 'out', '뛰어오름', '3타 뛰어 내려꽂기', 60],
+        ['c_down', 1, 50, 'in', '휘두름', '3타 뛰어 내려꽂기', 0, F], ['c_hit', 1, 40, 'lin', '꽂힘', '3타 뛰어 내려꽂기', 100, { ...F, shake: 3 }],
+        ['c_stuck', 1, 220, 'out', '끝자세', '3타 뛰어 내려꽂기'], ['c_yank', 1, 120, 'in', '뽑기', '복귀', 40], ['end', 1, 260, 'io', '겨눔', '겨눔'],
+      ],
+    };
+  }
+  // 55) 할버드 4연타: 머리 위에서 도끼날로 내려찍어 땅에 박음 -> 뽑아 허리 높이에서 창끝으로 찌르기 -> 멀리 뻗어 갈고리를 걸고 끌어당김 -> 어깨에 메었다가 몸 전체로 크게 내려치기
+  // 할버드는 찌르고(창끝), 찍고(도끼날), 걸어 당기는(갈고리) 무기. 두 손을 넓게 잡고, 뒷손(주황)이 자루 끝 쪽
+  {
+    const W = WPN.halberd;
+    const G = { W, hip: [21, 42.2], lean: 10, cl: 3, hd: -8, tw: 0.3, pt: 0.3, af: [45, 70], wa: -14, two: -9, ff: [30.5, GA], faf: 23, bf: [13, GA], fab: 23 };
+    const F = { sm: 1, k0: 0.97, k1: 0.55 }, T = { sm: 1, thrust: 1 };
+    CLIPS.halberd4 = {
+      type: 'human', weapon: W, name: '할버드 4연타 (내려찍기, 찌르기, 갈고리 당기기, 어깨에서 내려치기)', trail: 'weapon_tip', ib: 12,
+      keys: {
+        guard: G,
+        a_up:  { ...G, hip: [20, 42], lean: -8, cl: -4, hd: -6, tw: -1.2, pt: -0.6, af: [178, 35], wa: -108, ff: [29.5, GA], bf: [12, 56.2], fab: 38 },
+        a_mid: { ...G, hip: [23, 42.8], lean: 12, cl: 3, hd: -4, tw: 0.6, pt: 0.4, af: [140, 10], wa: -40 },
+        a_hit: { ...G, hip: [26, 45], lean: 30, cl: 8, hd: 2, tw: 1.4, pt: 1, af: [88, 0], wa: 40, ff: [34.5, GA], bf: [15, 56.2], fab: 42 },
+        a_stuck:{ ...G, hip: [26.2, 45.4], lean: 31, cl: 8, hd: 3, tw: 1.4, pt: 1, af: [86, 0], wa: 41, ff: [34.5, GA], bf: [15, 56.2], fab: 42 },
+        a_out: { ...G, hip: [23.5, 43.5], lean: 14, cl: 4, hd: -4, tw: 0.4, pt: 0.2, af: [60, 50], wa: 15, ff: [33, GA], bf: [15, GA] },
+        b_pull:{ ...G, hip: [21.5, 43.4], lean: 4, cl: 0, hd: -8, tw: -1.4, pt: -0.8, af: [20, 95], wa: -2, ff: [32, GA], bf: [14, GA] },
+        b_hit: { ...G, hip: [27, 44.6], lean: 22, cl: 6, hd: -4, tw: 1.6, pt: 1, af: [82, 0], wa: -2, ff: [37.5, GA], bf: [15.5, 56.2], fab: 42 },
+        b_fol: { ...G, hip: [27.3, 44.8], lean: 23, cl: 6, hd: -4, tw: 1.6, pt: 1, af: [84, 0], wa: -1, ff: [37.5, GA], bf: [15.5, 56.2], fab: 42 },
+        c_reach:{ ...G, hip: [27, 43.6], lean: 18, cl: 4, hd: -8, tw: 1, pt: 0.6, af: [140, 0], wa: -40, ff: [37, GA], bf: [17, GA] },
+        c_hook:{ ...G, hip: [27.2, 43.8], lean: 19, cl: 4, hd: -8, tw: 1, pt: 0.6, af: [138, 0], wa: -36, ff: [37, GA], bf: [17, GA] },
+        c_pull:{ ...G, hip: [22, 43.8], lean: -10, cl: -4, hd: -10, tw: -1.2, pt: -0.6, af: [60, 80], wa: -12, ff: [35, GA], bf: [14, GA], faf: 5 },
+        d_carry:{ ...G, hip: [24.5, 42.6], lean: -6, cl: -4, hd: -6, tw: -2.2, pt: -1.2, af: [160, 100], wa: 212, ff: [33.5, GA], bf: [15, 56.2], fab: 40 },
+        d_ch:  { ...G, hip: [24.3, 42.4], lean: -8, cl: -5, hd: -5, tw: -2.4, pt: -1.3, af: [165, 100], wa: 216, ff: [33.5, GA], bf: [15, 56.2], fab: 40 },
+        d_mid: { ...G, hip: [27, 43.4], lean: 16, cl: 4, hd: -4, tw: 0.8, pt: 0.6, af: [150, 10], wa: -50, ff: [36, GA], bf: [17, 56.2], fab: 40 },
+        d_hit: { ...G, hip: [30, 45.4], lean: 32, cl: 9, hd: 4, tw: 1.6, pt: 1.2, af: [86, 0], wa: 40, ff: [39, GA], bf: [19, 56.2], fab: 44 },
+        d_hold:{ ...G, hip: [30.2, 45.7], lean: 33, cl: 9, hd: 5, tw: 1.6, pt: 1.2, af: [84, 0], wa: 41, ff: [39, GA], bf: [19, 56.2], fab: 44 },
+        rec:   { ...G, hip: [28, 44], lean: 16, cl: 4, hd: -4, af: [60, 50], wa: 10, ff: [38, GA], bf: [21, GA] },
+        end:   SHIFT(G, 8),
+      },
+      start: ['guard', 220, '겨눔', '겨눔'],
+      segs: [
+        ['a_up', 1, 260, 'out', '예비', '1타 내려찍기', 60], ['a_mid', 1, 50, 'in', '휘두름', '1타 내려찍기', 0, F],
+        ['a_hit', 1, 50, 'lin', '맞음', '1타 내려찍기', 90, { ...F, shake: 2 }], ['a_stuck', 1, 200, 'out', '박힘', '1타 내려찍기'], ['a_out', 1, 150, 'in', '뽑기', '1타 내려찍기'],
+        ['b_pull', 1, 170, 'io', '예비', '2타 찌르기', 50], ['b_hit', 1, 50, 'in', '찌름', '2타 찌르기', 80, { ...T, shake: 1 }], ['b_fol', 1, 120, 'out', '끝자세', '2타 찌르기'],
+        ['c_reach', 1, 110, 'out', '뻗기', '3타 갈고리 당기기'], ['c_hook', 1, 70, 'lin', '걸기', '3타 갈고리 당기기', 40], ['c_pull', 1, 110, 'in', '당기기', '3타 갈고리 당기기', 80, { sm: 1, k0: 0.9, k1: 0.5, shake: 1 }],
+        ['d_carry', 1, 230, 'io', '예비', '4타 어깨에서 내려치기'], ['d_ch', 1, 300, 'lin', '힘 모으기', '4타 어깨에서 내려치기', 0, { shake: 1 }],
+        ['d_mid', 1, 60, 'in', '휘두름', '4타 어깨에서 내려치기', 0, F], ['d_hit', 1, 50, 'lin', '맞음', '4타 어깨에서 내려치기', 110, { ...F, shake: 3 }],
+        ['d_hold', 1, 250, 'out', '끝자세', '4타 어깨에서 내려치기'], ['rec', 1, 180, 'io', '복귀', '복귀'], ['end', 1, 260, 'io', '겨눔', '겨눔'],
+      ],
+    };
+  }
+
+  // ======== 괴력으로 큰 무기를 한 손에 ========
+  // 거인은 사람이 두 손으로 드는 무기를 한 손으로 휘두름. 빈손(파랑)은 무기를 돕지 않고 반대로 뻗어 몸을 버팀(compensation)
+  // 무게를 보이는 방법: 무기가 먼저 가고 몸이 끌려감. 예비는 길게(무기를 끌거나 어깨 뒤로 넘김), 휘두르는 장은 아주 짧게, 맞은 뒤 무기가 목표를 30~60도 지나치고(넘침) 그 힘에 발이 한 걸음 끌려 나감. 회복이 가장 길고 마무리타가 가장 김
+  // 56) 거인 한손 대검 3연타: 땅에 끌던 대검을 어깨 뒤로 들어 비스듬히 내려베기(힘에 끌려 한 걸음) -> 그 힘을 받아 되돌려 올려베기 -> 머리 뒤로 넘겨 한 손으로 내려찍고 빈 주먹으로 땅을 짚음
+  {
+    const W = WPN.gcleaver;
+    const G = { W, S: 1.35, AS: 1.2, hip: [13, 36], lean: 14, cl: 6, hd: -14, tw: 0.4, pt: 0.4, af: [30, 30], wa: 62, ab: [10, 25], ff: [23, GA], faf: 23, bf: [7, GA], fab: 23 };
+    const F = { sm: 1, k0: 0.97, k1: 0.5 };
+    CLIPS.giant_cleave = {
+      type: 'human', creature: 'giant', weapon: W, name: '거인 한손 대검 3연타 (내려베기, 되돌려 올려베기, 넘겨 내려찍기)', trail: 'weapon_tip', ib: 12,
+      keys: {
+        guard: G,
+        a_drag:{ ...G, hip: [12.5, 36.6], lean: 6, cl: 2, hd: -10, tw: -1.6, pt: -0.8, af: [160, 120], wa: 205, ab: [50, 40], ff: [23, GA], bf: [6.5, 56.2], fab: 38 },
+        a_up:  { ...G, hip: [12, 35.6], lean: -10, cl: -6, hd: -6, tw: -2.2, pt: -1, af: [150, 55], wa: -122, ab: [55, 50], ff: [23.5, 55.6], faf: 10, bf: [6.5, 56.2], fab: 38 },
+        a_mid: { ...G, hip: [15, 37], lean: 14, cl: 6, hd: -10, tw: 0.4, pt: 0.4, af: [150, 10], wa: -55, ab: [20, 40], ff: [25, GA] },
+        a_hit: { ...G, hip: [18, 41.5], lean: 36, cl: 10, hd: -22, tw: 1.8, pt: 1, af: [95, 0], wa: 42, ab: [-60, 40], ff: [28.5, GA], bf: [8, 56.2], fab: 40 },
+        a_over:{ ...G, hip: [19.5, 42.5], lean: 42, cl: 10, hd: -24, tw: 2.2, pt: 1.2, af: [55, 0], wa: 112, ab: [-70, 30], ff: [28.5, GA], bf: [13, 55.8], fab: 50 },
+        a_set: { ...G, hip: [19.6, 42.8], lean: 43, cl: 10, hd: -25, tw: 2.2, pt: 1.2, af: [52, 0], wa: 116, ab: [-72, 30], ff: [28.5, GA], bf: [12, GA] },
+        b_mid: { ...G, hip: [20, 40], lean: 18, cl: 4, hd: -14, tw: 0.4, pt: 0.2, af: [80, 10], wa: 20, ab: [-30, 40], ff: [28.5, GA], bf: [12, GA] },
+        b_hit: { ...G, hip: [20.5, 37.5], lean: -4, cl: -4, hd: -8, tw: -1.6, pt: -0.8, af: [130, 0], wa: -22, ab: [50, 50], ff: [29, GA], bf: [12, GA] },
+        b_over:{ ...G, hip: [19, 37], lean: -12, cl: -6, hd: -6, tw: -2, pt: -1, af: [160, 40], wa: -95, ab: [60, 55], ff: [28, 55.6], faf: 10, bf: [9, GA] },
+        c_load:{ ...G, hip: [18.5, 37.4], lean: -16, cl: -8, hd: -4, tw: -2.4, pt: -1.2, af: [158, 60], wa: -126, ab: [75, 20], ff: [28, 55.6], faf: 10, bf: [9, 56.2], fab: 40 },
+        c_ch:  { ...G, hip: [18.3, 37.2], lean: -18, cl: -9, hd: -3, tw: -2.5, pt: -1.3, af: [160, 62], wa: -129, ab: [78, 20], ff: [28, 55.6], faf: 10, bf: [9, 56.2], fab: 40 },
+        c_mid: { ...G, hip: [21, 39], lean: 20, cl: 8, hd: -12, tw: 0.6, pt: 0.4, af: [150, 10], wa: -45, ab: [40, 30], ff: [30, GA], bf: [10, 56.2], fab: 40 },
+        c_hit: { ...G, hip: [24, 45], lean: 50, cl: 12, hd: -30, tw: 1.4, pt: 1, af: [92, 0], wa: 58, ab: [88, 5], ff: [33, GA], bf: [12, 56.4], fab: 22 },
+        c_sink:{ ...G, hip: [24.2, 45.4], lean: 51, cl: 12, hd: -31, tw: 1.4, pt: 1, af: [90, 0], wa: 59, ab: [86, 5], ff: [33, GA], bf: [12, 56.4], fab: 22 },
+        pull:  { ...G, hip: [22, 40], lean: 30, cl: 10, hd: -20, tw: 0.4, pt: 0.4, af: [45, 20], wa: 70, ab: [30, 25], ff: [32, GA], bf: [14, GA] },
+        end:   SHIFT(G, 9),
+      },
+      start: ['guard', 260, '대기', '대기'],
+      segs: [
+        ['a_drag', 1, 260, 'io', '끌기', '1타 내려베기'], ['a_up', 1, 300, 'out', '예비', '1타 내려베기', 80],
+        ['a_mid', 1, 50, 'in', '휘두름', '1타 내려베기', 0, F], ['a_hit', 1, 50, 'lin', '맞음', '1타 내려베기', 100, { ...F, shake: 2 }],
+        ['a_over', 1, 120, 'out', '넘침', '1타 내려베기', 0, { sm: 1, k0: 0.95, k1: 0.6 }], ['a_set', 1, 160, 'out', '끌려 한 걸음', '1타 내려베기'],
+        ['b_mid', 1, 70, 'in', '휘두름', '2타 되돌려 올려베기', 0, F], ['b_hit', 1, 50, 'lin', '맞음', '2타 되돌려 올려베기', 90, { ...F, shake: 2 }],
+        ['b_over', 1, 150, 'out', '넘침', '2타 되돌려 올려베기'],
+        ['c_load', 1, 200, 'io', '예비', '3타 넘겨 내려찍기'], ['c_ch', 1, 320, 'lin', '힘 모으기', '3타 넘겨 내려찍기', 0, { shake: 1 }],
+        ['c_mid', 1, 50, 'in', '휘두름', '3타 넘겨 내려찍기', 0, F], ['c_hit', 1, 50, 'lin', '맞음', '3타 넘겨 내려찍기', 160, { ...F, shake: 4 }],
+        ['c_sink', 1, 340, 'out', '끝자세', '3타 넘겨 내려찍기'], ['pull', 1, 360, 'io', '뽑기', '복귀'], ['end', 1, 380, 'io', '대기', '대기'],
+      ],
+    };
+    for (const k in CLIPS.giant_cleave.keys) CLIPS.giant_cleave.keys[k] = SHIFT(CLIPS.giant_cleave.keys[k], 5);   // 머리 뒤로 넘긴 대검이 화면 안에 남게
+  }
+  // 57) 거인 한손 망치 2연타: 망치를 몸 뒤로 크게 돌려 옆으로 후려치기(허리째 돌고 망치가 몸 앞을 한참 지나감) -> 그 힘으로 한 바퀴 머리 위로 돌려 내려찍기. 빈손은 반대쪽으로 크게 뻗어 균형
+  {
+    const W = WPN.ghammer;
+    const G = { W, S: 1.35, AS: 1.2, hip: [14, 36], lean: 12, cl: 6, hd: -14, tw: 0.4, pt: 0.4, af: [15, 40], wa: 75, ab: [10, 25], ff: [24, GA], faf: 23, bf: [8, GA], fab: 23 };
+    const D = { sm: 1, depth: 1, k0: 0.9, k1: 0.3 }, F = { sm: 1, k0: 0.97, k1: 0.5 };
+    CLIPS.giant_hammer = {
+      type: 'human', creature: 'giant', weapon: W, name: '거인 한손 망치 3연타 (옆으로 후려치기, 올려치기, 돌려 내려찍기)', trail: 'weapon_tip', ib: 12,
+      keys: {
+        guard: G,
+        a_load:{ ...G, hip: [13, 37], lean: 8, cl: 2, hd: -12, tw: -2.4, pt: -1.4, af: [40, 20], wa: undefined, yaw: -165, pitch: 15, ab: [70, 40], ff: [25, GA], bf: [7, 56.2], fab: 40 },
+        a_go:  { ...G, hip: [15.5, 38], lean: 14, cl: 4, hd: -12, tw: -0.4, pt: 0.6, af: [70, 10], wa: undefined, yaw: 100, pitch: 8, ab: [20, 40], ff: [26, GA], bf: [8, 56.2], fab: 40 },
+        a_hit: { ...G, hip: [17.5, 38.5], lean: 16, cl: 4, hd: -12, tw: 2, pt: 1.4, af: [80, 0], wa: undefined, yaw: 10, pitch: 10, ab: [-50, 40], ff: [27, GA], bf: [9, 56.2], fab: 40 },
+        a_over:{ ...G, hip: [19, 39], lean: 14, cl: 4, hd: -12, tw: 2.6, pt: 1.8, af: [70, 20], wa: undefined, yaw: -70, pitch: 8, ab: [-60, 40], ff: [27, GA], bf: [14, 55.8], fab: 50 },
+        u_low: { ...G, hip: [19, 40], lean: 20, cl: 6, hd: -16, tw: 1, pt: 0.8, af: [20, 20], wa: 115, ab: [-40, 40], ff: [27, GA], bf: [13, GA] },
+        u_mid: { ...G, hip: [20, 39], lean: 12, cl: 3, hd: -12, tw: 0.2, pt: 0.2, af: [70, 10], wa: 25, ab: [-20, 40], ff: [28, GA], bf: [13, GA] },
+        u_hit: { ...G, hip: [20.5, 37], lean: -6, cl: -4, hd: -8, tw: -1.6, pt: -0.8, af: [130, 0], wa: -30, ab: [55, 50], ff: [28.5, GA], bf: [13, GA] },
+        u_over:{ ...G, hip: [19.5, 36.6], lean: -12, cl: -6, hd: -6, tw: -2, pt: -1, af: [155, 30], wa: -85, ab: [60, 55], ff: [28, 55.6], faf: 10, bf: [11, GA] },
+        b_up:  { ...G, hip: [19, 36.5], lean: -12, cl: -6, hd: -6, tw: -1.6, pt: -0.8, af: [152, 55], wa: -122, ab: [60, 50], ff: [28, 55.6], faf: 10, bf: [12, GA] },
+        b_top: { ...G, hip: [18.8, 36.2], lean: -14, cl: -7, hd: -5, tw: -1.8, pt: -0.9, af: [158, 60], wa: -128, ab: [65, 50], ff: [28, 55.6], faf: 10, bf: [12, GA] },
+        b_mid: { ...G, hip: [21, 38.5], lean: 20, cl: 8, hd: -12, tw: 0.6, pt: 0.4, af: [150, 10], wa: -45, ab: [20, 30], ff: [30, GA], bf: [12, 56.2], fab: 40 },
+        b_hit: { ...G, hip: [23.5, 44.5], lean: 46, cl: 12, hd: -28, tw: 1.2, pt: 1, af: [92, 0], wa: 62, ab: [-55, 30], ff: [32, GA], bf: [13, 56.4], fab: 22 },
+        b_reb: { ...G, hip: [23.5, 44], lean: 44, cl: 12, hd: -27, tw: 1.2, pt: 1, af: [94, 0], wa: 54, ab: [-50, 30], ff: [32, GA], bf: [13, 56.4], fab: 22 },
+        b_set: { ...G, hip: [23.7, 44.8], lean: 47, cl: 12, hd: -29, tw: 1.2, pt: 1, af: [91, 0], wa: 63, ab: [-55, 30], ff: [32, GA], bf: [13, 56.4], fab: 22 },
+        rec:   { ...G, hip: [22, 39], lean: 26, cl: 8, hd: -18, af: [40, 20], wa: 80, ab: [20, 25], ff: [31, GA], bf: [15, GA] },
+        end:   SHIFT(G, 8),
+      },
+      start: ['guard', 260, '대기', '대기'],
+      segs: [
+        ['a_load', 1, 340, 'io', '예비', '1타 옆으로 후려치기', 80], ['a_go', 1, 60, 'in', '휘두름', '1타 옆으로 후려치기', 0, D],
+        ['a_hit', 1, 50, 'lin', '맞음', '1타 옆으로 후려치기', 90, { ...D, shake: 2 }], ['a_over', 1, 180, 'out', '넘침', '1타 옆으로 후려치기', 0, D],
+        ['u_low', 1, 160, 'io', '끌어내리기', '2타 올려치기'], ['u_mid', 1, 60, 'in', '휘두름', '2타 올려치기', 0, F],
+        ['u_hit', 1, 50, 'lin', '맞음', '2타 올려치기', 90, { ...F, shake: 2 }], ['u_over', 1, 150, 'out', '넘침', '2타 올려치기'],
+        ['b_up', 1, 200, 'io', '돌려 올리기', '3타 돌려 내려찍기'], ['b_top', 1, 220, 'out', '힘 모으기', '3타 돌려 내려찍기', 120, { shake: 1 }],
+        ['b_mid', 1, 50, 'in', '휘두름', '3타 돌려 내려찍기', 0, F], ['b_hit', 1, 50, 'lin', '맞음', '3타 돌려 내려찍기', 120, { ...F, shake: 4 }],
+        ['b_reb', 1, 60, 'out', '튕김', '3타 돌려 내려찍기'], ['b_set', 1, 320, 'in', '끝자세', '3타 돌려 내려찍기'],
+        ['rec', 1, 380, 'io', '복귀', '복귀'], ['end', 1, 380, 'io', '대기', '대기'],
+      ],
+    };
+    for (const k in CLIPS.giant_hammer.keys) CLIPS.giant_hammer.keys[k] = SHIFT(CLIPS.giant_hammer.keys[k], 3);   // 뒤로 휘두를 때 망치가 화면 안에 남게
+  }
+  // 59) 거인 한손 도끼 3연타: 어깨 위로 들어 비스듬히 내려찍어 도끼날이 땅을 물고 -> 뜯어내며 허리째 옆으로 휩쓸기(도끼가 몸 안쪽까지 돌아감) -> 뛰어올라 머리 위에서 내려찍고 빈 주먹으로 땅을 짚음
+  {
+    const W = WPN.gaxe;
+    const G = { W, S: 1.35, AS: 1.2, hip: [13, 36], lean: 12, cl: 6, hd: -14, tw: 0.4, pt: 0.4, af: [20, 35], wa: 72, ab: [10, 25], ff: [23, GA], faf: 23, bf: [7, GA], fab: 23 };
+    const F = { sm: 1, k0: 0.97, k1: 0.5 }, D = { sm: 1, depth: 1, k0: 0.9, k1: 0.3 };
+    CLIPS.giant_axe = {
+      type: 'human', creature: 'giant', weapon: W, name: '거인 한손 도끼 3연타 (내려찍기, 뜯어내며 휩쓸기, 뛰어 내려찍기)', trail: 'weapon_tip', ib: 12,
+      keys: {
+        guard: G,
+        a_up:  { ...G, hip: [12.5, 35.6], lean: -10, cl: -6, hd: -6, tw: -2.2, pt: -1, af: [152, 55], wa: -122, ab: [55, 50], ff: [23.5, 55.6], faf: 10, bf: [6.5, 56.2], fab: 38 },
+        a_ch:  { ...G, hip: [12.3, 35.4], lean: -12, cl: -7, hd: -5, tw: -2.3, pt: -1.1, af: [155, 58], wa: -126, ab: [58, 50], ff: [23.5, 55.6], faf: 10, bf: [6.5, 56.2], fab: 38 },
+        a_mid: { ...G, hip: [15, 37], lean: 14, cl: 6, hd: -10, tw: 0.4, pt: 0.4, af: [150, 10], wa: -55, ab: [20, 40], ff: [25, GA] },
+        a_hit: { ...G, hip: [18, 41.5], lean: 36, cl: 10, hd: -22, tw: 1.8, pt: 1, af: [95, 0], wa: 46, ab: [-60, 40], ff: [28.5, GA], bf: [8, 56.2], fab: 40 },
+        a_bite:{ ...G, hip: [18.2, 41.9], lean: 37, cl: 10, hd: -23, tw: 1.8, pt: 1, af: [93, 0], wa: 47, ab: [-62, 40], ff: [28.5, GA], bf: [8, 56.2], fab: 40 },
+        a_rip: { ...G, hip: [17, 40], lean: 22, cl: 6, hd: -16, tw: 0.6, pt: 0.4, af: [65, 35], wa: 25, ab: [-30, 40], ff: [28, GA], bf: [9, GA] },
+        b_load:{ ...G, hip: [16.5, 39], lean: 10, cl: 2, hd: -12, tw: -2.4, pt: -1.4, af: [40, 20], wa: undefined, yaw: -160, pitch: 15, ab: [70, 40], ff: [28, GA], bf: [9, 56.2], fab: 40 },
+        b_go:  { ...G, hip: [18.5, 39.5], lean: 14, cl: 4, hd: -12, tw: -0.4, pt: 0.6, af: [70, 10], wa: undefined, yaw: 100, pitch: 6, ab: [20, 40], ff: [29, GA], bf: [10, 56.2], fab: 40 },
+        b_hit: { ...G, hip: [20, 40], lean: 16, cl: 4, hd: -12, tw: 2, pt: 1.4, af: [80, 0], wa: undefined, yaw: 10, pitch: 8, ab: [-50, 40], ff: [30, GA], bf: [11, 56.2], fab: 40 },
+        b_over:{ ...G, hip: [21.5, 40.5], lean: 14, cl: 4, hd: -12, tw: 2.6, pt: 1.8, af: [70, 20], wa: undefined, yaw: -70, pitch: 6, ab: [-60, 40], ff: [30, GA], bf: [16, 55.8], fab: 50 },
+        c_dip: { ...G, hip: [21.5, 44.5], lean: 24, cl: 8, hd: -16, tw: 0.2, pt: 0.2, af: [30, 60], wa: 100, ab: [-30, 40], ff: [30, GA], bf: [15, GA] },
+        c_jump:{ ...G, hip: [24, 31], lean: -12, cl: -6, hd: -6, tw: -1, pt: -0.6, af: [152, 55], wa: -125, ab: [60, 50], ff: [31, 46.5], faf: 30, bf: [18, 44.5], fab: 60 },
+        c_down:{ ...G, hip: [27, 35.5], lean: 22, cl: 8, hd: -12, tw: 0.6, pt: 0.4, af: [140, 10], wa: -35, ab: [30, 30], ff: [34, 52], faf: 20, bf: [20, 50], fab: 40 },
+        c_hit: { ...G, hip: [28, 45], lean: 48, cl: 12, hd: -30, tw: 1.2, pt: 1, af: [92, 0], wa: 56, ab: [88, 5], ff: [36, GA], bf: [17, 56.4], fab: 22 },
+        c_sink:{ ...G, hip: [28.2, 45.4], lean: 49, cl: 12, hd: -31, tw: 1.2, pt: 1, af: [90, 0], wa: 57, ab: [86, 5], ff: [36, GA], bf: [17, 56.4], fab: 22 },
+        pull:  { ...G, hip: [26, 40], lean: 28, cl: 9, hd: -20, tw: 0.4, pt: 0.4, af: [40, 25], wa: 72, ab: [30, 25], ff: [35, GA], bf: [19, GA] },
+        end:   SHIFT(G, 13),
+      },
+      start: ['guard', 260, '대기', '대기'],
+      segs: [
+        ['a_up', 1, 300, 'io', '예비', '1타 내려찍기', 60], ['a_ch', 1, 140, 'lin', '힘 모으기', '1타 내려찍기'],
+        ['a_mid', 1, 50, 'in', '휘두름', '1타 내려찍기', 0, F], ['a_hit', 1, 50, 'lin', '맞음', '1타 내려찍기', 100, { ...F, shake: 2 }],
+        ['a_bite', 1, 180, 'out', '날이 땅을 묾', '1타 내려찍기'], ['a_rip', 1, 120, 'in', '뜯어내기', '2타 휩쓸기', 0, { shake: 1 }],
+        ['b_load', 1, 220, 'io', '예비', '2타 휩쓸기', 60], ['b_go', 1, 60, 'in', '휘두름', '2타 휩쓸기', 0, D],
+        ['b_hit', 1, 50, 'lin', '맞음', '2타 휩쓸기', 90, { ...D, shake: 2 }], ['b_over', 1, 180, 'out', '넘침', '2타 휩쓸기', 0, D],
+        ['c_dip', 1, 160, 'io', '웅크림', '3타 뛰어 내려찍기'], ['c_jump', 1, 160, 'out', '뛰어오름', '3타 뛰어 내려찍기', 80],
+        ['c_down', 1, 50, 'in', '휘두름', '3타 뛰어 내려찍기', 0, F], ['c_hit', 1, 40, 'lin', '맞음', '3타 뛰어 내려찍기', 160, { ...F, shake: 4 }],
+        ['c_sink', 1, 340, 'out', '끝자세', '3타 뛰어 내려찍기'], ['pull', 1, 360, 'io', '뽑기', '복귀'], ['end', 1, 380, 'io', '대기', '대기'],
+      ],
+    };
+    for (const k in CLIPS.giant_axe.keys) CLIPS.giant_axe.keys[k] = SHIFT(CLIPS.giant_axe.keys[k], 3);
+  }
+  // 58) 거인 대검 끌며 걷기: 거인 걷기에 대검을 한 손으로 들고 칼끝을 땅에 끌게 함. 디딜 때마다 칼끝이 한 박자 늦게 끌려옴
+  {
+    const W = WPN.gcleaver, base = CLIPS.giantwalk;
+    const fr0 = base.keys ? null : null;
+    CLIPS.giant_drag = {
+      ...base, weapon: W, name: '거인 대검 끌며 걷기 (제자리 한 사이클)', trail: 'weapon_tip',
+      keys: Object.fromEntries(Object.entries(base.keys).map(([k, p], i) => [k, { ...p, W, af: [12 + (p.af ? p.af[0] - 8 : 0) * 0.4, 12], wa: 158 + 3 * Math.sin(i / 8 * TAU - 1), two: 0 }])),
+    };
+  }
+
   // 키 하나 끼워 넣기: after 키 다음 구간 앞에 새 키와 구간을 넣음
   const INS = (id, before, name, pose, seg) => {
     const c = CLIPS[id]; c.keys[name] = pose;
@@ -2148,17 +2371,37 @@
       line(buf, w, add(at(1), n, -gw), add(at(1), n, gw), WC.gold);
       line(buf, w, at(2), t, WC.steel);
       if (W.kind === 'great') line(buf, w, add(at(2), n, 1), add(add(t, d, -2), n, 1), WC.edge);
+      if (W.bw) {   // 넓은 칼날(거인 대검): 날 끝으로 갈수록 살짝 넓어지는 넓적한 날, 아래쪽 가장자리는 어둡게
+        fillPoly(buf, w, [add(at(2), n, -W.bw * 0.7), add(add(t, d, -1.5), n, -W.bw), add(t, n, -W.bw * 0.4), t, add(at(2), n, W.bw * 0.5)], WC.steel);
+        line(buf, w, add(at(2), n, -W.bw * 0.7), add(add(t, d, -1.5), n, -W.bw), WC.edge);
+      }
     } else if (W.kind === 'spear') {
       line(buf, w, b, add(t, d, -4), WC.wood);
       fillPoly(buf, w, [add(t, d, 0.6), add(add(t, d, -4.5), n, 1.8), add(add(t, d, -4.5), n, -1.8)], WC.steel);
       line(buf, w, add(t, d, -4), t, WC.edge);
     } else if (W.kind === 'axe') {
       line(buf, w, b, add(t, d, 1), WC.wood);
-      const h = [add(add(t, d, -3), n, 0.5), add(add(t, d, -4), n, 5), add(add(t, d, 1.5), n, 5.5), add(add(t, d, 1), n, 0.5)];
+      const hs = W.hs ?? 1, h = [add(add(t, d, -3 * hs), n, 0.5), add(add(t, d, -4 * hs), n, 5 * hs), add(add(t, d, 1.5 * hs), n, 5.5 * hs), add(add(t, d, 1), n, 0.5)];
       fillPoly(buf, w, h, WC.steel); line(buf, w, h[1], h[2], WC.edge);
+    } else if (W.kind === 'scythe') {
+      // 사신 낫: 긴 자루 끝에서 날이 옆(+n, 휘두르는 쪽)으로 뻗고 자루 쪽으로 휘어 들어옴. 바깥 등은 어두운 색, 안쪽 날은 밝은 색
+      line(buf, w, b, add(t, d, 0.5), WC.wood);
+      const P = (a, c) => add(add(t, d, a), n, c);
+      const back = [P(1, 0), P(0.5, 3), P(-1, 6), P(-3.5, 8.5), P(-7, 10)], edge = [P(-1.5, 1), P(-2, 3.5), P(-3.5, 6), P(-7, 10)];
+      fillPoly(buf, w, [...back, ...edge.slice(0, -1).reverse()], WC.steel);
+      for (let i = 0; i + 1 < back.length; i++) line(buf, w, back[i], back[i + 1], WC.edge);
+      px(buf, w, P(-7, 10)[0], P(-7, 10)[1], COL.tip);
+    } else if (W.kind === 'halberd') {
+      // 할버드: 맨 위 찌르는 창끝, 한쪽(+n, 휘두르는 쪽)에 도끼날, 반대쪽(-n)에 갈고리
+      line(buf, w, b, add(t, d, -3), WC.wood);
+      fillPoly(buf, w, [add(t, d, 0.6), add(add(t, d, -3.5), n, 1.3), add(add(t, d, -3.5), n, -1.3)], WC.steel);
+      const A = (a, c) => add(add(t, d, a), n, c);
+      const blade = [A(-4, 0.5), A(-3, 4.5), A(-6, 5.5), A(-10, 4.5), A(-9, 0.5)];
+      fillPoly(buf, w, blade, WC.steel); line(buf, w, blade[1], blade[3], WC.edge); line(buf, w, blade[1], blade[2], WC.edge); line(buf, w, blade[2], blade[3], WC.edge);
+      line(buf, w, A(-6, -0.5), A(-4.5, -3.5), WC.steel); px(buf, w, A(-4, -4)[0], A(-4, -4)[1], WC.edge);
     } else if (W.kind === 'hammer') {
       line(buf, w, b, t, WC.wood);
-      const h = [add(add(t, d, -2), n, -3.5), add(add(t, d, -2), n, 3.5), add(add(t, d, 2.5), n, 3.5), add(add(t, d, 2.5), n, -3.5)];
+      const hs = W.hs ?? 1, h = [add(add(t, d, -2 * hs), n, -3.5 * hs), add(add(t, d, -2 * hs), n, 3.5 * hs), add(add(t, d, 2.5 * hs), n, 3.5 * hs), add(add(t, d, 2.5 * hs), n, -3.5 * hs)];
       fillPoly(buf, w, h, WC.steel);
       h.forEach((p, i) => line(buf, w, p, h[(i + 1) % 4], WC.edge));
     }

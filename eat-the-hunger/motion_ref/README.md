@@ -7,7 +7,7 @@
 | `swing-heavy-keyframes.json` | 양손 도끼 3연타, 28장면 3760ms |
 | `swing-halberd-keyframes.json` | 할버드 3연타, 27장면 3600ms |
 
-사람, 무기, 괴물 전체의 움직임 기준과 뼈대 시안 65개는 [movement-rules.md](movement-rules.md), `clips/`, `rig/`에 있습니다.
+사람, 무기, 괴물 전체의 움직임 기준과 뼈대 시안 71개는 [movement-rules.md](movement-rules.md), `clips/`, `rig/`에 있습니다.
 
 판은 64x64, 오른쪽을 봄, 원점은 왼쪽 위, 바닥은 y=58입니다. 참고 영상 원본은 여기에 없습니다.
 
